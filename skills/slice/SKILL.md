@@ -30,9 +30,13 @@ worker への依頼には、いつも次を書く。
 
 - 手順のファイル（下の各段に書いてある）
 - docslice のコマンド（上の形を、パスを展開したまま）
-- FILE、WORK、担当のページ（シート）
+- FILE、WORK、担当のページ（シート）の番号 1 つ
 
-5〜10 ページずつに分けて、並べて動かしてよい。
+worker は、1 ページ（1 シート）につき 1 つ起こす。1 つの worker に 2 ページ以上を渡さない。前に見たページの決め方に引きずられないようにするため。やり直しや、次の段の作業でも、前の worker を続けて使わず、新しく起こす。
+
+- 依頼には、ほかのページの結果や、自分の見立てを書かない。書くのは上の 3 つと、やり直しの時に CLI が出した理由だけ。
+- worker は並べて動かしてよい。一度に動かすのは 10 ほどまで。
+- 例外は並べ方（5）。文書全体を見て決めるので、worker は 1 つ。
 
 ## 進め方
 
@@ -55,7 +59,7 @@ docslice grid FILE WORK
 
 ### 2. 領域を決める
 
-worker が、ページ（シート）ごとに `WORK/pN/areas.json` を書く。手順のファイルは、スライドが `${CLAUDE_SKILL_DIR}/areas-slide.md`、シートが `${CLAUDE_SKILL_DIR}/areas-sheet.md`。
+ページ（シート）ごとの worker が、`WORK/pN/areas.json` を書く。手順のファイルは、スライドが `${CLAUDE_SKILL_DIR}/areas-slide.md`、シートが `${CLAUDE_SKILL_DIR}/areas-sheet.md`。
 
 ### 3. 文書を作る
 
@@ -68,7 +72,7 @@ docslice document FILE WORK
 
 ### 4. 怪しい所を片づける
 
-`WORK/doubts.json` に、残っている怪しい所がページごとに出る。0 なら次へ。あれば、worker に任せる。
+`WORK/doubts.json` に、残っている怪しい所がページごとに出る。0 なら次へ。あれば、怪しい所のあるページごとに worker を起こす。選択肢のあるものと、それ以外の両方があるページでは、手順ごとに別の worker にする。
 
 - 選択肢（`options`）のあるもの（フロー図の線や名前の質問）: 手順は `${CLAUDE_SKILL_DIR}/questions.md`。答えは `WORK/pN/replies.json` に書かれるので、ページごとに取り込む。
 
