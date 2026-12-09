@@ -24,6 +24,19 @@ pipx install .
 
 そろっているかは `docslice doctor` で分かる。
 
+### 通信を切ったコンテナで動かす
+
+資料を開くソフト（LibreOffice、Chromium）を、外と通信できないコンテナの中だけで動かせる。イメージには、これらと日本語のフォントが入る。
+
+```bash
+docker build -t docslice .
+export DOCSLICE_IMAGE=docslice
+```
+
+`DOCSLICE_IMAGE` を立てておくと、`docslice` のどのコマンドも `--network none` のコンテナを起こして、その中で動く。資料のフォルダ（読み取り専用）、作業フォルダ、キャッシュは、外と同じパスで中に見える。コマンドの書き方も、プラグインのスキルも変わらない。podman を使う時は `DOCSLICE_CONTAINER=podman`。
+
+コンテナに入るのは CLI だけで、エージェントは外で動く。エージェントが読む絵や文字が、エージェントの使う言語モデルに渡ることは、これでは変わらない。
+
 ### 新しくする
 
 clone したフォルダで、新しい中身を取ってきて、入れ直す。

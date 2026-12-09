@@ -111,7 +111,8 @@ class Own:
             web = out[:-4] + ".html"
             with open(web, "w", encoding="utf-8") as f:
                 f.write(f'<!doctype html><meta charset="utf-8"><style>@page{{size:{w}px {h}px;margin:0}}html,body{{margin:0}}svg{{display:block}}</style>{drawing}')
-            subprocess.run([self.browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={out}", "file://" + web],
+            subprocess.run([self.browser, "--headless", "--disable-gpu", "--no-pdf-header-footer", *os.environ.get("DOCSLICE_BROWSER_ARGS", "").split(),
+                            f"--print-to-pdf={out}", "file://" + web],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300, check=True)
             os.remove(web)
             with open(left, "w") as f:

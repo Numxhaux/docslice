@@ -25,7 +25,8 @@ def fonts_conf(cache):
     # headless LibreOffice does not look in the system's font folders by itself; without this, Japanese text is not drawn
     path = os.path.join(cache, "fonts.conf")
     dirs = "".join(f"<dir>{d}</dir>" for d in FONT_DIRS if os.path.isdir(d))
-    alias = "".join(f"<alias><family>{html.escape(a)}</family><prefer><family>{b}</family></prefer></alias>" for a, b in STAND_INS.items())
+    also = {"Hiragino Sans": "Noto Sans CJK JP", "Hiragino Mincho ProN": "Noto Serif CJK JP"}  # where the first is not installed
+    alias = "".join(f"<alias><family>{html.escape(a)}</family><prefer><family>{b}</family><family>{also[b]}</family></prefer></alias>" for a, b in STAND_INS.items())
     with open(path, "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>{dirs}'
                 f'<cachedir>{os.path.join(cache, "fontconfig")}</cachedir>{alias}</fontconfig>')

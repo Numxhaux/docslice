@@ -17,7 +17,7 @@ EMU = 9525.0
 PT = 96 / 72
 BOLD = ' font-weight="bold"'
 BOXES = []  # (kind, x, y, w, h) of everything drawn, in px
-FONT = "'MS PGothic','Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif"
+FONT = "'MS PGothic','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans CJK JP',sans-serif"
 MIME = {"png": "image/png", "jpeg": "image/jpeg", "jpg": "image/jpeg", "gif": "image/gif",
         "svg": "image/svg+xml", "bmp": "image/bmp"}
 

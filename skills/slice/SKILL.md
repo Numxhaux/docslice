@@ -84,9 +84,9 @@ docslice document FILE WORK
 
 終わったら `docslice document FILE WORK` で数を見る。確かめても決められなかったものは、残してよい。残った数と中身を、最後に利用者に伝える。無理に 0 にしない。
 
-### 5. 並べる（文書として読む時）
+### 5. 並べる
 
-ページ順のままで足りるなら省く。見出しを付けて読みやすくしたい時だけ行う。
+ページ順の文書を、順番と見出しを整えた文書にする。いつも行う。
 
 ```bash
 docslice arrange list FILE WORK
@@ -100,12 +100,14 @@ docslice arrange apply FILE WORK
 
 出力に、置かれなかったかたまりや、変わってしまった中身が出たら、その出力を添えて worker にやり直させる。
 
+このあとで文書が変わった時（怪しい所に答えた、人の指摘で直した）は、`docslice arrange apply FILE WORK` をやり直す。outline.json はそのまま使う。置かれていないかたまりがあると出た時だけ、`arrange list` からやり直す。
+
 ### 6. 渡す
 
 | ファイル | 中身 |
 |---|---|
 | `WORK/document.md` | ページ順の文書 |
-| `WORK/arranged.md` | 並べた文書（5 をした時） |
+| `WORK/arranged.md` | 順番と見出しを整えた文書。読むのはこれ |
 | `WORK/pN/flow_K.json` | フロー図の構造。レーン、箱、線と、それぞれがファイルの記録から決まったか（`file`）、位置から決めたか（`position`）、決めきれていないか（`unsettled`） |
 | `WORK/doubts.json` | 残っている怪しい所 |
 | `WORK/questions.html` | 残っている怪しい所に、人が答えるためのページ |
@@ -123,7 +125,7 @@ docslice answer FILE WORK --from -
 
 指摘は `WORK/feedback.json` に残り、出力にも出る。取り込んだだけでは何も変わらない。指摘のあるページごとに worker を起こして確かめさせる（手順は `${CLAUDE_SKILL_DIR}/feedback.md`）。依頼に、指摘の言葉を書き写さない。worker は feedback.json から読む。
 
-終わったら `docslice document FILE WORK` で作り直し、指摘ごとに、直ったもの、直せなかったもの、絵と合わなかったものを利用者に伝える。直せなかったものは、worker の報告のとおりに、どこがどう違うかを伝える。
+終わったら `docslice document FILE WORK` と `docslice arrange apply FILE WORK` で作り直し、指摘ごとに、直ったもの、直せなかったもの、絵と合わなかったものを利用者に伝える。直せなかったものは、worker の報告のとおりに、どこがどう違うかを伝える。
 
 ## 文書の読み方
 

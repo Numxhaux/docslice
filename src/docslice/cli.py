@@ -34,6 +34,9 @@ An answer holds for the areas.json it was given to; rewriting areas.json clears 
 
 --pages takes numbers and ranges: 3,5-9. Without it, every page.
 
+With DOCSLICE_IMAGE set to an image built from this repository's Dockerfile, every command runs inside a container of it with no network
+(DOCSLICE_CONTAINER names the program, docker by default). The file's folder, WORK and the cache are mounted at their own paths.
+
 areas.json is written by the agent, from the pictures and facts.json:
   {"cols": 12, "areas": [{"parts": [1, 2], "kind": "text", "label": "..."}, {"from": "B2", "to": "H5", "kind": "figure", "label": "..."}]}
   for a sheet, from grid.png, facts.md, look and find: {"areas": [{"range": "A3:N85", "kind": "table", "label": "..."}]}  (the sheet's own columns and rows)
@@ -558,6 +561,9 @@ def main(argv=None):
     p.add_argument("--kind")
     p.set_defaults(run=cmd_answer)
     args = ap.parse_args(argv)
+    if os.environ.get("DOCSLICE_IMAGE"):  # set outside the container only: the image does not carry it
+        from . import container
+        raise SystemExit(container.run(sys.argv[1:] if argv is None else argv, args))
     args.run(args)
 
 
