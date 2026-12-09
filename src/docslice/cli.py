@@ -15,6 +15,8 @@
   docslice answer   FILE WORK --from replies.json   take every answer in the file (- reads them from standard input), then write the document again.
                                            What a person wrote freely ("said") is not taken as an answer: it is kept beside the doubt
                                            (doubts.json "note"), printed for the agent, and the doubt stays open until the agent acts on it
+                                           What a person wrote under a flow in flows.html ({"page": 3, "flow": 2, "said": "..."}) is kept in
+                                           WORK/feedback.json and printed for the agent; it changes nothing by itself
   docslice answer   FILE WORK PAGE DOUBT CHOICE [--area N] [--kind K]   settle one doubt and rebuild the page
   docslice arrange  list FILE WORK        WORK/blocks.md: the document in pieces (an area, a note, what lay in no area), each with its id
   docslice arrange  apply FILE WORK       WORK/arranged.md: the pieces in the order and under the headings WORK/outline.json says,
@@ -133,8 +135,14 @@ def cmd_answer(args):
     else:
         with open(args.replies, encoding="utf-8") as f:
             replies = json.load(f)
-    taken, noted, refused, passed = 0, [], [], 0
+    taken, noted, refused, passed, on_flows = 0, [], [], 0, []
     for r in replies:
+        if "flow" in r:  # what a person wrote under a flow in flows.html
+            try:
+                on_flows.append(_keep_feedback(args, int(r["page"]), int(r["flow"]), str(r.get("said", "")).strip()))
+            except (SystemExit, FileNotFoundError) as e:
+                refused.append(f"p{r['page']} flow {r['flow']}: {e}")
+            continue
         if str(r.get("said", "")).strip():
             try:
                 noted.append(_keep_said(args, int(r["page"]), r["id"], r["said"].strip()))
@@ -152,13 +160,34 @@ def cmd_answer(args):
         except (SystemExit, FileNotFoundError) as e:
             refused.append(f"p{r['page']} {r['id']}: {e}")
     cmd_document(args)
-    print(f"answers {len(replies)} | taken {taken} | written freely {len(noted)} | left open {passed} | refused {len(refused)}")
+    print(f"answers {len(replies)} | taken {taken} | written freely {len(noted)} | on flows {len(on_flows)} | left open {passed} | refused {len(refused)}")
     for line in refused:
         print("  " + line)
+    if on_flows:
+        print("written under a flow, for the agent to check the flow against (kept in WORK/feedback.json; nothing was changed):")
+        for page, area, said in on_flows:
+            print(f"  p{page} flow {area} ({os.path.join(_folder(args.work, page), f'area_{area}.png')}, flow_{area}.json): {json.dumps(said, ensure_ascii=False)}")
     if noted:
         print("written freely, for the agent to read and act on (each doubt stays open; rewrite areas.json or answer it):")
         for page, doubt, picture, said in noted:
             print(f"  p{page} {doubt} ({picture}): {json.dumps(said, ensure_ascii=False)}")
+
+
+def _keep_feedback(args, page, area, said):
+    """Keep what a person wrote under a flow, unread, in WORK/feedback.json: the agent checks the flow against it."""
+    out = _folder(args.work, page)
+    if not os.path.exists(os.path.join(out, f"flow_{area}.json")):
+        raise SystemExit(f"p{page} has no flow in area {area}")
+    if not said:
+        raise SystemExit("nothing was written")
+    path = os.path.join(args.work, "feedback.json")
+    kept = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            kept = [k for k in json.load(f) if (k["page"], k["flow"]) != (page, area)]
+    kept.append(dict(page=page, flow=area, said=said, picture=f"p{page}/area_{area}.png", read=f"p{page}/flow_{area}.json", drawn=f"p{page}/flow_{area}.svg"))
+    _write_json(path, sorted(kept, key=lambda k: (k["page"], k["flow"])))
+    return page, area, said
 
 
 def _keep_said(args, page, doubt, said):
@@ -437,7 +466,7 @@ def cmd_document(args):
                 with open(path, encoding="utf-8") as f:
                     st = json.load(f)
                 found = [n["basis"] for n in st["nodes"] if n["name"]] + [b for ln in st["lines"] for b in (ln["from_basis"], ln["to_basis"], ln["label_basis"])]
-                flows.append((n, a["label"], f"p{n}/area_{a['n']}.png", f"p{n}/flow_{a['n']}.svg",
+                flows.append((n, a["n"], a["label"], f"p{n}/area_{a['n']}.png", f"p{n}/flow_{a['n']}.svg",
                               dict(nodes=sum(1 for x in st["nodes"] if x["name"]), lines=len(st["lines"]), position=found.count("position"), unsettled=found.count("unsettled"))))
         for k, v in report.get("text", {}).items():  # where the file's text went, over the whole file
             totals[k] = totals.get(k, 0) + v

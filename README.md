@@ -24,6 +24,17 @@ pipx install .
 
 そろっているかは `docslice doctor` で分かる。
 
+### 新しくする
+
+clone したフォルダで、新しい中身を取ってきて、入れ直す。
+
+```bash
+git pull
+pipx install --force .
+```
+
+`uv tool install .` で入れた時は `uv tool install --force .`。`pip install -e .` や `python3 -I bin/docslice` で使っている時は、`git pull` だけで足りる。入っている版は `pipx list` で分かる。
+
 ## Claude Code のプラグインとして使う
 
 このリポジトリは、そのまま Claude Code のプラグインになっている。入れると、CLI も一緒に入る（外のプログラムは別に要る）。
@@ -34,6 +45,13 @@ claude plugin install docslice@docslice
 ```
 
 Claude Code の中では `/plugin install docslice --marketplace marromugi/docslice`。手元の clone を試すなら `claude --plugin-dir .`。
+
+新しくする時は、次の 2 つを順に打ち、Claude Code を開き直す（または `/reload-plugins`）。プラグインの中の CLI も一緒に新しくなる。
+
+```bash
+claude plugin marketplace update docslice
+claude plugin update docslice@docslice
+```
 
 | 入るもの | 何か |
 |---|---|
@@ -75,7 +93,7 @@ docslice crop FILE WORK PAGE RANGE  # その範囲だけの絵
 | `WORK/arranged.md` | 順番と見出しを整えた文書 |
 | `WORK/doubts.json` | 残っている怪しい所と、文字の数の確かめ |
 | `WORK/questions.html` | 怪しい所を人が答えるためのページ |
-| `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ |
+| `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。図の下の欄に違う所を書いて、上のボタンでコピーできる。コピーしたものは `docslice answer FILE WORK --from -` で `WORK/feedback.json` に入る |
 | `WORK/pN/page.md`、`area_K.png` | ページごとの文書と、図の絵 |
 | `WORK/pN/flow_K.json`、`flow_K.svg` | フロー図の構造（レーン・箱・線と、それぞれの出どころ）と、そこから描き直した図 |
 | `WORK/images/` | フロー図の箱に付いている絵 |

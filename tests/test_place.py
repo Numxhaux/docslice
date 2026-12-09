@@ -383,6 +383,14 @@ class Questions(unittest.TestCase):
         self.assertEqual(page.count('data-sets="said"'), 2)  # saved as said, not as an answer the CLI reads
         self.assertNotIn("name=1 A=2", page)
 
+    def test_the_flows_page_gives_each_flow_a_box_to_write_in(self):
+        from docslice import redraw
+        counts = dict(nodes=3, lines=2, position=1, unsettled=0)
+        page = redraw.compare_page([(3, 2, "a<b>", "p3/area_2.png", "p3/flow_2.svg", counts), (5, 1, "c", "p5/area_1.png", "p5/flow_1.svg", counts)], "a<b>.pptx")
+        self.assertEqual(page.count('<textarea class="said"'), 2)
+        for part in ('data-page="3" data-flow="2"', 'data-page="5" data-flow="1"', 'id="save"', "a&lt;b&gt;", "page: Number(b.dataset.page), flow: Number(b.dataset.flow), said:"):
+            self.assertIn(part, page)
+
 
 if __name__ == "__main__":
     unittest.main()

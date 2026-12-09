@@ -120,19 +120,53 @@ def svg(structure, box, title="", images=None):
     return "\n".join(out) + "\n</svg>\n"
 
 
+_SCRIPT = """
+const key = document.body.dataset.key;
+const boxes = [...document.querySelectorAll('textarea.said')];
+const count = () => {
+  const n = boxes.filter(b => b.value.trim()).length;
+  document.getElementById('count').textContent = n ? `書いたもの ${n} 件` : 'まだ何も書かれていない';
+  document.getElementById('save').disabled = !n;
+};
+boxes.forEach(b => {
+  const k = `${key}|${b.dataset.page}|${b.dataset.flow}`;
+  try { b.value = localStorage.getItem(k) || ''; } catch (e) {}
+  b.addEventListener('input', () => { try { localStorage.setItem(k, b.value); } catch (e) {} document.getElementById('save').textContent = 'フィードバックをコピー'; count(); });
+});
+document.getElementById('save').addEventListener('click', () => {
+  const replies = boxes.filter(b => b.value.trim()).map(b => ({page: Number(b.dataset.page), flow: Number(b.dataset.flow), said: b.value.trim()}));
+  const text = JSON.stringify(replies, null, 1);
+  const box = document.getElementById('copied');
+  box.value = text; box.hidden = false; box.select();
+  const said = ok => { document.getElementById('save').textContent = ok ? 'コピーした' : '上の枠を選んでコピー'; if (!ok) window.scrollTo(0, 0); };
+  (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => said(true), () => said(document.execCommand('copy'))) : Promise.resolve(said(document.execCommand('copy'))));
+});
+count();
+"""
+
+
 def compare_page(flows, title):
-    """One page for a person: each flow's picture from the file beside the flow drawn again from what was read.
-    flows: [(page number, label, picture path, drawn-again path, counts by basis)], the paths as the page will reach them."""
+    """One page for a person: each flow's picture from the file beside the flow drawn again from what was read,
+    and under each a box to write what is wrong in. The button copies what was written, for `answer --from`.
+    flows: [(page number, area number, label, picture path, drawn-again path, counts by basis)], the paths as the page will reach them."""
     css = ("body{font:14px/1.6 -apple-system,'Hiragino Sans','Yu Gothic',sans-serif;margin:24px;color:#111827}h1{font-size:18px}h2{font-size:15px;margin:28px 0 4px}"
            "p{margin:2px 0 8px;color:#4B5563;font-size:13px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}"
-           "figcaption{font-size:12px;color:#6B7280}img{width:100%;border:1px solid #E5E7EB;background:#fff}b.p{color:#B45309}b.u{color:#DC2626}")
-    out = [f'<!doctype html><html lang="ja"><meta charset="utf-8"><title>{escape(title)} のフロー図</title><style>{css}</style>',
-           f"<h1>{escape(title)} のフロー図（{len(flows)} 枚）</h1>",
+           "figcaption{font-size:12px;color:#6B7280}img{width:100%;border:1px solid #E5E7EB;background:#fff}b.p{color:#B45309}b.u{color:#DC2626}"
+           "header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -24px 8px;padding:10px 24px;background:#fff;border-bottom:1px solid #E5E7EB}"
+           "header h1{margin:0;flex:1}#count{font-size:13px;color:#6B7280}button{font:inherit;padding:6px 14px;border:1px solid #1D4ED8;border-radius:6px;background:#1D4ED8;color:#fff;cursor:pointer}"
+           "button:disabled{border-color:#D1D5DB;background:#F3F4F6;color:#9CA3AF;cursor:default}label{display:block;margin:10px 0 2px;font-size:13px;color:#374151}"
+           "textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid #D1D5DB;border-radius:6px}textarea.said{min-height:64px;resize:vertical}#copied{height:120px;margin-bottom:8px}")
+    out = [f'<!doctype html><html lang="ja"><meta charset="utf-8"><title>{escape(title)} のフロー図</title><style>{css}</style><body data-key="{escape(title)}">',
+           f'<header><h1>{escape(title)} のフロー図（{len(flows)} 枚）</h1><span id="count"></span><button id="save" type="button" disabled>フィードバックをコピー</button></header>',
+           '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
            '<p>左はファイルを描いた絵、右は読み取った箱と線だけで描き直した図。黒はファイルに記録があるもの、<b class="p">橙は位置から決めたもの</b>、'
-           '<b class="u">赤は決めきれていないもの</b>。左右で違う所が、読み違えた所。</p>']
-    for number, label, picture, drawn, counts in flows:
+           '<b class="u">赤は決めきれていないもの</b>。左右で違う所が、読み違えた所。'
+           "違う所を見つけたら、その図の下の欄に書き、上のボタンでコピーして、エージェントに渡す。</p>"]
+    for number, area, label, picture, drawn, counts in flows:
         out += [f"<h2>ページ {number}</h2>", f"<p>{escape(label)}<br>箱 {counts['nodes']} 個、線 {counts['lines']} 本。"
                 f'位置から決めたもの <b class="p">{counts["position"]}</b>、決めきれていないもの <b class="u">{counts["unsettled"]}</b></p>',
                 f'<div class="pair"><figure><a href="{escape(picture)}"><img src="{escape(picture)}" alt="ファイルの絵"></a><figcaption>ファイルの絵</figcaption></figure>'
-                f'<figure><a href="{escape(drawn)}"><img src="{escape(drawn)}" alt="描き直した図"></a><figcaption>読み取った構造から描き直した図</figcaption></figure></div>']
-    return "\n".join(out) + "\n</html>\n"
+                f'<figure><a href="{escape(drawn)}"><img src="{escape(drawn)}" alt="描き直した図"></a><figcaption>読み取った構造から描き直した図</figcaption></figure></div>',
+                f'<label for="said-{number}-{area}">ページ {number} のこの図について、違っている所・直してほしい所</label>'
+                f'<textarea class="said" id="said-{number}-{area}" data-page="{number}" data-flow="{area}"></textarea>']
+    return "\n".join(out) + f"\n<script>{_SCRIPT}</script>\n</body></html>\n"

@@ -111,7 +111,19 @@ docslice arrange apply FILE WORK
 | `WORK/questions.html` | 残っている怪しい所に、人が答えるためのページ |
 | `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。人が見比べる |
 
-利用者には、できたファイル、残っている怪しい所の数、フロー図があれば `flows.html` で見比べられることを伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
+利用者には、できたファイル、残っている怪しい所の数、フロー図があれば `flows.html` で見比べられること、違う所は図の下の欄に書いて上のボタンでコピーすれば渡せることを伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
+
+### 7. 人の指摘を受け取る
+
+利用者が、`flows.html` でコピーしたもの（`[{"page": 3, "flow": 2, "said": "…"}]` の形）を渡してきたら、取り込む。
+
+```bash
+docslice answer FILE WORK --from -
+```
+
+指摘は `WORK/feedback.json` に残り、出力にも出る。取り込んだだけでは何も変わらない。指摘のあるページごとに worker を起こして確かめさせる（手順は `${CLAUDE_SKILL_DIR}/feedback.md`）。依頼に、指摘の言葉を書き写さない。worker は feedback.json から読む。
+
+終わったら `docslice document FILE WORK` で作り直し、指摘ごとに、直ったもの、直せなかったもの、絵と合わなかったものを利用者に伝える。直せなかったものは、worker の報告のとおりに、どこがどう違うかを伝える。
 
 ## 文書の読み方
 
