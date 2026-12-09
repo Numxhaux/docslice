@@ -1,0 +1,96 @@
+"""What a format reader hands over: one page's contents, each with its place on the page and what the file records of it.
+
+Boxes are [x, y, width, height] in CSS pixels (96 per inch) from the page's top left.
+"""
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Paragraph:
+    frame: list  # box of the text frame that holds it
+    text: str
+    level: int = 0
+    owner: str | None = None  # id of the shape that holds it
+
+
+@dataclass
+class Table:
+    box: list
+    rows: list  # rows of cell texts, as the file has them
+    id: str | None = None
+
+
+@dataclass
+class Shape:
+    id: str
+    box: list
+    kind: str  # "shape" | "picture" (a picture, or a frame whose contents are not read: a chart, a diagram)
+    text: str = ""
+    geometry: str | None = None
+    frame_only: bool = False  # holds text and draws nothing of its own
+    group: str | None = None  # id of the outermost group it is in
+    image: str | None = None  # for a picture: the name of the image file it shows; the same name is the same image
+
+
+@dataclass
+class Line:
+    id: str
+    box: list
+    ends: list  # [(x, y), (x, y)], start then end
+    path: list = field(default_factory=list)  # the points it runs through, start to end; empty means straight between the ends
+    connects: list = field(default_factory=lambda: [None, None])  # shape ids the file ties each end to
+    dashed: bool = False
+    arrow: tuple = (False, False)  # (at start, at end)
+    group: str | None = None
+
+
+@dataclass
+class Cells:
+    """A worksheet's cells. Rows and columns count from 0; a merged cell is known by its top left cell."""
+    name: str
+    text: dict  # {(row, column): text} of the cells that have text; a date is written as the sheet shows it
+    border: dict  # {(row, column): {side: style}} for the sides the cell rules
+    merged: dict  # {top left: bottom right}
+    xs: list  # left edge of each column, then the right edge of the last
+    ys: list  # top edge of each row, then the bottom edge of the last
+    hidden: bool = False
+
+    def __post_init__(self):
+        self.anchor = {(r, c): a for a, (r2, c2) in self.merged.items() for r in range(a[0], r2 + 1) for c in range(a[1], c2 + 1)}
+
+    def has(self, r, c, side):
+        """True if a border line is drawn on that side of the cell, by the cell or by its neighbour."""
+        other, dr, dc = dict(left=("right", 0, -1), right=("left", 0, 1), top=("bottom", -1, 0), bottom=("top", 1, 0))[side]
+        return side in self.border.get((r, c), {}) or other in self.border.get((r + dr, c + dc), {})
+
+    def extent(self, r, c):
+        """(r1, c1, r2, c2) of the merged cell that holds the cell, or of the cell itself."""
+        a = self.anchor.get((r, c))
+        return (*a, *self.merged[a]) if a else (r, c, r, c)
+
+    def boxed(self, r, c):
+        """True if the cell (a merged cell as a whole) is ruled on all four sides."""
+        r1, c1, r2, c2 = self.extent(r, c)
+        return (all(self.has(r1, k, "top") and self.has(r2, k, "bottom") for k in range(c1, c2 + 1))
+                and all(self.has(k, c1, "left") and self.has(k, c2, "right") for k in range(r1, r2 + 1)))
+
+    def box(self, r1, c1, r2, c2):
+        c2, r2 = min(c2, len(self.xs) - 2), min(r2, len(self.ys) - 2)  # a merge can run past the cells in use
+        c1, r1 = min(c1, c2), min(r1, r2)
+        return [self.xs[c1], self.ys[r1], self.xs[c2 + 1] - self.xs[c1], self.ys[r2 + 1] - self.ys[r1]]
+
+
+@dataclass
+class Page:
+    number: int
+    width: float
+    height: float
+    paragraphs: list = field(default_factory=list)
+    tables: list = field(default_factory=list)
+    shapes: list = field(default_factory=list)
+    lines: list = field(default_factory=list)
+    page_number_boxes: list = field(default_factory=list)  # frames the file marks as holding the page number
+    backdrop: list = field(default_factory=list)  # boxes of what comes from a layout shared by other pages
+    backdrop_texts: list = field(default_factory=list)  # [(box, text)] of the text among it
+    cells: Cells | None = None  # a worksheet: the shapes and lines then lie over these cells
+    name: str = ""  # a sheet's name

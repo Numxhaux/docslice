@@ -1,0 +1,10 @@
+{
+  "name": "docslice",
+  "description": "Excel・PowerPoint の資料を、エージェントが読める Markdown と構造のデータに変える",
+  "version": "0.0.1",
+  "author": {
+    "name": "marromugi"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/marromugi/docslice"
+}

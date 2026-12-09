@@ -1,0 +1,17 @@
+[project]
+name = "docslice"
+version = "0.0.1"
+description = "Turn office files into documents an agent can read"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+readme = "README.md"
+
+[project.scripts]
+docslice = "docslice.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

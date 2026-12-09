@@ -1,0 +1,14 @@
+{
+  "name": "docslice",
+  "description": "docslice: Excel・PowerPoint の資料を、エージェントが読める文書に変える CLI と、その使い方のスキル",
+  "owner": {
+    "name": "marromugi"
+  },
+  "plugins": [
+    {
+      "name": "docslice",
+      "source": "./",
+      "description": "Excel・PowerPoint の資料を、エージェントが読める Markdown と構造のデータに変える"
+    }
+  ]
+}
