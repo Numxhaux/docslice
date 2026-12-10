@@ -15,7 +15,7 @@ import (
 // An EMF is laid on a page to be drawn: LibreOffice draws a drawing on an A4 page whatever size the file asks for.
 const (
 	pageWidth, pageHeight = 200.0, 280.0 // mm
-	longest               = 4000         // a picture of an EMF has at most this many pixels on a side
+	maxEMFSide            = 4000         // pixels
 )
 
 const fodg = `<?xml version="1.0" encoding="UTF-8"?><office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ` +
@@ -65,7 +65,7 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 		if !ok {
 			continue
 		}
-		perInch := math.Min(dpi, longest*25.4/math.Max(w, h))
+		perInch := math.Min(dpi, maxEMFSide*25.4/math.Max(w, h))
 		pw, ph := int(math.RoundToEven(w/25.4*perInch)), int(math.RoundToEven(h/25.4*perInch))
 		if min(pw, ph) < 1 {
 			continue

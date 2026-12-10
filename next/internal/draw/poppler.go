@@ -66,12 +66,12 @@ func pdfTextLines(pdf string, number int) ([]TextLine, error) {
 
 // bboxLayout gathers the lines of what pdftotext -bbox-layout writes, a token at a time.
 type bboxLayout struct {
-	out     []TextLine
-	words   []word     // of the line being read
-	edges   [4]float64 // of the line being read: left, top, right, bottom
-	inLine  bool
-	inWord  bool
-	nothing bool // the word being read has had no child element yet
+	out            []TextLine
+	words          []word     // of the line being read
+	edges          [4]float64 // of the line being read: left, top, right, bottom
+	inLine         bool
+	inWord         bool
+	wordHasNoChild bool
 }
 
 type word struct {
@@ -84,7 +84,7 @@ func (l *bboxLayout) take(tok xml.Token) error {
 	case xml.StartElement:
 		return l.start(t)
 	case xml.CharData:
-		if l.inWord && l.nothing {
+		if l.inWord && l.wordHasNoChild {
 			l.words[len(l.words)-1].text += string(t)
 		}
 	case xml.EndElement:
@@ -115,9 +115,9 @@ func (l *bboxLayout) start(t xml.StartElement) error {
 		if err != nil {
 			return err
 		}
-		l.words, l.inWord, l.nothing = append(l.words, word{x: x}), true, true
+		l.words, l.inWord, l.wordHasNoChild = append(l.words, word{x: x}), true, true
 	case l.inWord:
-		l.nothing = false
+		l.wordHasNoChild = false
 	}
 	return nil
 }
@@ -150,8 +150,8 @@ func lineText(words []word) string {
 		}
 		s += w.text
 	}
-	return pytext.Strip(strings.Map(func(r rune) rune { // bullet glyphs of symbol fonts are not text
-		if r >= 0xe000 && r <= 0xf8ff {
+	return pytext.Strip(strings.Map(func(r rune) rune {
+		if isPrivateUse(r) {
 			return -1
 		}
 		return r
@@ -159,6 +159,8 @@ func lineText(words []word) string {
 }
 
 func isASCII(r rune) bool { return r < 0x80 }
+
+func isPrivateUse(r rune) bool { return r >= 0xe000 && r <= 0xf8ff }
 
 // attrFloat reads a number pdftotext writes on a <line> or <word>.
 func attrFloat(attrs []xml.Attr, name string) (float64, error) {

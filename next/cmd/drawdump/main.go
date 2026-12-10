@@ -20,7 +20,7 @@ func sum(c *canvas.Canvas) map[string]any {
 	return map[string]any{"w": c.W, "h": c.H, "scale": c.Scale, "sha": hex.EncodeToString(h[:])}
 }
 
-// marked makes every kind of mark; checks/draw_same.py makes the same ones.
+// marked makes every kind of mark.
 func marked(pic *canvas.Canvas) (c *canvas.Canvas, around canvas.Color) {
 	c = pic.Copy()
 	w, h := c.Size()

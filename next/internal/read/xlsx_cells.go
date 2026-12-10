@@ -62,15 +62,15 @@ func date(serial string, format int, code string, coded bool, base time.Time) (s
 type book struct {
 	borders, xfs []*ooxml.Node
 	formats      map[int]string // the number formats the workbook defines, by id
-	digit        float64        // width of a digit in the default font
-	base         time.Time      // the day a date's serial number counts from
+	digitWidth   float64
+	epoch        time.Time
 	shared       []string
 }
 
 func (x *xlsx) book() *book {
 	st := x.z.Tree("xl/styles.xml")
 	fonts := st.Find(ooxml.X, "fonts").Kids()
-	b := &book{borders: st.Find(ooxml.X, "borders").Kids(), xfs: st.Find(ooxml.X, "cellXfs").Kids(), formats: map[int]string{}, digit: 8}
+	b := &book{borders: st.Find(ooxml.X, "borders").Kids(), xfs: st.Find(ooxml.X, "cellXfs").Kids(), formats: map[int]string{}, digitWidth: 8}
 	for _, n := range st.All(ooxml.X, "numFmt") {
 		b.formats[ooxml.Int(n.Must("numFmtId"))] = n.AttrOr("formatCode", "")
 	}
@@ -79,11 +79,11 @@ func (x *xlsx) book() *book {
 	}
 	switch strings.ToLower(fonts[0].Child("name").AttrOr("val", "")) {
 	case "calibri", "arial", "aptos narrow":
-		b.digit = 7
+		b.digitWidth = 7
 	}
-	b.base = time.Date(1899, 12, 30, 0, 0, 0, 0, time.UTC)
+	b.epoch = time.Date(1899, 12, 30, 0, 0, 0, 0, time.UTC)
 	if v, _ := x.z.Tree("xl/workbook.xml").Find(ooxml.X, "workbookPr").Attr("date1904"); v == "1" {
-		b.base = time.Date(1904, 1, 1, 0, 0, 0, 0, time.UTC)
+		b.epoch = time.Date(1904, 1, 1, 0, 0, 0, 0, time.UTC)
 	}
 	b.shared = sharedStrings(x.z)
 	return b
@@ -114,8 +114,8 @@ func sharedStrings(z *ooxml.Zip) []string {
 func (x *xlsx) cells(s sheet) *model.Cells {
 	b := x.book()
 	ws := x.z.Tree(s.part)
-	c := &model.Cells{Name: s.name, Hidden: s.hidden, RowHeights: map[int]float64{}, RowHeight: 18, ColWidth: 8*b.digit + 8}
-	sizes(c, ws, b.digit)
+	c := &model.Cells{Name: s.name, Hidden: s.hidden, RowHeights: map[int]float64{}, RowHeight: 18, ColWidth: 8*b.digitWidth + 8}
+	sizes(c, ws, b.digitWidth)
 	data := ws.Find(ooxml.X, "sheetData")
 	if data == nil {
 		ooxml.Fail("%s has no sheetData", s.part)
@@ -216,7 +216,7 @@ func (b *book) value(el, xf *ooxml.Node) string {
 func (b *book) number(val string, xf *ooxml.Node) string {
 	format := ooxml.Int(xf.AttrOr("numFmtId", "0"))
 	code, coded := b.formats[format]
-	if shown, ok := date(val, format, code, coded, b.base); ok && shown != "" {
+	if shown, ok := date(val, format, code, coded, b.epoch); ok && shown != "" {
 		return shown
 	}
 	if longFraction.MatchString(val) { // 2.2799999999999998 in the file is 2.28 in the sheet
