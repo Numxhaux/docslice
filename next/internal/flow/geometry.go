@@ -99,8 +99,8 @@ func boxToPath(b model.Box, path []model.Point) float64 {
 	return best
 }
 
-// close reports whether the runner-up is too near the winner to call it.
-func close(best, second float64) bool {
+// tooClose reports whether the runner-up is too near the winner to call it.
+func tooClose(best, second float64) bool {
 	return second <= math.Max(best*1.5, best+6)
 }
 

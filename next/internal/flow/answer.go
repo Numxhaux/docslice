@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -43,13 +44,11 @@ func (s *said) setLabel(line int, text string) {
 	s.labels = append(s.labels, label{line, text})
 }
 
-func bare(s string) string { return pytext.Bare(s) }
-
 // shown writes a text as it is written: its paragraphs kept apart by a space. (A name is compared without them.)
 func shown(s string) string {
 	var parts []string
 	for _, p := range strings.Split(s, "\n") {
-		if t := bare(p); t != "" {
+		if t := pytext.Bare(p); t != "" {
 			parts = append(parts, t)
 		}
 	}
@@ -69,14 +68,6 @@ func digits(s string) bool {
 // is nothing. Anything else after `=` is taken as the text itself. It returns the answer, or why it cannot be read.
 func readAnswer(value string, texts []string, lines int, withName bool) (*said, string) {
 	out := &said{}
-	has := func(k int) bool {
-		for _, u := range out.used {
-			if u == k {
-				return true
-			}
-		}
-		return false
-	}
 	for _, token := range pytext.Fields(value) {
 		slot, v, eq := strings.Cut(token, "=")
 		if !eq || v == "" {
@@ -107,17 +98,17 @@ func readAnswer(value string, texts []string, lines int, withName bool) (*said, 
 			var words []string
 			for _, part := range strings.Split(v, "+") {
 				k, err := strconv.Atoi(part)
-				if err != nil || k < 1 || k > len(texts) || has(k) {
+				if err != nil || k < 1 || k > len(texts) || slices.Contains(out.used, k) {
 					return nil, pytext.Repr(v) + ": a number is not one of the texts, or is used twice"
 				}
-				picked, words = append(picked, k), append(words, bare(texts[k-1]))
+				picked, words = append(picked, k), append(words, pytext.Bare(texts[k-1]))
 			}
 			out.used, text = append(out.used, picked...), strings.Join(words, " ")
 		default:
-			text = bare(v)
+			text = pytext.Bare(v)
 			var same []int
 			for k, t := range texts {
-				if bare(t) == text && !has(k+1) {
+				if pytext.Bare(t) == text && !slices.Contains(out.used, k+1) {
 					same = append(same, k+1)
 				}
 			}

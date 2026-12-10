@@ -5,6 +5,7 @@ import (
 	"sort"
 
 	"github.com/marromugi/docslice/internal/model"
+	"github.com/marromugi/docslice/internal/pytext"
 )
 
 // lane is a band of the page a flow's boxes stand in.
@@ -83,7 +84,7 @@ func lanesOf(heads []*head, left, top float64, headsALane func(h *head, axis int
 			if over != nil {
 				within = laneOf(over) // made first, so that it is listed first
 			}
-			l := &lane{name: bare(h.text), start: lo(h), end: hi(h), axis: axis, head: h.box, within: within, ids: h.ids}
+			l := &lane{name: pytext.Bare(h.text), start: lo(h), end: hi(h), axis: axis, head: h.box, within: within, ids: h.ids}
 			made[h], order = l, append(order, l)
 			return l
 		}

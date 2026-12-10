@@ -209,7 +209,7 @@ func (b *building) answerTo(key string, texts []string, lines int, withName bool
 }
 
 func textNode(f *model.Shape, told bool) *node {
-	n := &node{box: f.Box, name: bare(f.Text), shown: shown(f.Text), shape: "文字", ids: set(f.ID), told: set()}
+	n := &node{box: f.Box, name: pytext.Bare(f.Text), shown: shown(f.Text), shape: "文字", ids: set(f.ID), told: set()}
 	if told {
 		n.told = set(f.ID)
 	}
@@ -374,11 +374,11 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 	index := func(e *edge) int { return slices.Index(at, e) }
 	nameIs := ""
 	if best.named != nil {
-		nameIs = bare(best.named.Text)
+		nameIs = pytext.Bare(best.named.Text)
 	}
 	labelIs := map[int]string{}
 	for _, l := range best.labels {
-		labelIs[index(l.line)] = bare(l.text.Text)
+		labelIs[index(l.line)] = pytext.Bare(l.text.Text)
 	}
 	asked := append(append([]*edge(nil), at...), b.passing(texts, at)...)
 	var unused []*model.Shape
@@ -409,7 +409,7 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 		n.name, n.mark, n.told = nameIs, mark, set()
 		for _, f := range texts {
 			for _, word := range pytext.Fields(nameIs) {
-				if bare(f.Text) == word {
+				if pytext.Bare(f.Text) == word {
 					n.told[f.ID] = true
 				}
 			}
@@ -516,7 +516,7 @@ func shareOut(n *node, texts []*model.Shape, at []*edge) ([]way, string) {
 	for _, l := range best.labels {
 		agree = agree && own(l.text) == l.line
 	}
-	if agree && !close(best.cost, other) {
+	if agree && !tooClose(best.cost, other) {
 		return ways, byPosition
 	}
 	return ways, unsettled
@@ -587,7 +587,7 @@ func (b *building) name() {
 			var names, shows []string
 			n.told = set()
 			for _, f := range written {
-				names, shows = append(names, bare(f.Text)), append(shows, shown(f.Text))
+				names, shows = append(names, pytext.Bare(f.Text)), append(shows, shown(f.Text))
 				n.told[f.ID] = true
 				b.removeFree(f)
 			}
@@ -618,7 +618,7 @@ func (b *building) name() {
 		})
 		if len(touching) > 0 {
 			f := touching[0]
-			n.shown, n.name, n.told, n.mark = shown(f.Text), bare(f.Text), set(f.ID), byPosition
+			n.shown, n.name, n.told, n.mark = shown(f.Text), pytext.Bare(f.Text), set(f.ID), byPosition
 			if len(nearIt) > 1 { // any other text near the shape leaves the name open
 				n.mark = unsettled
 				b.spots = append(b.spots, spot{n.box, false})
@@ -653,7 +653,7 @@ func (b *building) label() {
 			if was == "" {
 				was = host.name
 			}
-			host.name, host.shown = host.name+" "+bare(f.Text), was+"\n"+shown(f.Text)
+			host.name, host.shown = host.name+" "+pytext.Bare(f.Text), was+"\n"+shown(f.Text)
 			host.told[f.ID] = true
 			b.removeFree(f)
 		}
@@ -679,7 +679,7 @@ func (b *building) label() {
 			return byEdge[p] < byEdge[q] || byEdge[p] == byEdge[q] && byMiddle[p] < byMiddle[q]
 		})
 		tied := 0
-		for tied < len(order) && close(byEdge[order[0]], byEdge[order[tied]]) {
+		for tied < len(order) && tooClose(byEdge[order[0]], byEdge[order[tied]]) {
 			tied++
 		}
 		first := append([]int(nil), order[:tied]...)
@@ -694,12 +694,12 @@ func (b *building) label() {
 		if len(nearest) == 0 || least > labelPx {
 			continue
 		}
-		open := tied > 1 && close(nearest[0].d, nearest[1].d)
+		open := tied > 1 && tooClose(nearest[0].d, nearest[1].d)
 		var among []*edge
 		for _, x := range nearest[:min(3, len(nearest))] {
 			among = append(among, b.edges[x.k])
 		}
-		text, to := bare(f.Text), b.edges[nearest[0].k]
+		text, to := pytext.Bare(f.Text), b.edges[nearest[0].k]
 		b.removeFree(f)
 		if open {
 			given, accepted := b.answerTo("t"+f.ID, []string{f.Text}, len(among), false)
@@ -951,7 +951,7 @@ func (b *building) makeNodes(shapes []*model.Shape, tied map[string]bool) {
 		if bareText(s) {
 			twice := false // the same text laid exactly over itself is one text
 			for _, f := range b.free {
-				twice = twice || bare(f.Text) == bare(s.Text) && sameBox(f.Box, s.Box)
+				twice = twice || pytext.Bare(f.Text) == pytext.Bare(s.Text) && sameBox(f.Box, s.Box)
 			}
 			if !twice {
 				b.free = append(b.free, s)
@@ -1024,7 +1024,7 @@ func (b *building) makeNodes(shapes []*model.Shape, tied map[string]bool) {
 		sort.SliceStable(words, func(i, j int) bool { return byPlace(words[i].Box, words[j].Box) })
 		var names, shows []string
 		for _, m := range words {
-			names, shows = append(names, bare(m.Text)), append(shows, shown(m.Text))
+			names, shows = append(names, pytext.Bare(m.Text)), append(shows, shown(m.Text))
 			n.told[m.ID] = true
 		}
 		n.box, n.name, n.shown = model.Union(boxes), strings.Join(names, ""), strings.Join(shows, " ")
@@ -1067,14 +1067,6 @@ func (b *building) walk() {
 	var seq []*edge
 	var steps []*node
 	b.outOf, b.number, b.reached = map[*node][]*edge{}, map[*node]int{}, map[*node]bool{}
-	has := func(list []*node, n *node) bool {
-		for _, o := range list {
-			if o == n {
-				return true
-			}
-		}
-		return false
-	}
 	for _, e := range b.edges {
 		for _, x := range e.ends {
 			if x.n != nil {
@@ -1085,7 +1077,7 @@ func (b *building) walk() {
 			seq = append(seq, e)
 			from, to, _, _ := e.run()
 			for _, n := range []*node{from, to} {
-				if !has(steps, n) {
+				if !slices.Contains(steps, n) {
 					steps = append(steps, n)
 				}
 			}

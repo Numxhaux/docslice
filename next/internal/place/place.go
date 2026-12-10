@@ -454,15 +454,15 @@ func (p *placing) putUndrawn(spelled map[int]bool, stray []line) (undrawn []int,
 		}
 	}
 	for _, b := range stray {
-		c, close := b.Box.Centre(), false
+		c, near := b.Box.Centre(), false
 		for _, k := range undrawn {
-			close = close || p.page.Paragraphs[k].Frame.HoldsNear(c, 16)
+			near = near || p.page.Paragraphs[k].Frame.HoldsNear(c, 16)
 		}
 		piece, s := false, pytext.Squash(b.Text)
 		for t := range saidTexts {
 			piece = piece || strings.Contains(t, s)
 		}
-		if !(close && (piece || spelledBy(s, saidTexts))) {
+		if !(near && (piece || spelledBy(s, saidTexts))) {
 			kept = append(kept, b)
 		}
 	}

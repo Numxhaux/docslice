@@ -92,7 +92,7 @@ func called(n *node, mark string) string {
 		return "（相手なし）"
 	}
 	text := n.name
-	if bare(n.shown) == n.name {
+	if pytext.Bare(n.shown) == n.name {
 		text = n.shown
 	}
 	if text == "" {
@@ -245,7 +245,7 @@ func (b *building) leftOver(aside []string) []string {
 	}
 	texts := append([]string(nil), aside...)
 	for _, f := range b.free {
-		texts = append(texts, pytext.First(bare(f.Text), 40))
+		texts = append(texts, pytext.First(pytext.Bare(f.Text), 40))
 	}
 	return []string{"", strings.Join(texts, "  \n")}
 }
@@ -468,7 +468,7 @@ func (b *building) endQuestion(q ask) Question {
 		if t.n != nil {
 			name = called(t.n, "")
 		} else {
-			name = bare(t.text.Text)
+			name = pytext.Bare(t.text.Text)
 		}
 		number, box := strconv.Itoa(k+1), t.box()
 		boxes = append(boxes, box)
@@ -511,7 +511,7 @@ func textQuestion(q ask) Question {
 			points[i] = nearestOn(pathOf(e.line), model.Union(boxes).Centre())
 		}
 	}
-	says := func(f *model.Shape) string { return strconv.Itoa(number(f)) + "「" + bare(f.Text) + "」" }
+	says := func(f *model.Shape) string { return strconv.Itoa(number(f)) + "「" + pytext.Bare(f.Text) + "」" }
 	out := Question{Key: q.key}
 	for _, w := range q.ways {
 		var value, told []string
@@ -551,7 +551,7 @@ func textQuestion(q ask) Question {
 				}
 			}
 		}
-		out.Question = "「" + bare(texts[0].Text) + "」"
+		out.Question = "「" + pytext.Bare(texts[0].Text) + "」"
 		if by != nil {
 			out.Question += "（「" + called(by, "") + "」のそば）"
 		}
@@ -564,7 +564,7 @@ func textQuestion(q ask) Question {
 	}
 	for k, f := range texts {
 		box := f.Box
-		out.Texts = append(out.Texts, pyjson.Member{Key: strconv.Itoa(k + 1), Value: asked(bare(f.Text))})
+		out.Texts = append(out.Texts, pyjson.Member{Key: strconv.Itoa(k + 1), Value: asked(pytext.Bare(f.Text))})
 		out.Marks = append(out.Marks, Mark{Name: strconv.Itoa(k + 1), Box: &box})
 	}
 	for k, e := range at {
@@ -704,7 +704,7 @@ func (b *building) structure() pyjson.Object {
 			{Key: "label", Value: e.label}, {Key: "label_basis", Value: labelBasis}, {Key: "dashed", Value: e.line.Dashed}, {Key: "arrow", Value: e.hasArrow()}, {Key: "points", Value: points}})
 	}
 	for _, f := range b.free {
-		texts = append(texts, pyjson.Object{{Key: "text", Value: bare(f.Text)}, {Key: "box", Value: rounded(f.Box)}})
+		texts = append(texts, pyjson.Object{{Key: "text", Value: pytext.Bare(f.Text)}, {Key: "box", Value: rounded(f.Box)}})
 	}
 	return pyjson.Object{{Key: "lanes", Value: lanes}, {Key: "lane_lines", Value: laneLines}, {Key: "nodes", Value: nodes}, {Key: "lines", Value: lines}, {Key: "texts", Value: texts}}
 }
