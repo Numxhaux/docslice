@@ -73,6 +73,12 @@ claude plugin update docslice@docslice
 
 作業役への指示は [skills/slice/](skills/slice/) にある。CLI を自分のエージェントから使う時も、そのまま手順として使える。
 
+### 毎回守らせたい決まり
+
+毎回守らせたいこと（「付箋は文書に入れない」「ロゴは除く」「見出しは体言止め」など）は、`DOCSLICE.md` に書いておく。置き場所は、Claude Code を開いているフォルダか、その上のフォルダ。いちばん近い 1 つが読まれる。
+
+スキルと作業役は、作業の初めに `docslice rules` でこれを読み、手順と食い違う時は決まりに従う。文書の文字を書き換えないことと、作業役が動かしてよいコマンド・書いてよいファイルは、決まりでは変わらない。
+
 ### 作業の流れ
 
 | | 手順 | 担当 |
@@ -187,6 +193,7 @@ docslice build FILE WORK --flow picture,mermaid,redraw --table picture,words
 ```bash
 python3 -I tests/test_place.py
 python3 -I tests/test_sheet.py
+python3 -I tests/test_rules.py
 ```
 
 ## ライセンス

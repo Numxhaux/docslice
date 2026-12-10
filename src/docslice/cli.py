@@ -30,6 +30,8 @@
   docslice arrange  apply FILE WORK       WORK/arranged.md: the pieces in the order and under the headings WORK/outline.json says,
                                            and WORK/arranged.json (every piece placed once, none changed, no heading level skipped)
   docslice doctor                         which outside programs are found, and what each is needed for
+  docslice rules                          the user's standing rules: "rules PATH" and the text of DOCSLICE.md, from the folder the command
+                                           runs in or the nearest one above it; "no rules" when there is none or it is empty
 
 A doubt in doubts.json lists the choices it takes:
   accept   it is fine as it is            merge   the two areas are one          into --area N   put the things into area N
@@ -619,6 +621,11 @@ def cmd_arrange(args):
     (arrange.listing if args.what == "list" else arrange.apply)(args.file, args.work)
 
 
+def cmd_rules(args):
+    from . import rules
+    print(rules.said(os.getcwd()))
+
+
 def cmd_doctor(args):
     """Say which outside programs are here. Nothing is installed or changed."""
     from .draw.own import BROWSERS
@@ -680,6 +687,7 @@ def main(argv=None):
     p.add_argument("work")
     p.set_defaults(run=cmd_arrange)
     sub.add_parser("doctor").set_defaults(run=cmd_doctor)
+    sub.add_parser("rules").set_defaults(run=cmd_rules)
     p = sub.add_parser("answer")
     p.add_argument("file")
     p.add_argument("work")
@@ -691,7 +699,7 @@ def main(argv=None):
     p.add_argument("--kind")
     p.set_defaults(run=cmd_answer)
     args = ap.parse_args(argv)
-    if os.environ.get("DOCSLICE_IMAGE"):  # set outside the container only: the image does not carry it
+    if os.environ.get("DOCSLICE_IMAGE") and args.command != "rules":  # set outside the container only: the image does not carry it
         from . import container
         raise SystemExit(container.run(sys.argv[1:] if argv is None else argv, args))
     args.run(args)
