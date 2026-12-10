@@ -12,7 +12,8 @@
   docslice document FILE WORK             WORK/document.md (every page, in order), WORK/doubts.json (what is left to settle)
                                            and WORK/questions.html (the same doubts for a person: pick an answer or write freely, copy the answers)
                                            and WORK/flows.html (for a person: each flow's picture beside the flow drawn again from what was read)
-                                           and WORK/areas.html (for a person: each page with its areas, to draw boxes over and comment on)
+                                           and WORK/areas.html (for a person: each page with its areas, to draw boxes over and comment on);
+                                           prints "open NAME file://..." for each of the three pages with something on it
   docslice answer   FILE WORK --from replies.json   take every answer in the file (- reads them from standard input), then write the document again.
                                            What a person wrote freely ("said") is not taken as an answer: it is kept beside the doubt
                                            (doubts.json "note"), printed for the agent, and the doubt stays open until the agent acts on it
@@ -63,6 +64,7 @@ import argparse
 import hashlib
 import json
 import os
+import pathlib
 import re
 import shutil
 import sys
@@ -600,6 +602,9 @@ def cmd_document(args):
             f.write(redraw.compare_page(flows, os.path.basename(args.file)))
     print(f"pages {total} | not built {len(missing)}" + (f" | hidden sheets left out {len(out_of_it)}" if out_of_it else "") + f" | doubts {len(left)} on {len({dd['page'] for dd in left})} pages" + (f" | flows {len(flows)} -> flows.html" if flows else "") + (" | areas -> areas.html" if drawable else ""))
     print("text " + " | ".join(f"{k.replace('_', ' ')} {v}" for k, v in totals.items()))
+    for name, there in (("questions.html", left), ("flows.html", flows), ("areas.html", drawable)):
+        if there:  # for a person to open: the pages with something to answer or to look over
+            print(f"open {name} " + pathlib.Path(os.path.abspath(os.path.join(args.work, name))).as_uri())
 
 
 def cmd_arrange(args):
