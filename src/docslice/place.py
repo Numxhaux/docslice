@@ -9,7 +9,7 @@ from . import flow as flows
 from .grid import square_box
 from .parts import parts as numbered_parts
 
-KINDS = dict(title="題", text="文章", table="表", form="様式", figure="図", flow="流れ", image="画像", note="注記", other="その他")  # kind: what a person is shown
+KINDS = dict(title="タイトル", text="文章", table="表", form="様式", figure="図", flow="フロー", image="画像", note="注記", other="その他")  # kind: what a person is shown
 TEXT_KINDS = ("title", "text", "note")
 PICTURE_KINDS = ("figure", "image", "flow")  # shown by a picture; their paragraphs are not written out
 PARTS = ("picture", "words", "steps", "mermaid", "redraw")  # what an area can be written as, see parts_of
@@ -67,6 +67,7 @@ class Area:
     forms: list | None = None  # the parts to write it as, when said for the area or its kind; see parts_of
     left_out: bool = False  # drawn round a page number or a layout's decoration
     omitted: bool = False  # what is here need not be written: said in areas.json ("omit": true) or by an answer
+    pictured: list = field(default_factory=list)  # for a flow: boxes of areas.json "pictures", where pictures belong to the box they lie in
 
 
 @dataclass
@@ -89,7 +90,7 @@ CHOICES = {"overlap": ("accept", "merge", "into"), "para": ("accept", "merge", "
            "missing": ("accept",)}  # the last three are a sheet's
 
 
-def flow_of(page, n, box, form, answers, others):
+def flow_of(page, n, box, form, answers, others, pictured=()):
     """The flow of area n, read with the answers given to it: (the flow or None, its doubts, the answer keys used, key -> why an answer was refused)."""
     mine = f"flow-{n}-"
     said = lambda v: "accept" if v.get("choice") == "accept" else v.get("value", "") if v.get("choice") == "set" else ""
@@ -98,7 +99,7 @@ def flow_of(page, n, box, form, answers, others):
     used = {mine[:-1]} if whole in ("accept", "all") else set()
     if whole == "all":
         given["*"] = "accept"
-    flow = flows.build(page, box, form, given, others)
+    flow = flows.build(page, box, form, given, others, pictured)
     if flow is None:
         return None, [], used, {}
     doubts = [dict(id=mine + q["key"], what=q["question"], areas=[], within=n, boxes=[q["box"]], marks=q["marks"], texts=q["texts"], lines=q["lines"], options=q["options"], write=q["write"])
@@ -238,13 +239,14 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
         named = a.get("parts") or []
         known = [numbered[n] for n in named if n in numbered]
         box = square_box(a["from"], a["to"], cell) if "from" in a or "to" in a else None
+        pictured = [square_box(str(r).split(":")[0], str(r).split(":")[-1], cell) for r in a.get("pictures") or []]
         taken = [n for n in named if n in numbered and any(i in home for i in numbered[n].ids)]
-        if len(known) < len(named) or taken or ("from" in a or "to" in a) and box is None or not (known or box):
+        if len(known) < len(named) or taken or ("from" in a or "to" in a) and box is None or not (known or box) or None in pictured:
             what = "同じ部品が 2 つの領域にある" if taken else ("部品の番号が違う" if len(known) < len(named) else "マスの書き方が違う")
             doubts.append(dict(id=f"grid-{k + 1}", what=what, areas=[k + 1], boxes=[]))
             continue
         areas.append(Area(n=k + 1, hint=_union([p.box for p in known] + ([box] if box else [])), kind=a.get("kind", ""), label=a.get("label", ""),
-                          omitted=bool(a.get("omit"))))
+                          omitted=bool(a.get("omit")), pictured=pictured))
         said = a.get("as")  # "steps" or "mermaid" alone says the flow's wording and leaves the rest as it is
         areas[-1].forms = None if said in ("steps", "mermaid") else parts_said(said) or parts_said((forms or {}).get(areas[-1].kind))
         areas[-1].form = said if said in ("steps", "mermaid") else next((p for p in areas[-1].forms or [] if p in ("steps", "mermaid")), None)
@@ -432,7 +434,7 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
             elif a.kind == "image" and not a.pictures:
                 shows = "画像がありません"
             elif a.kind == "flow":
-                a.flow, asked, used, refused = flow_of(page, a.n, _union([a.hint, a.box]), a.form, answers, frozenset(i for i, n in home.items() if n != a.n))
+                a.flow, asked, used, refused = flow_of(page, a.n, _union([a.hint, a.box]), a.form, answers, frozenset(i for i, n in home.items() if n != a.n), a.pictured)
                 applied |= used
                 refusals.update(refused)
                 doubts += asked
