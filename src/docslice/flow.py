@@ -1,14 +1,18 @@
 """A flow diagram as numbered steps, from what the file records: shapes, the lines tied to them, and lane headers.
 
-What the file does not record is filled in by position. Where it could not be settled the text carries ？; what one near candidate settled is counted (by_position) and not marked.
+What the file does not record is filled in by position. Neither that nor what could not be settled is marked in the text: both are counted, each name, end and label
+says how it was found in the record ("basis"), and what is not settled is asked about. The text holds nothing the file does not.
 Lanes are used when the page has them and left out when it does not: headers in the layout, or boxes on the page (cells on a sheet) that lines part.
 """
 import bisect
 import itertools
 import math
+import re
 import types
 from dataclasses import dataclass, field
 
+UNSETTLED, BY_POSITION = "\ue000", "\ue001"  # ride behind a name or a label while the flow is built, to be counted; never written
+NAMELESS = "\ue002", "\ue003"  # round the words that stand for a box with no name: a question shows them, the text does not
 NEAR = 8.0    # px: a loose line end this close to a shape is taken to touch it
 JOIN = 4.0    # px: a loose line end this close to another line joins that line
 LABEL = 40.0  # px: a free text further than this from every line stays unassigned
@@ -24,7 +28,7 @@ class Node:
     box: list
     name: str = ""
     shown: str = ""  # the name with its paragraphs kept apart; written in place of the name while the two say the same
-    mark: str = ""  # how the name was found: "" from the file, "＊" by position, "？" not settled
+    mark: str = ""  # how the name was found: "" from the file, BY_POSITION, UNSETTLED
     shape: str = "図形"
     ids: set = field(default_factory=set)
     told: set = field(default_factory=set)  # ids of the shapes its name was read from
@@ -51,7 +55,7 @@ class Flow:
     asks: list = field(default_factory=list)  # the unsettled spots that can be answered, one question each
     applied: list = field(default_factory=list)  # keys of the answers that were used
     refused: dict = field(default_factory=dict)  # key -> why the answer could not be read
-    other_unsettled: int = 0  # ？ that belong to no question
+    other_unsettled: int = 0  # unsettled spots that belong to no question
     other_boxes: list = field(default_factory=list)  # where those are, as far as their place is known
     not_in_file: int = 0  # texts an answer wrote that the file does not hold
     structure: dict = field(default_factory=dict)  # the lanes, boxes and lines every form is written from; see _structure
@@ -181,12 +185,12 @@ def _shown(s):
     return " ".join(t for t in (_text(p) for p in (s or "").split("\n")) if t)
 
 
-def _structure(bands, parting, nodes, edges, run, lane, name, where):
+def _structure(bands, parting, nodes, edges, run, lane, name, where, free=()):
     """The flow as data. "basis" says how a name or an end was found: "file", "position" (one candidate was near) or "unsettled".
-    A lane is found by where its header is; "within" is the lane whose header spans it. "lanes" of a box are the innermost lanes its centre is in."""
-    basis = lambda mark: {"＊": "position", "？": "unsettled"}.get(mark, "file")
+    "texts" are the texts tied to no box and no line. A lane is found by where its header is; "within" is the lane whose header spans it. "lanes" of a box are the innermost lanes its centre is in."""
+    basis = lambda mark: {BY_POSITION: "position", UNSETTLED: "unsettled"}.get(mark, "file")
     key = {id(n): f"n{k + 1}" for k, n in enumerate(nodes)}
-    bare = lambda t: t.replace("＊", "").replace("？", "")
+    bare = lambda t: t.replace(BY_POSITION, "").replace(UNSETTLED, "")
     lid = {id(l): f"l{k + 1}" for k, l in enumerate(bands)}
     depth = lambda l: 0 if l.within is None else 1 + depth(l.within)
     out = dict(lanes=[dict(id=lid[id(l)], name=l.name, within=lid[id(l.within)] if l.within else None, start=round(l.start, 1), end=round(l.end, 1),
@@ -214,9 +218,10 @@ def _structure(bands, parting, nodes, edges, run, lane, name, where):
         pts = list(ln.path) or list(ln.ends)
         if ln.arrow[0] and not ln.arrow[1]:  # run() turned it round: the points run the way the arrow points
             pts = pts[::-1]
-        out["lines"].append({"from": key.get(id(a)), "to": key.get(id(b)), "from_basis": basis(ma) if a is not None or ma else "unsettled",
-                             "to_basis": basis(mb) if b is not None or mb else "unsettled", "label": e["label"], "label_basis": basis(e["label_mark"]) if e["label"] else "",
+        out["lines"].append({"from": key.get(id(a)), "to": key.get(id(b)), "from_basis": basis(ma),  # an end at no box, and no doubt about it: "file"
+                             "to_basis": basis(mb), "label": e["label"], "label_basis": basis(e["label_mark"]) if e["label"] else "",
                              "dashed": ln.dashed, "arrow": any(ln.arrow), "points": [[round(x, 1), round(y, 1)] for x, y in pts]})
+    out["texts"] = [dict(text=_text(f.text), box=[round(v, 1) for v in f.box]) for f in free]
     return out
 
 
@@ -301,17 +306,17 @@ def _parts_lanes(ln, bands):
 
 
 def _mermaid(nodes_in_order, edges, run, has_arrow, name, lanes_of=lambda n: []):
-    """The same nodes and lines as a Mermaid flowchart. Marks ride in the names and labels.
+    """The same nodes and lines as a Mermaid flowchart.
 
     A lane is a subgraph that holds its nodes and the lanes within it, the lanes in the order they lie on the page; a node in no lane is in none.
-    A line with neither end known and no label is left out of the chart and counted under it: two boxes that stand for nothing say nothing.
-    Returns the lines, and how many ends marked ？ were left out with those lines."""
+    A line with an end at no box is left out of the chart: a box that stands for nothing is not in the file. It stays in the picture and the record.
+    Returns the lines, the labels of the lines left out, and the marks of their unsettled ends (for the count)."""
     quote = lambda t: '"' + t.replace('"', "”") + '"'
     wrap = {"分岐": "{%s}", "丸": "([%s])", "データ": "[(%s)]"}
     xs, ys = [_centre(n.box)[0] for n in nodes_in_order], [_centre(n.box)[1] for n in nodes_in_order]
     out = ["```mermaid", "flowchart " + ("LR" if max(xs) - min(xs) >= max(ys) - min(ys) else "TD")]
     key = {id(n): f"n{k + 1}" for k, n in enumerate(nodes_in_order)}
-    said = lambda n: f"{key[id(n)]}" + wrap.get(n.shape, "[%s]") % quote(name(n))
+    said = lambda n: f"{key[id(n)]}" + wrap.get(n.shape, "[%s]") % (quote(name(n)) if n.name else '" "')  # a box with no name is drawn empty
     top = dict(at=0, lanes={}, nodes=[])
     for n in nodes_in_order:
         held = top
@@ -329,24 +334,17 @@ def _mermaid(nodes_in_order, edges, run, has_arrow, name, lanes_of=lambda n: [])
         out.extend(f"{pad}{said(n)}" for n in held["nodes"])
 
     write(top, "  ")
-    unknown, left_out, unsettled = 0, 0, 0
+    aside, unseen = [], []
     for e in edges:
         a, b, ma, mb = run(e)
-        label = e["label"] + e["label_mark"]  # an end found by position is not marked on the line: the mark says nothing the chart can use
-        if a is None and b is None and not label:
-            left_out, unsettled = left_out + 1, unsettled + (ma, mb).count("？")
+        label = e["label"] + e["label_mark"]
+        if a is None or b is None:
+            aside += [label] if label else []
+            unseen += [m for n, m in ((a, ma), (b, mb)) if n is None and m == UNSETTLED]
             continue
-        ends = []
-        for n, mark in ((a, ma), (b, mb)):
-            if n is None:
-                unknown += 1
-                out.append(f'  u{unknown}["{"？" if mark == "？" else "（相手なし）"}"]')
-                ends.append(f"u{unknown}")
-            else:
-                ends.append(key[id(n)])
         arrow = {(False, True): "-->", (True, True): "-.->", (False, False): "---", (True, False): "-.-"}[(e["line"].dashed, has_arrow(e))]
-        out.append(f"  {ends[0]} {arrow}" + (f"|{quote(label)}|" if label else "") + f" {ends[1]}")
-    return out + ["```"] + (["", f"どの箱にもつながっていない線が {left_out} 本ある（図には入れていない。flow の json と描き直しの図にはある）。"] if left_out else []), unsettled
+        out.append(f"  {key[id(a)]} {arrow}" + (f"|{quote(label)}|" if label else "") + f" {key[id(b)]}")
+    return out + ["```"], aside, unseen
 
 
 def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozenset()):
@@ -457,7 +455,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         pt = ln.ends[k]
         near = [n for n in nodes if _to_box(pt, n.box) <= NEAR]
         if len(near) == 1:
-            return near[0], "＊"
+            return near[0], BY_POSITION
         if not near:
             texts = [f for f in free if _to_box(pt, f.box) <= NEAR]
             if len(texts) == 1:  # the line points at a bare text: that text is a node
@@ -466,10 +464,10 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
                 n = Node(box=f.box, name=_text(f.text), shown=_shown(f.text), shape="文字", ids={f.id}, told={f.id})
                 nodes.append(n)
                 node_of[f.id] = n
-                return n, "＊"
+                return n, BY_POSITION
             joined = min((o for o in links if o is not ln), key=lambda o: _to_path(pt, path(o)), default=None)
             if joined is not None and _to_path(pt, path(joined)) <= JOIN:
-                return ("joins", joined, k), "＊"
+                return ("joins", joined, k), BY_POSITION
         return OPEN, ""
 
     def open_end(ln, k, far):
@@ -500,14 +498,14 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         asked_spots.append(spot)
         counts["asked"] += 1
         asks.append(dict(key=key, end=k, line=ln, point=pt, things=things))
-        return None, "？"
+        return None, UNSETTLED
 
     edges, pending = [], []
     for ln in links:
         ends = [end(ln, 0), end(ln, 1)]
         for k in (0, 1):
             if ends[k][0] is OPEN:  # asked about once the shapes have their names, so a shape and its name are one candidate
-                ends[k] = (None, "？")
+                ends[k] = (None, UNSETTLED)
                 pending.append((ln, k))
         edges.append(dict(line=ln, ends=ends, label="", label_mark=""))
     by_line = {id(e["line"]): e for e in edges}
@@ -515,7 +513,10 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         for k, (n, mark) in enumerate(e["ends"]):
             if isinstance(n, tuple):
                 other = by_line[id(n[1])]["ends"][k][0]
-                e["ends"][k] = (other, "＊") if isinstance(other, Node) else (None, "？")
+                e["ends"][k] = (other, BY_POSITION) if isinstance(other, Node) else (None, UNSETTLED)
+                if not isinstance(other, Node):
+                    pt = e["line"].ends[k]
+                    spots.append([pt[0] - 8, pt[1] - 8, 16, 16])
 
     # free texts: one written over a nameless shape, or beside it and on no line, is that shape's name; the others label the nearest line
     def off_line(f):
@@ -547,12 +548,12 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         # sure only when every text also lands, on its own, where the whole put it
         own = lambda f: min([(to_line[id(f), id(e)], id(e)) for e in at] + [(_between(f.box, n.box), None)], key=lambda t: t[0])[1]
         agree = all(own(f) == id(e) for f, e in labels) and (named is None or own(named) is None)
-        mark = "＊" if agree and not _close(cost, other) else "？"
+        mark = BY_POSITION if agree and not _close(cost, other) else UNSETTLED
         key = "n" + sorted(n.ids)[0]
         name_is, label_is, unused = _text(named.text) if named else None, {at.index(e): _text(f.text) for f, e in labels}, []
         near = [e for e in edges if not any(e is a for a in at) and min(_box_to_path(f.box, path(e["line"])) for f in texts) <= LABEL]
         asked = at + sorted(near, key=lambda e: min(_box_to_path(f.box, path(e["line"])) for f in texts))[:len(LETTERS) - len(at)]
-        if mark == "？":
+        if mark == UNSETTLED:
             given = answer_to(key, texts, asked, True)
             if given == "accept":
                 mark = ""
@@ -568,7 +569,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         for f in texts:
             free.remove(f)
         aside.extend(unused)
-        if mark == "？":
+        if mark == UNSETTLED:
             spots.append(n.box)
             asked_spots.append(n.box)
             counts["asked"] += bool(name_is) + sum(1 for said in label_is.values() if said)
@@ -586,7 +587,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         written = sorted((f for f in near_it if over(f) and (id(f) not in on_a_line or leaves(f))), key=lambda f: (f.box[1], f.box[0]))
         if written:
             n.shown = " ".join(_shown(f.text) for f in written)
-            n.name, n.mark = "".join(_text(f.text) for f in written), "＊" if over_shape(written) else "？"
+            n.name, n.mark = "".join(_text(f.text) for f in written), BY_POSITION if over_shape(written) else UNSETTLED
             n.told = {f.id for f in written}
             for f in written:
                 free.remove(f)
@@ -597,9 +598,9 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         touching.sort(key=lambda f: math.dist(_centre(f.box), _centre(n.box)))
         if touching:
             n.shown = _shown(touching[0].text)
-            n.name, n.mark = _text(touching[0].text), "？" if len(near_it) > 1 else "＊"  # any other text near the shape leaves the name open
+            n.name, n.mark = _text(touching[0].text), UNSETTLED if len(near_it) > 1 else BY_POSITION  # any other text near the shape leaves the name open
             n.told = {touching[0].id}
-            if n.mark == "？":
+            if n.mark == UNSETTLED:
                 spots.append(n.box)
             free.remove(touching[0])
     for ln, k in pending:
@@ -636,7 +637,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
                 open_ = not given
             to["label"] = " ".join(t for t in (to["label"], said) if t)
             if open_:
-                to["label_mark"] = "？"
+                to["label_mark"] = UNSETTLED
                 spots.append(f.box)
                 asked_spots.append(f.box)
                 counts["asked"] += 1
@@ -696,8 +697,8 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
 
     def name(n, mark=""):
         if n is None:
-            return "？" if mark == "？" else "（相手なし）"
-        text = (n.shown if _text(n.shown) == n.name else n.name) or f"（名前のない{n.shape}）"
+            return UNSETTLED if mark == UNSETTLED else "（相手なし）"
+        text = (n.shown if _text(n.shown) == n.name else n.name) or f"{NAMELESS[0]}（名前のない{n.shape}）{NAMELESS[1]}"
         return text + (n.mark or mark)
 
     on_step = lambda n: any(n is o for o in order)
@@ -753,21 +754,23 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         return out
 
     def done(md, body):
-        unsettled = body.count("？") + left_out  # an end the chart left out is as unsettled as one it shows
-        def clean(v):  # what position filled in is counted, not marked in the text
+        unsettled = body.count(UNSETTLED)
+        def clean(v, open_=""):  # the marks are counted, not written; a question shows ？ where it asks
             if isinstance(v, str):
-                return v.replace("＊", "")
+                v = v.replace(BY_POSITION, "").replace(UNSETTLED, open_)
+                return v.replace(NAMELESS[0], "").replace(NAMELESS[1], "") if open_ else re.sub(f"{NAMELESS[0]}.*?{NAMELESS[1]}", "", v).rstrip() if NAMELESS[0] in v else v
             if isinstance(v, dict):
-                return {k: clean(x) for k, x in v.items()}
-            return [clean(x) for x in v] if isinstance(v, list) else v
-        return Flow(structure=_structure(bands, parting, nodes, edges, run, lane, name, {s.id: s for s in page.shapes if s.id not in hidden}), lines=clean(md), steps=len(order), by_position=body.count("＊"), unsettled=unsettled, boxes=spots, asks=clean(questions()), applied=applied,
+                return {k: clean(x, open_) for k, x in v.items()}
+            return [clean(x, open_) for x in v] if isinstance(v, list) else v
+        return Flow(structure=_structure(bands, parting, nodes, edges, run, lane, name, {s.id: s for s in page.shapes if s.id not in hidden}, free), lines=clean(md), steps=len(order), by_position=body.count(BY_POSITION), unsettled=unsettled, boxes=spots, asks=clean(questions(), "？"), applied=applied,
                     refused=refused, other_unsettled=max(0, unsettled - counts["asked"]), not_in_file=counts["new"],
                     other_boxes=[b for b in spots if not any(b is a for a in asked_spots)])
 
-    md, left_out = [], 0
+    md, aside, unseen = [], [], []  # aside: labels of the lines not written; unseen: what those lines would have said, for the count
+    loose = lambda: ["", "  \n".join(aside + [_text(f.text)[:40] for f in free])] if aside or free else []  # the file's texts that no box or line holds
     if (form or "mermaid") == "mermaid":
         drawn = order + [n for n in nodes if not on_step(n) and any(n is r for r in reached)] + unlinked
-        chart, left_out = _mermaid(drawn, edges, run, has_arrow, name, lanes_of)
+        chart, aside, unseen = _mermaid(drawn, edges, run, has_arrow, name, lanes_of)
         md += chart
         key, shown_by = {id(n): f"n{k + 1}" for k, n in enumerate(drawn)}, {}
         by_id = {s.id: s for s in page.shapes if s.id not in hidden}
@@ -776,13 +779,17 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
                 shown_by.setdefault(name_, []).append(key[id(n)])
         if shown_by:
             md += ["", "箱に付いている絵（同じ名前は同じ絵。絵は images フォルダにある）: " + "、".join(f"{k}（{' '.join(v)}）" for k, v in sorted(shown_by.items()))]
-        if free:
-            md += ["", "どの線にも箱にも結びつかなかった文字: " + "、".join(_text(f.text)[:40] for f in free)]
-        if "？" in "\n".join(md):
-            md += ["", "線のそばの文字は、いちばん近い線のものとした。？ は決めきれなかった所。"]
-        body = "\n".join(md[:-1])
-        return done(md, body)
+        md += loose()
+        return done(md, "\n".join(md + unseen))
     apart, under = [e for e in rest if not on_step(run(e)[0]) and not on_step(run(e)[1])], []
+
+    def write(other, e, line):
+        """A line of the steps; one that would name a box the file does not have is kept out of the text."""
+        if other is None:
+            unseen.append(line)
+            aside.extend([e["label"]] if e["label"] else [])
+        else:
+            md.append(line)
 
     def beyond(x, depth, seen):
         """The lines that go on from a box that is not a step, written under the step that reaches it."""
@@ -792,7 +799,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
                 continue
             under.append(e)
             other, mark, k = (b, mb, 0) if a is x else (a, ma, 1)
-            md.append(f"{'  ' * depth}   - {sign(e)[k]} {name(other, mark)}" + (f"（{e['label']}{e['label_mark']}）" if e["label"] else ""))
+            write(other, e, f"{'  ' * depth}   - {sign(e)[k]} {name(other, mark)}" + (f"（{e['label']}{e['label_mark']}）" if e["label"] else ""))
             if isinstance(other, Node):
                 beyond(other, depth + 1, seen + [e])
 
@@ -808,20 +815,21 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
             a, b, ma, mb = run(e)
             label = f"（{e['label']}{e['label_mark']}）" if e["label"] else ""
             if a is n:
-                md.append(f"   - {sign(e)[0]} {name(b, mb)}{label}{ma}")
+                write(b, e, f"   - {sign(e)[0]} {name(b, mb)}{label}{ma}")
             elif b is n:
-                md.append(f"   - {sign(e)[1]} {name(a, ma)}{label}{mb}")
+                write(a, e, f"   - {sign(e)[1]} {name(a, ma)}{label}{mb}")
             other = b if a is n else a if b is n else None
             if isinstance(other, Node) and not on_step(other):
                 beyond(other, 1, [e])
     apart = [e for e in apart if not any(e is u for u in under)]
+    for e in [e for e in apart if None in run(e)[:2]]:
+        write(None, e, f"- {name(run(e)[0], run(e)[2])} {sign(e)[0]} {name(run(e)[1], run(e)[3])}" + (f"（{e['label']}{e['label_mark']}）" if e["label"] else ""))
+    apart = [e for e in apart if None not in run(e)[:2]]
     if apart:
         md += ["", "手順につながらない線:"]
         md += [f"- {name(run(e)[0], run(e)[2])} {sign(e)[0]} {name(run(e)[1], run(e)[3])}" + (f"（{e['label']}{e['label_mark']}）" if e["label"] else "") for e in apart]
     if unlinked:
         md += ["", "線につながっていない箱: " + "、".join(lane(n) + name(n) for n in unlinked)]
-    if free:
-        md += ["", "どの線にも箱にも結びつかなかった文字: " + "、".join(_text(f.text)[:40] for f in free)]
-    md += ["", "→ ← は実線の矢印、⇢ ⇠ は点線の矢印の向き、… は矢印のない線。線のそばの文字は、いちばん近い線のものとした。？ は決めきれなかった所。"]
-    body = "\n".join(md[:-1])
-    return done(md, body)
+    md += loose()
+    md += ["", "→ ← は実線の矢印、⇢ ⇠ は点線の矢印の向き、… は矢印のない線。"]
+    return done(md, "\n".join(md[:-1] + unseen))

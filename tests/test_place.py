@@ -307,9 +307,9 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(parts_of(Area(n=1, hint=[0, 0, 1, 1], label="", kind="text")), ["words"])
         self.assertEqual(parts_of(Area(n=1, hint=[0, 0, 1, 1], label="", kind="text", forms=["picture"])), ["picture"])
 
-    def test_steps_follow_the_tied_lines_and_gaps_are_marked(self):
+    def test_steps_follow_the_tied_lines_and_gaps_are_counted(self):
         f = self.steps("steps")
-        self.assertEqual(f.lines[:8], ["1. 受付", "2. 可否", "   - → 3 へ", "   - Yes → 4 へ", "3. 差戻し", "   - ⇠ ？", "4. 終了", ""])
+        self.assertEqual(f.lines[:7], ["1. 受付", "2. 可否", "   - → 3 へ", "   - Yes → 4 へ", "3. 差戻し", "4. 終了", ""])  # the dashed line into 差戻し comes from no box: it is counted and not written
         self.assertIn("線につながっていない箱: 別件", f.lines)
         self.assertEqual((f.steps, f.unsettled), (4, 1))
 
@@ -323,15 +323,15 @@ class FlowSteps(unittest.TestCase):
 
     def test_without_lanes_the_same_flow_is_a_mermaid_chart(self):
         f = self.steps()
-        self.assertEqual(f.lines[:13], ["```mermaid", "flowchart LR", '  n1["受付"]', '  n2{"可否"}', '  n3["差戻し"]', '  n4["終了"]', '  n5["別件"]',
-                                        "  n1 --> n2", '  n2 -->|"Yes"| n4', "  n2 --> n3", '  u1["？"]', "  u1 -.-> n3", "```"])
+        self.assertEqual(f.lines[:11], ["```mermaid", "flowchart LR", '  n1["受付"]', '  n2{"可否"}', '  n3["差戻し"]', '  n4["終了"]', '  n5["別件"]',
+                                        "  n1 --> n2", '  n2 -->|"Yes"| n4', "  n2 --> n3", "```"])
         self.assertEqual((f.steps, f.unsettled), (4, 1))
         self.assertEqual(self.steps("mermaid", backdrop_texts=[([0, 50, 40, 150], "窓口"), ([0, 200, 40, 250], "裏方")]).lines[0], "```mermaid")
 
     def test_lanes_both_ways_lead_each_step_column_first(self):
         heads = [([0, 50, 40, 150], "窓口"), ([0, 200, 40, 250], "裏方"), ([50, 0, 400, 40], "受付"), ([450, 0, 500, 40], "交付")]
         f = self.steps("steps", backdrop_texts=heads)
-        self.assertEqual((f.lines[0], f.lines[4], f.lines[6]), ("1. 【受付｜窓口】受付", "3. 【受付｜裏方】差戻し", "4. 【交付｜窓口】終了"))
+        self.assertEqual((f.lines[0], f.lines[4], f.lines[5]), ("1. 【受付｜窓口】受付", "3. 【受付｜裏方】差戻し", "4. 【交付｜窓口】終了"))
 
     def lanes_on_the_page(self, parted=True):
         """Columns 住民 | 市区町村 (窓口 | 審査), headed by boxes on the page and parted by lines; one step in each column."""
@@ -377,12 +377,20 @@ class FlowSteps(unittest.TestCase):
                              backdrop_texts=[([0, 50, 40, 150], "上"), ([0, 200, 40, 150], "下")]), [0, 0, 400, 400]).lines
         self.assertEqual(up[2:8], ['  subgraph lane1["上"]', '    n2["終り"]', "  end", '  subgraph lane2["下"]', '    n1["始め"]', "  end"])  # 下 is met first, 上 lies first
 
-    def test_a_line_with_no_end_known_is_left_out_of_the_chart_and_still_counted(self):
+    def test_a_box_with_no_name_is_written_with_none(self):
+        from docslice import flow
+        box = lambda i, x, text: Shape(id=i, box=[x, 100, 80, 40], kind="shape", text=text, geometry="rect")
+        pg = page(shapes=[box("1", 100, "受付"), box("2", 300, "")], lines=[Line(id="9", box=[0, 0, 1, 1], ends=[(180, 120), (300, 120)], connects=["1", "2"], arrow=(False, True))])
+        self.assertEqual(flow.build(pg, [0, 0, 1000, 500]).lines, ["```mermaid", "flowchart LR", '  n1["受付"]', '  n2[" "]', "  n1 --> n2", "```"])
+        self.assertEqual(flow.build(pg, [0, 0, 1000, 500], "steps").lines[:2], ["1. 受付", "2."])
+
+    def test_a_line_with_an_end_at_no_box_is_left_out_of_the_chart_and_still_counted(self):
         from docslice import flow
         loose = Line(id="15", box=[0, 0, 1, 1], ends=[(950, 20), (950, 480)], connects=[None, None], arrow=(False, False))
         f = flow.build(page(shapes=self.shapes(), lines=self.lines() + [loose]), [0, 0, 1000, 500])
-        self.assertEqual((len(f.structure["lines"]), sum(1 for l in f.lines if l.startswith("  u")), f.unsettled), (5, 2, 3))  # u1 of the dashed line; the two ends left out are unsettled too
-        self.assertIn("どの箱にもつながっていない線が 1 本ある（図には入れていない。flow の json と描き直しの図にはある）。", f.lines)
+        self.assertEqual((len(f.structure["lines"]), f.unsettled), (5, 3))  # the dashed line's end and the two ends of the loose line
+        self.assertEqual(f.lines[-1], "```")  # the chart, and under it nothing the file does not say
+        self.assertFalse(any(l.startswith("  u") for l in f.lines))
 
     def lanes_of_a_sheet(self, gap=False):
         """Columns 住民 | 窓口 headed by ruled cells in row 2, their side rules running down the sheet; a ruled title cell in row 0, apart from them, and beside them a text no rule boxes."""
@@ -431,7 +439,8 @@ class FlowSteps(unittest.TestCase):
         twice = flow.build(page(shapes=shapes + words + [word("9", [385, 112, 25, 15], "Yes")], lines=lines), [0, 0, 1000, 500], "steps")
         self.assertEqual(twice.lines[:5], f.lines[:5])
         loose = flow.build(page(shapes=shapes + words[:2] + [word("8", [345, 142, 16, 12], "No")], lines=lines), [0, 0, 1000, 500], "steps")
-        self.assertEqual(loose.lines[1:4], ["2. 可否？", "   - No？ → 3 へ", "   - Yes？ → 4 へ"])
+        self.assertEqual(loose.lines[1:4], ["2. 可否", "   - No → 3 へ", "   - Yes → 4 へ"])
+        self.assertEqual((loose.unsettled, loose.structure["nodes"][1]["basis"]), (3, "unsettled"))
         # the open spot is one question: its texts numbered, its lines lettered, the present reading first among the options
         q, = loose.asks
         self.assertEqual((q["key"], q["texts"], q["options"][0]["value"]), ("n2", {"1": "可否", "2": "Yes", "3": "No"}, "name=1 B=2 C=3"))
@@ -444,7 +453,8 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual((turned.lines[1:4], turned.unsettled), (["2. 可否", "   - Yes → 3 へ", "   - No → 4 へ"], 0))
         typed = again({"n2": "name=可否 C=はい"})  # a text of the file by its words; a text the file does not hold is counted; an unused one is set aside
         self.assertEqual((typed.lines[1:3], typed.not_in_file), (["2. 可否", "   - はい → 3 へ"], 1))
-        self.assertIn("どの線にも箱にも結びつかなかった文字: Yes、No", typed.lines)
+        self.assertIn("Yes  \nNo", typed.lines)  # as they are, with no word of the tool's
+        self.assertEqual([t["text"] for t in typed.structure["texts"]], ["Yes", "No"])
         two = [types.SimpleNamespace(text="台帳"), types.SimpleNamespace(text="台帳")]  # two things of one name: words cannot say which
         self.assertIsInstance(flow.read_answer("A=台帳", two, [None], False), str)
         self.assertEqual(flow.read_answer("A=2", two, [None], False)[2], [2])
@@ -476,11 +486,13 @@ class FlowSteps(unittest.TestCase):
         f = self.steps("steps")
         q = next(q for q in f.asks if q["key"] == "e14a")
         self.assertEqual((q["texts"], [o["value"] for o in q["options"]]), ({"1": "受付", "2": "可否", "3": "Yes"}, ["A=-", "A=1", "A=2", "A=3"]))
-        self.assertIn("   - ⇠ ？", f.lines)
+        self.assertFalse(any("？" in ln for ln in f.lines))
         tied = self.steps("steps", answers={"e14a": "A=1"})
         self.assertIn("   - ⇢ 差戻し", tied.lines[:3])
         self.assertNotIn("e14a", [q["key"] for q in tied.asks])
-        self.assertIn("   - ⇠ （相手なし）", self.steps("steps", answers={"e14a": "accept"}).lines)
+        settled = self.steps("steps", answers={"e14a": "accept"})  # tied to nothing, and that is settled: still not a box of the file
+        self.assertEqual((any("相手なし" in ln for ln in settled.lines), settled.unsettled), (False, 0))
+        self.assertEqual([(ln["from"], ln["from_basis"]) for ln in settled.structure["lines"] if ln["from"] is None], [(None, "file")])
         self.assertEqual(list(self.steps("steps", answers={"e14a": "A=どこか"}).refused), ["e14a"])
 
     def test_a_group_whose_tied_shapes_overlap_is_one_step(self):
