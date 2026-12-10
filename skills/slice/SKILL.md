@@ -121,18 +121,21 @@ docslice arrange apply FILE WORK
 | `WORK/doubts.json` | 残っている怪しい所 |
 | `WORK/questions.html` | 残っている怪しい所に、人が答えるためのページ |
 | `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。人が見比べる |
+| `WORK/areas.html` | ページごとに、絵といまの領域を出したページ。人が、分け方の違う所に箱を引いて、種類とひとことを付ける |
 
-利用者には、できたファイル、残っている怪しい所の数、入れなかった非表示のシートがあればその名前、フロー図があれば `flows.html` で見比べられること、違う所は図の下の欄に書いて上のボタンでコピーすれば渡せることを伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
+利用者には、できたファイル、残っている怪しい所の数、入れなかった非表示のシートがあればその名前、フロー図があれば `flows.html` で見比べられること、違う所は図の下の欄に書いて上のボタンでコピーすれば渡せることを伝える。領域の分け方が違う所は、`areas.html` で絵の上に箱を引き、種類とひとことを付けて、上のボタンでコピーすれば渡せることも伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
 
 ### 7. 人の指摘を受け取る
 
-利用者が、`flows.html` でコピーしたもの（`[{"page": 3, "flow": 2, "said": "…"}]` の形）を渡してきたら、取り込む。
+利用者が、`flows.html` でコピーしたもの（`[{"page": 3, "flow": 2, "said": "…"}]` の形）や、`areas.html` でコピーしたもの（`[{"page": 3, "boxes": [{"kind": "flow", "at": […], "said": "…"}], "said": "…"}]` の形）を渡してきたら、取り込む。どちらも同じコマンドで受け取る。
 
 ```bash
 docslice answer FILE WORK --from -
 ```
 
-指摘は `WORK/feedback.json` に残り、出力にも出る。取り込んだだけでは何も変わらない。指摘のあるページごとに worker を起こして確かめさせる（手順は `${CLAUDE_SKILL_DIR}/feedback.md`）。依頼に、指摘の言葉を書き写さない。worker は feedback.json から読む。
+フロー図への指摘は `WORK/feedback.json` に、領域への箱は `WORK/area_feedback.json` に残り、出力にも出る。取り込んだだけでは何も変わらない。指摘のあるページごとに worker を起こして確かめさせる。手順は、フロー図への指摘が `${CLAUDE_SKILL_DIR}/feedback.md`、領域への箱が `${CLAUDE_SKILL_DIR}/areas-feedback.md`。同じページに両方ある時は、領域を先に直し、終わってからフロー図の worker を起こす。依頼に、指摘の言葉を書き写さない。worker はファイルから読む。
+
+領域を直したページでは、怪しい所への答えが消え、新しい怪しい所が出ることがある。4 の手順で、そのページだけ片づける。
 
 終わったら `docslice document FILE WORK` と `docslice arrange apply FILE WORK` で作り直し、指摘ごとに、直ったもの、直せなかったもの、絵と合わなかったものを利用者に伝える。直せなかったものは、worker の報告のとおりに、どこがどう違うかを伝える。
 

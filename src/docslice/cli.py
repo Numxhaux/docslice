@@ -12,11 +12,15 @@
   docslice document FILE WORK             WORK/document.md (every page, in order), WORK/doubts.json (what is left to settle)
                                            and WORK/questions.html (the same doubts for a person: pick an answer or write freely, copy the answers)
                                            and WORK/flows.html (for a person: each flow's picture beside the flow drawn again from what was read)
+                                           and WORK/areas.html (for a person: each page with its areas, to draw boxes over and comment on)
   docslice answer   FILE WORK --from replies.json   take every answer in the file (- reads them from standard input), then write the document again.
                                            What a person wrote freely ("said") is not taken as an answer: it is kept beside the doubt
                                            (doubts.json "note"), printed for the agent, and the doubt stays open until the agent acts on it
                                            What a person wrote under a flow in flows.html ({"page": 3, "flow": 2, "said": "..."}) is kept in
                                            WORK/feedback.json and printed for the agent; it changes nothing by itself
+                                           What a person drew in areas.html ({"page": 3, "boxes": [{"kind": "flow", "at": [x, y, w, h], "said": "..."}], "said": "..."},
+                                           at in parts of the picture's width and height) is kept in WORK/area_feedback.json with each box's range,
+                                           drawn on WORK/pN/drawn.png and printed for the agent; it changes nothing by itself
   docslice answer   FILE WORK PAGE DOUBT CHOICE [--area N] [--kind K]   settle one doubt and rebuild the page
   docslice arrange  list FILE WORK        WORK/blocks.md: the document in pieces (an area, a note, what lay in no area), each with its id
   docslice arrange  apply FILE WORK       WORK/arranged.md: the pieces in the order and under the headings WORK/outline.json says,
@@ -62,6 +66,7 @@ import shutil
 import sys
 
 from . import ask
+from . import boxes as B
 from . import grid as G
 from . import sheet, sheetfacts
 from .draw import DRAWERS, drawer
@@ -176,8 +181,14 @@ def cmd_answer(args):
     else:
         with open(args.replies, encoding="utf-8") as f:
             replies = json.load(f)
-    taken, noted, refused, passed, on_flows = 0, [], [], 0, []
+    taken, noted, refused, passed, on_flows, on_areas = 0, [], [], 0, [], []
     for r in replies:
+        if "boxes" in r:  # what a person drew over a page in areas.html
+            try:
+                on_areas.append(_keep_boxes(args, int(r["page"]), r["boxes"], str(r.get("said", "")).strip()))
+            except (SystemExit, FileNotFoundError, KeyError, TypeError, ValueError) as e:
+                refused.append(f"p{r.get('page')} boxes: {e}")
+            continue
         if "flow" in r:  # what a person wrote under a flow in flows.html
             try:
                 on_flows.append(_keep_feedback(args, int(r["page"]), int(r["flow"]), str(r.get("said", "")).strip()))
@@ -201,13 +212,20 @@ def cmd_answer(args):
         except (SystemExit, FileNotFoundError) as e:
             refused.append(f"p{r['page']} {r['id']}: {e}")
     cmd_document(args)
-    print(f"answers {len(replies)} | taken {taken} | written freely {len(noted)} | on flows {len(on_flows)} | left open {passed} | refused {len(refused)}")
+    print(f"answers {len(replies)} | taken {taken} | written freely {len(noted)} | on flows {len(on_flows)} | on areas {len(on_areas)} | left open {passed} | refused {len(refused)}")
     for line in refused:
         print("  " + line)
     if on_flows:
         print("written under a flow, for the agent to check the flow against (kept in WORK/feedback.json; nothing was changed):")
         for page, area, said in on_flows:
             print(f"  p{page} flow {area} ({os.path.join(_folder(args.work, page), f'area_{area}.png')}, flow_{area}.json): {json.dumps(said, ensure_ascii=False)}")
+    if on_areas:
+        print("drawn over the areas, for the agent to check the areas against (kept in WORK/area_feedback.json; nothing was changed):")
+        for k in on_areas:
+            print(f"  p{k['page']} ({k['picture']}, areas built now in gray){': ' + json.dumps(k['said'], ensure_ascii=False) if k['said'] else ''}")
+            for b in k["boxes"]:
+                print(f"    {b['letter']} {b['kind']} {b['range']}" + (f" parts {','.join(map(str, b['parts']))}" if b["parts"] else "")
+                      + (f" over areas {','.join(map(str, b['over']))}" if b["over"] else " over no area") + (f": {json.dumps(b['said'], ensure_ascii=False)}" if b["said"] else ""))
     if noted:
         print("written freely, for the agent to read and act on (each doubt stays open; rewrite areas.json or answer it):")
         for page, doubt, picture, said in noted:
@@ -229,6 +247,36 @@ def _keep_feedback(args, page, area, said):
     kept.append(dict(page=page, flow=area, said=said, picture=f"p{page}/area_{area}.png", read=f"p{page}/flow_{area}.json", drawn=f"p{page}/flow_{area}.svg"))
     _write_json(path, sorted(kept, key=lambda k: (k["page"], k["flow"])))
     return page, area, said
+
+
+def _keep_boxes(args, page, drawn, said):
+    """Keep what a person drew over a page in WORK/area_feedback.json, with the range each box would be named by, and draw it
+    on WORK/pN/drawn.png: the agent checks the areas against it."""
+    out = _folder(args.work, page)
+    with open(os.path.join(out, "areas.json"), encoding="utf-8") as f:
+        cols = json.load(f).get("cols") or 12
+    with open(os.path.join(out, "doubts.json"), encoding="utf-8") as f:
+        areas = json.load(f)["areas"]
+    if not drawn and not said:
+        raise SystemExit("nothing was drawn or written")
+    pg, canvas = reader(args.file).page(args.file, page), drawer(args.draw, args.file).picture(args.file, page)
+    w, h = canvas.w / canvas.scale, canvas.h / canvas.scale  # the size areas.png was drawn at, in page units
+    kept_boxes = []
+    for i, b in enumerate(drawn):
+        x, y, bw, bh = (float(v) for v in b["at"])
+        box = [round(x * w, 1), round(y * h, 1), round(bw * w, 1), round(bh * h, 1)]
+        kind = b.get("kind") if b.get("kind") in B.COLORS else B.UNSURE
+        rng, named, over = B.where(pg, box, cols, areas)
+        kept_boxes.append(dict(letter=B.letter(i), kind=kind, said=str(b.get("said", "")).strip(), box=box, range=rng, parts=named, over=over))
+    B.drawn(canvas, areas, kept_boxes).save(os.path.join(out, "drawn.png"))
+    path = os.path.join(args.work, "area_feedback.json")
+    kept = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            kept = [k for k in json.load(f) if k["page"] != page]
+    one = dict(page=page, said=said, boxes=kept_boxes, picture=f"p{page}/drawn.png")
+    _write_json(path, sorted(kept + [one], key=lambda k: k["page"]))
+    return one
 
 
 def _keep_said(args, page, doubt, said):
@@ -490,7 +538,7 @@ def cmd_document(args):
     _say_hidden(args)
     pages, out_of_it = wanted(args.file, args.work), left_out(args.file, args.work)
     total = len(pages)
-    md, left, missing, totals, flows = [], [], [], {}, []
+    md, left, missing, totals, flows, drawable = [], [], [], {}, [], []
     titles = getattr(reader(args.file), "titles", lambda path: None)(args.file)
     for n in pages:
         out = _folder(args.work, n)
@@ -508,6 +556,8 @@ def cmd_document(args):
         with open(os.path.join(out, "doubts.json"), encoding="utf-8") as f:
             report = json.load(f)
         left += [dict(dd, page=n, picture=f"p{n}/doubt_{dd['id']}.png") for dd in report["doubts"]]
+        if os.path.exists(os.path.join(out, "areas.png")):
+            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"]) for a in report["areas"]]))
         for a in report["areas"]:
             path = os.path.join(out, f"flow_{a['n']}.json")
             if os.path.exists(path):
@@ -523,10 +573,13 @@ def cmd_document(args):
     _write_json(os.path.join(args.work, "doubts.json"), dict(pages=total, not_built=missing, hidden_sheets_left_out=out_of_it, text=totals, doubts=left))
     with open(os.path.join(args.work, "questions.html"), "w", encoding="utf-8") as f:
         f.write(ask.html_page(left, os.path.basename(args.file)))
+    if drawable:
+        with open(os.path.join(args.work, "areas.html"), "w", encoding="utf-8") as f:
+            f.write(B.html_page(drawable, os.path.basename(args.file)))
     if flows:
         with open(os.path.join(args.work, "flows.html"), "w", encoding="utf-8") as f:
             f.write(redraw.compare_page(flows, os.path.basename(args.file)))
-    print(f"pages {total} | not built {len(missing)}" + (f" | hidden sheets left out {len(out_of_it)}" if out_of_it else "") + f" | doubts {len(left)} on {len({dd['page'] for dd in left})} pages" + (f" | flows {len(flows)} -> flows.html" if flows else ""))
+    print(f"pages {total} | not built {len(missing)}" + (f" | hidden sheets left out {len(out_of_it)}" if out_of_it else "") + f" | doubts {len(left)} on {len({dd['page'] for dd in left})} pages" + (f" | flows {len(flows)} -> flows.html" if flows else "") + (" | areas -> areas.html" if drawable else ""))
     print("text " + " | ".join(f"{k.replace('_', ' ')} {v}" for k, v in totals.items()))
 
 

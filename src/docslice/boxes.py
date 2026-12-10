@@ -1,0 +1,188 @@
+"""Boxes a person draws over a page's areas, to say how the page should be cut: WORK/areas.html, where they are drawn,
+and what `answer` keeps of them for the agent. A box is a hint for the agent to check, never an area by itself."""
+import bisect
+import json
+from html import escape
+
+from . import grid as G
+from .parts import parts
+from .place import KINDS
+from .sheetfacts import range_name
+
+UNSURE = "?"
+COLORS = dict(title="#DC2626", text="#2563EB", table="#059669", form="#0891B2", figure="#9333EA", flow="#EA580C",
+              image="#DB2777", note="#CA8A04", other="#4B5563")
+COLORS[UNSURE] = "#111827"
+NAMES = dict(KINDS, **{UNSURE: "わからない"})
+GRAY = (156, 163, 175)
+
+
+def rgb(kind):
+    h = COLORS.get(kind, COLORS[UNSURE])
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def letter(i):
+    return G.col_name(i)
+
+
+def where(page, box, cols, areas):
+    """What a box (page units) covers: the range areas.json would name it by, the numbered parts whose centre is in it
+    (a slide), and the areas built now that it overlaps."""
+    x, y, w, h = box
+    if page.cells is not None:
+        cells = page.cells
+        at = lambda v, edges: max(0, min(len(edges) - 2, bisect.bisect_right(edges, v) - 1))
+        rng = range_name(at(y, cells.ys), at(x, cells.xs), at(y + h - 0.01, cells.ys), at(x + w - 0.01, cells.xs))
+        named = []
+    else:
+        cell = page.width / cols
+        sq = lambda px, py: f"{G.col_name(int(max(0, px) // cell))}{int(max(0, py) // cell) + 1}"
+        a, b = sq(x, y), sq(x + w - 0.01, y + h - 0.01)
+        rng = a if a == b else f"{a}:{b}"
+        named = [p.n for p in parts(page) if x <= p.box[0] + p.box[2] / 2 <= x + w and y <= p.box[1] + p.box[3] / 2 <= y + h]
+    over = [a["n"] for a in areas if a.get("box") and a["box"][0] < x + w and x < a["box"][0] + a["box"][2]
+            and a["box"][1] < y + h and y < a["box"][1] + a["box"][3]]
+    return rng, named, over
+
+
+def drawn(canvas, areas, boxes):
+    """The page with the areas built now in gray, numbered, and the person's boxes over them in their kind's color, lettered."""
+    c = canvas.copy()
+    for a in areas:
+        if a.get("box"):
+            c.frame(a["box"], GRAY, width=2)
+            c.text(a["box"][0] + 3, a["box"][1] + 3, str(a["n"]), GRAY, dot=2, back=(255, 255, 255))
+    for b in boxes:
+        c.frame(b["box"], rgb(b["kind"]), width=4, dashed=b["kind"] == UNSURE)
+        c.text(b["box"][0] + 4, b["box"][1] + 4, b["letter"], rgb(b["kind"]), dot=3, back=(255, 255, 255))
+    return c
+
+
+def html_page(pages, title):
+    """One page for a person: each page's picture with its areas, to draw boxes over, a kind and a comment for each box,
+    and a comment for the page. The button copies them, for `answer --from`.
+    pages: [(page number, picture path as the page will reach it, [(area number, kind, label)])]."""
+    css = ("body{font:14px/1.6 -apple-system,'Hiragino Sans','Yu Gothic',sans-serif;margin:24px;color:#111827;background:#fff}h1{font-size:18px}"
+           "h2{font-size:15px;margin:32px 0 4px}p{margin:2px 0 8px;color:#4B5563;font-size:13px}"
+           "header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 -24px 8px;padding:10px 24px;background:#fff;border-bottom:1px solid #E5E7EB}"
+           "header h1{margin:0;flex:1 1 200px}#count{font-size:13px;color:#6B7280}"
+           "button{font:inherit;padding:6px 14px;border:1px solid #1D4ED8;border-radius:6px;background:#1D4ED8;color:#fff;cursor:pointer}"
+           "button:disabled{border-color:#D1D5DB;background:#F3F4F6;color:#9CA3AF;cursor:default}"
+           "#kinds{display:flex;flex-wrap:wrap;gap:6px;width:100%}#kinds button{background:#fff;color:#111827;border:2px solid var(--c);padding:3px 10px}"
+           "#kinds button[aria-pressed=true]{background:var(--c);color:#fff}"
+           ".sheet{position:relative;display:inline-block;max-width:100%;user-select:none;touch-action:none;cursor:crosshair;border:1px solid #E5E7EB}"
+           ".sheet img{display:block;max-width:100%;pointer-events:none}"
+           ".box{position:absolute;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
+           ".box.unsure{border-style:dashed}.box b{position:absolute;left:0;top:0;background:var(--c);color:#fff;font-size:12px;padding:0 5px}"
+           "ul.areas{margin:0 0 8px;padding-left:20px;font-size:12px;color:#4B5563}"
+           ".row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{display:inline-block;min-width:22px;text-align:center;color:#fff;background:var(--c);border-radius:4px}"
+           ".row select{font:inherit}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
+           ".row button{background:#fff;color:#B91C1C;border-color:#FCA5A5;padding:2px 10px}"
+           "label{display:block;margin:10px 0 2px;font-size:13px;color:#374151}"
+           "textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid #D1D5DB;border-radius:6px}textarea.said{min-height:56px;resize:vertical}#copied{height:120px;margin-bottom:8px}"
+           "@media (max-width:600px){body{margin:16px}header{margin:0 -16px 8px;padding:10px 16px}}")
+    kinds = "".join(f'<button type="button" data-kind="{k}" style="--c:{c}" aria-pressed="{str(k == UNSURE).lower()}">{escape(NAMES[k])}</button>'
+                    for k, c in COLORS.items())
+    out = [f'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+           f'<title>{escape(title)} の領域</title><style>{css}</style>',
+           f'<body data-key="{escape(title)}|areas" data-kinds="{escape(json.dumps(COLORS))}" data-names="{escape(json.dumps(NAMES, ensure_ascii=False))}">',
+           f'<header><h1>{escape(title)} の領域（{len(pages)} ページ）</h1><span id="count"></span><button id="save" type="button" disabled>フィードバックをコピー</button>'
+           f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
+           '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
+           "<p>絵の上の枠と番号が、いまの領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
+           "箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
+           "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
+    for number, picture, areas in pages:
+        listed = "".join(f"<li>{n}: {escape(NAMES.get(kind, kind))} {escape(label)}</li>" for n, kind, label in areas)
+        out += [f'<section data-page="{number}"><h2>ページ {number}</h2><ul class="areas">{listed}</ul>',
+                f'<div class="sheet"><img src="{escape(picture)}" alt="ページ {number} の絵と、いまの領域"></div>',
+                '<div class="rows"></div>',
+                f'<label for="said-{number}">ページ {number} の分け方について</label><textarea class="said" id="said-{number}"></textarea></section>']
+    return "\n".join(out) + f"\n<script>{_SCRIPT}</script>\n</body></html>\n"
+
+
+_SCRIPT = """
+const key = document.body.dataset.key;
+const COLORS = JSON.parse(document.body.dataset.kinds), NAMES = JSON.parse(document.body.dataset.names);
+const letter = i => i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
+let kind = '?';
+document.querySelectorAll('#kinds button').forEach(b => b.addEventListener('click', () => {
+  kind = b.dataset.kind;
+  document.querySelectorAll('#kinds button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+}));
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const sections = [...document.querySelectorAll('section[data-page]')].map(sec => {
+  const page = Number(sec.dataset.page), k = `${key}|${page}`;
+  const st = Object.assign({boxes: [], said: ''}, load(k));
+  const sheet = sec.querySelector('.sheet'), rows = sec.querySelector('.rows'), said = sec.querySelector('textarea.said');
+  said.value = st.said;
+  const save = () => { keep(k, st); document.getElementById('save').textContent = 'フィードバックをコピー'; count(); };
+  const draw = () => {
+    sheet.querySelectorAll('.box').forEach(e => e.remove());
+    rows.textContent = '';
+    st.boxes.forEach((b, i) => {
+      const e = document.createElement('div');
+      e.className = 'box' + (b.kind === '?' ? ' unsure' : '');
+      e.style.cssText = `--c:${COLORS[b.kind]};left:${b.at[0] * 100}%;top:${b.at[1] * 100}%;width:${b.at[2] * 100}%;height:${b.at[3] * 100}%`;
+      e.innerHTML = `<b>${letter(i)}</b>`;
+      sheet.appendChild(e);
+      const r = document.createElement('div');
+      r.className = 'row'; r.style.setProperty('--c', COLORS[b.kind]);
+      const tag = document.createElement('b'); tag.textContent = letter(i);
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', `箱 ${letter(i)} の種類`);
+      Object.keys(COLORS).forEach(kk => { const o = new Option(NAMES[kk], kk, false, kk === b.kind); sel.add(o); });
+      sel.addEventListener('change', () => { b.kind = sel.value; save(); draw(); });
+      const inp = document.createElement('input'); inp.value = b.said || ''; inp.placeholder = 'この箱について（なくてもよい）';
+      inp.setAttribute('aria-label', `箱 ${letter(i)} について`);
+      inp.addEventListener('input', () => { b.said = inp.value; save(); });
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = '消す';
+      del.addEventListener('click', () => { st.boxes.splice(i, 1); save(); draw(); });
+      r.append(tag, sel, inp, del); rows.appendChild(r);
+    });
+  };
+  said.addEventListener('input', () => { st.said = said.value; save(); });
+  let start = null, ghost = null;
+  const at = ev => { const r = sheet.getBoundingClientRect(); return [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))]; };
+  const span = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+  sheet.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    start = at(ev); sheet.setPointerCapture(ev.pointerId);
+    ghost = document.createElement('div'); ghost.className = 'box' + (kind === '?' ? ' unsure' : ''); ghost.style.setProperty('--c', COLORS[kind]);
+    sheet.appendChild(ghost);
+  });
+  sheet.addEventListener('pointermove', ev => {
+    if (!start) return;
+    const s = span(start, at(ev));
+    Object.assign(ghost.style, {left: s[0] * 100 + '%', top: s[1] * 100 + '%', width: s[2] * 100 + '%', height: s[3] * 100 + '%'});
+  });
+  const end = ev => {
+    if (!start) return;
+    const s = span(start, at(ev)), r = sheet.getBoundingClientRect();
+    start = null; ghost.remove(); ghost = null;
+    if (s[2] * r.width < 8 || s[3] * r.height < 8) return;
+    st.boxes.push({kind, at: s.map(v => Math.round(v * 10000) / 10000), said: ''});
+    save(); draw();
+  };
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', () => { if (ghost) ghost.remove(); start = null; ghost = null; });
+  draw();
+  return {page, st};
+});
+const filled = () => sections.filter(s => s.st.boxes.length || s.st.said.trim());
+const count = () => {
+  const n = filled().length;
+  document.getElementById('count').textContent = n ? `書いたページ ${n}` : 'まだ何も書かれていない';
+  document.getElementById('save').disabled = !n;
+};
+count();
+document.getElementById('save').addEventListener('click', () => {
+  const replies = filled().map(s => ({page: s.page, boxes: s.st.boxes.map(b => ({kind: b.kind, at: b.at, said: (b.said || '').trim()})), said: s.st.said.trim()}));
+  const text = JSON.stringify(replies, null, 1);
+  const box = document.getElementById('copied');
+  box.value = text; box.hidden = false; box.select();
+  const said = ok => { document.getElementById('save').textContent = ok ? 'コピーした' : '上の枠を選んでコピー'; if (!ok) window.scrollTo(0, 0); };
+  (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => said(true), () => said(document.execCommand('copy'))) : Promise.resolve(said(document.execCommand('copy'))));
+});
+"""
