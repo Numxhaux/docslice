@@ -71,7 +71,8 @@ def html_page(pages, title):
            "ul.areas{margin:0 0 8px;padding:0;list-style:none;font-size:12px;color:#4B5563}ul.areas b{display:inline-block;min-width:22px;margin-right:4px;color:var(--c);border:2px solid var(--c);text-align:center;font-size:11px}"
            ".row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{display:inline-block;min-width:22px;text-align:center;color:#fff;background:var(--c);border-radius:4px}"
            ".row select{font:inherit}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
-           ".row button{background:#fff;color:#B91C1C;border-color:#FCA5A5;padding:2px 10px}"
+           ".row button{background:#fff;color:#B91C1C;border-color:#FCA5A5;padding:2px 10px}.row button.move{color:#374151;border-color:#D1D5DB;padding:2px 8px}"
+           ".row button:disabled{color:#D1D5DB;border-color:#E5E7EB;background:#fff}label.order{display:flex;gap:6px;align-items:center;margin:8px 0 0}"
            "label{display:block;margin:10px 0 2px;font-size:13px;color:#374151}"
            "textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid #D1D5DB;border-radius:6px}textarea.said{min-height:56px;resize:vertical}#copied{height:120px;margin-bottom:8px}"
            "@media (max-width:600px){body{margin:16px}header{margin:0 -16px 8px;padding:10px 16px}}")
@@ -84,14 +85,14 @@ def html_page(pages, title):
            f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
            '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
            "<p>絵の上の細い枠と番号が、いまの領域。枠の色は種類で、上のボタンの色と同じ。番号の横の ? は、怪しい所が残っている領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
-           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。文書に要らない所（ページ番号など）は「除外」で囲む。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
+           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。文書に要らない所（ページ番号など）は「除外」で囲む。読む順番を変えたいページは、読む順に箱を引いて（↑↓ で入れ替えられる）、「箱の順に読む」に印を付ける。分け方を変えず順番だけ変えたい時は、いまの領域をそのまま囲めばよい。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
            "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
     for number, picture, areas in pages:
         listed = "".join(f'<li style="--c:{COLORS.get(kind, COLORS["other"])}"><b>{n}{"?" if doubtful else ""}</b> {escape(NAMES.get(kind, kind))} {escape(label)}</li>'
                          for n, kind, label, doubtful in areas)
         out += [f'<section data-page="{number}"><h2>ページ {number}</h2><ul class="areas">{listed}</ul>',
                 f'<div class="sheet"><img src="{escape(picture)}" alt="ページ {number} の絵と、いまの領域"></div>',
-                '<div class="rows"></div>',
+                f'<label class="order"><input type="checkbox" class="ordered"> 箱の順（A, B, C…）に読む</label><div class="rows"></div>',
                 f'<label for="said-{number}">ページ {number} の分け方について</label><textarea class="said" id="said-{number}"></textarea></section>']
     return "\n".join(out) + f"\n<script>{_SCRIPT}</script>\n</body></html>\n"
 
@@ -114,9 +115,12 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } 
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const sections = [...document.querySelectorAll('section[data-page]')].map(sec => {
   const page = Number(sec.dataset.page), k = `${key}|${page}`;
-  const st = Object.assign({boxes: [], said: ''}, load(k));
+  const st = Object.assign({boxes: [], said: '', ordered: false}, load(k));
   const sheet = sec.querySelector('.sheet'), rows = sec.querySelector('.rows'), said = sec.querySelector('textarea.said');
   said.value = st.said;
+  const ordered = sec.querySelector('input.ordered');
+  ordered.checked = st.ordered;
+  ordered.addEventListener('change', () => { st.ordered = ordered.checked; save(); });
   const save = () => { keep(k, st); document.getElementById('save').textContent = 'フィードバックをコピー'; count(); };
   const draw = () => {
     sheet.querySelectorAll('.box').forEach(e => e.remove());
@@ -138,9 +142,15 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
       const inp = document.createElement('input'); inp.value = b.said || ''; inp.placeholder = 'この箱について（なくてもよい）';
       inp.setAttribute('aria-label', `箱 ${letter(i)} について`);
       inp.addEventListener('input', () => { b.said = inp.value; save(); });
+      const swap = (j, text, name) => {
+        const m = document.createElement('button'); m.type = 'button'; m.className = 'move'; m.textContent = text;
+        m.setAttribute('aria-label', `箱 ${letter(i)} を${name}`); m.disabled = j < 0 || j >= st.boxes.length;
+        m.addEventListener('click', () => { [st.boxes[i], st.boxes[j]] = [st.boxes[j], st.boxes[i]]; save(); draw(); });
+        return m;
+      };
       const del = document.createElement('button'); del.type = 'button'; del.textContent = '消す';
       del.addEventListener('click', () => { st.boxes.splice(i, 1); save(); draw(); });
-      r.append(tag, sel, inp, del); rows.appendChild(r);
+      r.append(tag, sel, inp, swap(i - 1, '↑', '前へ'), swap(i + 1, '↓', '後ろへ'), del); rows.appendChild(r);
     });
   };
   said.addEventListener('input', () => { st.said = said.value; save(); });
@@ -198,7 +208,7 @@ const count = () => {
 };
 count();
 document.getElementById('save').addEventListener('click', () => {
-  const replies = filled().map(s => ({page: s.page, boxes: s.st.boxes.map(b => ({kind: b.kind, at: b.at, said: (b.said || '').trim()})), said: s.st.said.trim()}));
+  const replies = filled().map(s => ({page: s.page, boxes: s.st.boxes.map(b => ({kind: b.kind, at: b.at, said: (b.said || '').trim()})), said: s.st.said.trim(), ...(s.st.ordered && s.st.boxes.length > 1 ? {ordered: true} : {})}));
   const text = JSON.stringify(replies, null, 1);
   const box = document.getElementById('copied');
   box.value = text; box.hidden = false; box.select();

@@ -19,7 +19,8 @@
                                            What a person wrote under a flow in flows.html ({"page": 3, "flow": 2, "said": "..."}) is kept in
                                            WORK/feedback.json and printed for the agent; it changes nothing by itself
                                            What a person drew in areas.html ({"page": 3, "boxes": [{"kind": "flow", "at": [x, y, w, h], "said": "..."}], "said": "..."};
-                                           kind is an area's kind, "omit" for what need not be written, or "?" when the person left it open;
+                                           kind is an area's kind, "omit" for what need not be written, or "?" when the person left it open; "ordered": true says
+                                           the page is to be read in the order of its boxes;
                                            at in parts of the picture's width and height) is kept in WORK/area_feedback.json with each box's range,
                                            drawn on WORK/pN/drawn.png and printed for the agent; it changes nothing by itself
   docslice answer   FILE WORK PAGE DOUBT CHOICE [--area N] [--kind K]   settle one doubt and rebuild the page
@@ -187,7 +188,7 @@ def cmd_answer(args):
     for r in replies:
         if "boxes" in r:  # what a person drew over a page in areas.html
             try:
-                on_areas.append(_keep_boxes(args, int(r["page"]), r["boxes"], str(r.get("said", "")).strip()))
+                on_areas.append(_keep_boxes(args, int(r["page"]), r["boxes"], str(r.get("said", "")).strip(), bool(r.get("ordered"))))
             except (SystemExit, FileNotFoundError, KeyError, TypeError, ValueError) as e:
                 refused.append(f"p{r.get('page')} boxes: {e}")
             continue
@@ -224,7 +225,8 @@ def cmd_answer(args):
     if on_areas:
         print("drawn over the areas, for the agent to check the areas against (kept in WORK/area_feedback.json; nothing was changed):")
         for k in on_areas:
-            print(f"  p{k['page']} ({k['picture']}, areas built now in thin frames){': ' + json.dumps(k['said'], ensure_ascii=False) if k['said'] else ''}")
+            print(f"  p{k['page']} ({k['picture']}, areas built now in thin frames)" + (", to be read in the order of the boxes" if k["ordered"] else "")
+                  + (f": {json.dumps(k['said'], ensure_ascii=False)}" if k["said"] else ""))
             for b in k["boxes"]:
                 print(f"    {b['letter']} {b['kind']} {b['range']}" + (f" parts {','.join(map(str, b['parts']))}" if b["parts"] else "")
                       + (f" over areas {','.join(map(str, b['over']))}" if b["over"] else " over no area") + (f": {json.dumps(b['said'], ensure_ascii=False)}" if b["said"] else ""))
@@ -251,7 +253,7 @@ def _keep_feedback(args, page, area, said):
     return page, area, said
 
 
-def _keep_boxes(args, page, drawn, said):
+def _keep_boxes(args, page, drawn, said, ordered=False):
     """Keep what a person drew over a page in WORK/area_feedback.json, with the range each box would be named by, and draw it
     on WORK/pN/drawn.png: the agent checks the areas against it."""
     out = _folder(args.work, page)
@@ -278,7 +280,7 @@ def _keep_boxes(args, page, drawn, said):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             kept = [k for k in json.load(f) if k["page"] != page]
-    one = dict(page=page, said=said, boxes=kept_boxes, picture=f"p{page}/drawn.png")
+    one = dict(page=page, said=said, ordered=ordered, boxes=kept_boxes, picture=f"p{page}/drawn.png")
     _write_json(path, sorted(kept + [one], key=lambda k: k["page"]))
     return one
 
