@@ -1,0 +1,178 @@
+{
+ "kinds": [
+  [
+   "title",
+   "タイトル"
+  ],
+  [
+   "text",
+   "文章"
+  ],
+  [
+   "table",
+   "表"
+  ],
+  [
+   "form",
+   "帳票"
+  ],
+  [
+   "figure",
+   "図"
+  ],
+  [
+   "flow",
+   "フロー"
+  ],
+  [
+   "image",
+   "画像"
+  ],
+  [
+   "note",
+   "注記"
+  ],
+  [
+   "other",
+   "その他"
+  ]
+ ],
+ "parts": [
+  "picture",
+  "words",
+  "steps",
+  "mermaid",
+  "redraw"
+ ],
+ "choices": {
+  "overlap": [
+   "accept",
+   "merge",
+   "into"
+  ],
+  "para": [
+   "accept",
+   "merge",
+   "into"
+  ],
+  "across": [
+   "accept",
+   "merge"
+  ],
+  "empty": [
+   "accept",
+   "drop"
+  ],
+  "kind": [
+   "accept",
+   "kind",
+   "omit"
+  ],
+  "loose": [
+   "accept",
+   "into",
+   "omit"
+  ],
+  "undrawn": [
+   "accept"
+  ],
+  "flow": [
+   "accept",
+   "set",
+   "all"
+  ],
+  "grid": [],
+  "blank": [
+   "accept"
+  ],
+  "range": [],
+  "pointer": [
+   "accept"
+  ],
+  "charts": [
+   "accept"
+  ],
+  "missing": [
+   "accept"
+  ]
+ },
+ "picture": [
+  "figure",
+  "image",
+  "flow"
+ ],
+ "text": [
+  "title",
+  "text",
+  "note"
+ ],
+ "said": [
+  [
+   [],
+   null
+  ],
+  [
+   [
+    "picture"
+   ],
+   [
+    "picture"
+   ]
+  ],
+  [
+   [
+    "words",
+    "picture"
+   ],
+   [
+    "words",
+    "picture"
+   ]
+  ],
+  [
+   [
+    "x",
+    "steps",
+    "mermaid"
+   ],
+   [
+    "steps",
+    "mermaid"
+   ]
+  ],
+  [
+   [
+    "redraw",
+    "redraw"
+   ],
+   [
+    "redraw",
+    "redraw"
+   ]
+  ],
+  [
+   [
+    "flow"
+   ],
+   null
+  ],
+  [
+   [
+    "Picture"
+   ],
+   null
+  ],
+  [
+   [
+    ""
+   ],
+   null
+  ],
+  [
+   [
+    "nothing"
+   ],
+   null
+  ]
+ ]
+}
