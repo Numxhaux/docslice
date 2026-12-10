@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetFormatPr defaultRowHeight="15"/>
+<cols><col min="1" max="1" width="10" customWidth="1"/><col min="2" max="3" width="20" hidden="1"/><col min="4" max="4" width="12.5"/><col min="5" max="5" width="3.5"/><col min="4" max="6" width="1"/></cols>
+<sheetData>
+<row r="1" ht="30" customHeight="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><r><t>in</t></r><r><t>line</t></r></is></c><c r="C1"><v>2.2799999999999998</v></c><c r="D1" s="1"><v>45000</v></c><c r="E1" s="3"><v>45000</v></c><c r="F1" s="4"><v>32000</v></c><c r="G1" s="5"><v>5</v></c><c r="H1" t="str"><v>formula text</v></c><c r="I1" t="b"><v>1</v></c><c r="J1" t="e"><v>#DIV/0!</v></c></row>
+<row r="2"><c r="A2" s="2"/><c r="B2" t="s"><v>1</v></c><c r="C2" t="s"><v>2</v></c><c r="D2" t="inlineStr"><is><t> </t></is></c><c r="E2" s="3"><v>32000</v></c><c r="F2" s="1"><v>10000</v></c><c r="G2" s="4"><v>43000.75</v></c></row>
+<row r="3" hidden="1"><c r="A3"><v>7</v></c></row>
+<row r="4" ht="7.5"><c r="B4"><v>-0.1000000000000000055</v></c><c r="C4"><v>0.125</v></c></row>
+</sheetData>
+<mergeCells count="2"><mergeCell ref="A5:C6"/><mergeCell ref="E5"/></mergeCells></worksheet>
