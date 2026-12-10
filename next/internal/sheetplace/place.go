@@ -115,12 +115,6 @@ func shared(a *Area, e model.Span) int {
 
 func meet(p, q model.Span) bool { return p.R1 <= q.R2 && q.R1 <= p.R2 && p.C1 <= q.C2 && q.C1 <= p.C2 }
 
-func centre(b model.Box) model.Point { return model.Point{X: b.X + b.W/2, Y: b.Y + b.H/2} }
-
-func within(pt model.Point, b model.Box, pad float64) bool {
-	return b.X-pad <= pt.X && pt.X <= b.X+b.W+pad && b.Y-pad <= pt.Y && pt.Y <= b.Y+b.H+pad
-}
-
 func enclose(a, b model.Span) model.Span {
 	return model.Span{R1: min(a.R1, b.R1), C1: min(a.C1, b.C1), R2: max(a.R2, b.R2), C2: max(a.C2, b.C2)}
 }
@@ -270,7 +264,7 @@ func Place(page *model.Page, hint Hint, answers doubt.Answers, chartsNotDrawn in
 	for _, p := range all {
 		var a *Area
 		for _, o := range areas {
-			if within(centre(p.Box()), o.Box, 0) && (a == nil || size(o) < size(a)) {
+			if o.Box.Holds(p.Box().Centre()) && (a == nil || size(o) < size(a)) {
 				a = o
 			}
 		}
@@ -319,7 +313,7 @@ func Place(page *model.Page, hint Hint, answers doubt.Answers, chartsNotDrawn in
 			}
 			var host *Area
 			for _, o := range areas {
-				if o.Cells.Len() > 0 && within(centre(p.Box()), o.Box, 0) && (host == nil || size(o) < size(host)) {
+				if o.Cells.Len() > 0 && o.Box.Holds(p.Box().Centre()) && (host == nil || size(o) < size(host)) {
 					host = o
 				}
 			}
@@ -377,7 +371,7 @@ func Place(page *model.Page, hint Hint, answers doubt.Answers, chartsNotDrawn in
 		var who [2]*model.Shape
 		for k := 0; k < 2; k++ {
 			for _, q := range tail {
-				if q.ID == ln.Connects[k] || within(ln.Ends[k], q.Box, 6) {
+				if q.ID == ln.Connects[k] || q.Box.HoldsNear(ln.Ends[k], 6) {
 					who[k] = q
 					break
 				}

@@ -322,7 +322,7 @@ func (b *building) openEnd(ln *model.Line, k int, far *node) end {
 
 // offLine is how far a text's middle is from each line, less half the text's own size.
 func (b *building) offLine(f *model.Shape) []float64 {
-	c, out := centre(f.Box), make([]float64, len(b.edges))
+	c, out := f.Box.Centre(), make([]float64, len(b.edges))
 	for i, e := range b.edges {
 		out[i] = math.Max(toPath(c, pathOf(e.line))-math.Min(f.Box.W, f.Box.H)/2, 0)
 	}
@@ -548,7 +548,7 @@ func (b *building) name() {
 		}
 	}
 	for _, n := range nameless {
-		over := func(f *model.Shape) bool { return holds(n.box, centre(f.Box)) }
+		over := func(f *model.Shape) bool { return n.box.Holds(f.Box.Centre()) }
 		var nearIt []*model.Shape
 		for _, f := range b.free {
 			if between(f.Box, n.box) <= touchPx {
@@ -578,7 +578,7 @@ func (b *building) name() {
 			if !overShape {
 				overShape = true
 				for _, f := range written {
-					overShape = overShape && between(f.Box, n.box) == 0 && area(f.Box) <= area(n.box)
+					overShape = overShape && between(f.Box, n.box) == 0 && f.Box.Area() <= n.box.Area()
 				}
 			}
 			var names, shows []string
@@ -611,7 +611,7 @@ func (b *building) name() {
 			}
 		}
 		sort.SliceStable(touching, func(i, j int) bool {
-			return dist(centre(touching[i].Box), centre(n.box)) < dist(centre(touching[j].Box), centre(n.box))
+			return dist(touching[i].Box.Centre(), n.box.Centre()) < dist(touching[j].Box.Centre(), n.box.Centre())
 		})
 		if len(touching) > 0 {
 			f := touching[0]
@@ -625,10 +625,6 @@ func (b *building) name() {
 	}
 }
 
-func inside(b, c model.Box) bool {
-	return c.X <= b.X && c.Y <= b.Y && b.X+b.W <= c.X+c.W && b.Y+b.H <= c.Y+c.H
-}
-
 // label gives the texts still free to the boxes they are written in and the lines they are written by.
 func (b *building) label() {
 	// a text written wholly inside a named box that holds no other box is part of that box's name
@@ -636,7 +632,7 @@ func (b *building) label() {
 	for _, n := range b.nodes {
 		holdsAnother := false
 		for _, m := range b.nodes {
-			holdsAnother = holdsAnother || m != n && inside(m.box, n.box)
+			holdsAnother = holdsAnother || m != n && m.box.Inside(n.box)
 		}
 		if n.name != "" && !holdsAnother {
 			leaves = append(leaves, n)
@@ -645,7 +641,7 @@ func (b *building) label() {
 	for _, f := range append([]*model.Shape(nil), b.free...) {
 		var host *node
 		for _, n := range leaves {
-			if inside(f.Box, n.box) && (host == nil || area(n.box) < area(host.box)) {
+			if f.Box.Inside(n.box) && (host == nil || n.box.Area() < host.box.Area()) {
 				host = n
 			}
 		}
@@ -745,7 +741,7 @@ func (b *building) label() {
 func Build(page *model.Page, box model.Box, form string, answers map[string]string, others, hidden map[string]bool) *Flow {
 	b := &building{page: page, answers: answers, others: others, hidden: hidden, nodeOf: map[string]*node{}, refused: map[string]string{},
 		byLine: map[*model.Line]*edge{}, onLine: map[*model.Shape]bool{}}
-	in := func(p model.Point) bool { return holds(box, p) }
+	in := func(p model.Point) bool { return box.Holds(p) }
 	tied := map[string]bool{}
 	for i := range page.Lines {
 		if ln := &page.Lines[i]; in(ln.Ends[0]) || in(ln.Ends[1]) {
@@ -759,7 +755,7 @@ func Build(page *model.Page, box model.Box, form string, answers map[string]stri
 	}
 	var shapes []*model.Shape
 	for i := range page.Shapes {
-		if s := &page.Shapes[i]; in(centre(s.Box)) {
+		if s := &page.Shapes[i]; in(s.Box.Centre()) {
 			shapes = append(shapes, s)
 		}
 	}
@@ -837,7 +833,7 @@ func (b *building) ownLanes(shapes []*model.Shape, tied map[string]bool, in func
 	drawn := false
 	for _, s := range shapes {
 		if tied[s.ID] {
-			c := centre(s.Box)
+			c := s.Box.Centre()
 			past, drawn = [2]float64{math.Min(past[0], c.Y), math.Min(past[1], c.X)}, true
 		}
 	}
@@ -974,7 +970,7 @@ func (b *building) makeNodes(shapes []*model.Shape, tied map[string]bool) {
 		for i, m := range members {
 			boxes[i] = m.Box
 		}
-		box := union(boxes)
+		box := model.Union(boxes)
 		var same *stack
 		for _, st := range stacks {
 			if sameBox(st.box, box) {
@@ -1015,7 +1011,7 @@ func (b *building) makeNodes(shapes []*model.Shape, tied map[string]bool) {
 			names, shows = append(names, bare(m.Text)), append(shows, shown(m.Text))
 			n.told[m.ID] = true
 		}
-		n.box, n.name, n.shown = union(boxes), strings.Join(names, ""), strings.Join(shows, " ")
+		n.box, n.name, n.shown = model.Union(boxes), strings.Join(names, ""), strings.Join(shows, " ")
 		b.nodes = append(b.nodes, n)
 		for _, m := range st.members {
 			b.nodeOf[m.ID] = n
@@ -1030,14 +1026,14 @@ func (b *building) makeNodes(shapes []*model.Shape, tied map[string]bool) {
 			isTied = isTied || tied[id]
 		}
 		for _, f := range append(append([]*model.Shape(nil), b.free...), twice...) {
-			written = written || holds(n.box, centre(f.Box))
+			written = written || n.box.Holds(f.Box.Centre())
 		}
 		if n.name != "" || isTied && namedShape(n.shape) || written {
 			continue
 		}
 		var host *node
 		for _, h := range b.nodes {
-			if h != n && h.name != "" && holds(h.box, centre(n.box)) && (host == nil || area(h.box) < area(host.box)) {
+			if h != n && h.name != "" && h.box.Holds(n.box.Centre()) && (host == nil || h.box.Area() < host.box.Area()) {
 				host = h
 			}
 		}
@@ -1120,7 +1116,7 @@ func (b *building) walk() {
 	if len(b.nodes) > 0 {
 		left, top = math.Inf(1), math.Inf(1)
 		for _, n := range b.nodes {
-			left, top = math.Min(left, centre(n.box).X), math.Min(top, centre(n.box).Y)
+			left, top = math.Min(left, n.box.Centre().X), math.Min(top, n.box.Centre().Y)
 		}
 		for i := range b.page.BackdropTexts {
 			laid = append(laid, &head{box: b.page.BackdropTexts[i].Box, text: b.page.BackdropTexts[i].Text})

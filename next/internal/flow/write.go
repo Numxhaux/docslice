@@ -17,7 +17,7 @@ const outside = "レーンの外"
 
 // laneOf writes the lanes a box is in as 【column｜row】, each only when the page has lanes that way.
 func (b *building) laneOf(n *node) string {
-	c := centre(n.box)
+	c := n.box.Centre()
 	var got []string
 	for want := 0; want < 2; want++ {
 		name, any := outside, false
@@ -58,7 +58,7 @@ func (b *building) lanesHolding(n *node) []held {
 		}
 		return nil
 	}
-	c := along(centre(n.box), b.bands[0].axis)
+	c := along(n.box.Centre(), b.bands[0].axis)
 	var in []*lane
 	for _, l := range b.bands {
 		if l.start <= c && c <= l.end {
@@ -132,9 +132,9 @@ func keys(nodes []*node) map[*node]string {
 // the lines left out, and the marks of their unsettled ends (for the count).
 func (b *building) mermaid(drawn []*node) (out, aside, unseen []string) {
 	wrap := map[string][2]string{"分岐": {"{", "}"}, "丸": {"([", "])"}, "データ": {"[(", ")]"}}
-	x0, x1, y0, y1 := centre(drawn[0].box).X, centre(drawn[0].box).X, centre(drawn[0].box).Y, centre(drawn[0].box).Y
+	x0, x1, y0, y1 := drawn[0].box.Centre().X, drawn[0].box.Centre().X, drawn[0].box.Centre().Y, drawn[0].box.Centre().Y
 	for _, n := range drawn {
-		c := centre(n.box)
+		c := n.box.Centre()
 		x0, x1, y0, y1 = min(x0, c.X), max(x1, c.X), min(y0, c.Y), max(y1, c.Y)
 	}
 	way := "TD"
@@ -448,7 +448,7 @@ func (b *building) questions() []Question {
 			}
 			at := alongPath(path, 14)
 			ask.Marks = append(ask.Marks, Mark{Name: "A", Point: &at})
-			ask.Box = union(append(boxes, around(q.point)))
+			ask.Box = model.Union(append(boxes, around(q.point)))
 			out = append(out, ask)
 			continue
 		}
@@ -477,7 +477,7 @@ func (b *building) questions() []Question {
 		for i, e := range at {
 			switch {
 			case n == nil:
-				points[i] = nearestOn(pathOf(e.line), centre(texts[0].Box))
+				points[i] = nearestOn(pathOf(e.line), texts[0].Box.Centre())
 			case e.at(n): // where the line leaves the node
 				path := pathOf(e.line)
 				if e.ends[0].n != n {
@@ -485,7 +485,7 @@ func (b *building) questions() []Question {
 				}
 				points[i] = alongPath(path, 14)
 			default: // a line that only passes by, where it is nearest the texts
-				points[i] = nearestOn(pathOf(e.line), centre(union(boxes)))
+				points[i] = nearestOn(pathOf(e.line), model.Union(boxes).Centre())
 			}
 		}
 		says := func(f *model.Shape) string { return strconv.Itoa(number(f)) + "「" + bare(f.Text) + "」" }
@@ -551,7 +551,7 @@ func (b *building) questions() []Question {
 			ask.Lines = append(ask.Lines, pyjson.Member{Key: letters[k : k+1], Value: tidy(called(from, "") + " " + e.sign()[0] + " " + called(to, ""))})
 			ask.Marks = append(ask.Marks, Mark{Name: letters[k : k+1], Point: &at})
 		}
-		ask.Box, ask.Question = union(all), tidy(ask.Question)
+		ask.Box, ask.Question = model.Union(all), tidy(ask.Question)
 		for i := range ask.Options {
 			ask.Options[i].Says = tidy(ask.Options[i].Says)
 		}
@@ -616,7 +616,7 @@ func (b *building) structure() pyjson.Object {
 		if n.name != "" {
 			name = strip(called(n, ""))
 		}
-		c, in := centre(n.box), []any{}
+		c, in := n.box.Centre(), []any{}
 		for axis := 0; axis < 2; axis++ {
 			var at *lane
 			for _, l := range b.bands {
@@ -654,7 +654,7 @@ func (b *building) structure() pyjson.Object {
 			}
 		}
 		if len(said) > 0 && n.name != "" { // where the file writes the name, when that is not the box itself
-			d = append(d, pyjson.Member{Key: "name_box", Value: rounded(union(said))})
+			d = append(d, pyjson.Member{Key: "name_box", Value: rounded(model.Union(said))})
 		}
 		nodes = append(nodes, d)
 	}

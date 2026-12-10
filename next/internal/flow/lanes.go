@@ -117,7 +117,7 @@ func pageHeads(shapes []*model.Shape, tied map[string]bool) []*head {
 		}
 		var under *model.Shape
 		for _, o := range loose {
-			if o.Text == "" && holds(o.Box, centre(s.Box)) && (under == nil || area(o.Box) < area(under.Box)) {
+			if o.Text == "" && o.Box.Holds(s.Box.Centre()) && (under == nil || o.Box.Area() < under.Box.Area()) {
 				under = o
 			}
 		}
@@ -145,7 +145,7 @@ func cellHeads(cells *model.Cells, inside func(model.Point) bool) []*head {
 		for r := e.R1; r <= e.R2; r++ {
 			ruled = ruled && cells.Ruled(model.Cell{Row: r, Col: e.C1}, "left") && cells.Ruled(model.Cell{Row: r, Col: e.C2}, "right")
 		}
-		if box := cells.Box(e); ruled && inside(centre(box)) {
+		if box := cells.Box(e); ruled && inside(box.Centre()) {
 			extent := e
 			heads = append(heads, &head{box: box, text: text, extent: &extent})
 		}

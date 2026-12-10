@@ -75,12 +75,12 @@ func (p *placing) readFlow(a *Area, answers doubt.Answers) (asked []doubt.Doubt,
 		}
 		for _, unit := range a.Blanked {
 			for _, b := range unit {
-				if b == pad(box, blankPad) {
+				if b == box.Grow(blankPad) {
 					hidden[s.ID] = true
 				}
 			}
 		}
 	}
-	a.Flow, asked, used, refused = ReadFlow(p.page, a.N, Union([]model.Box{a.Hint, *a.Box}), a.Form, answers, others, hidden)
+	a.Flow, asked, used, refused = ReadFlow(p.page, a.N, model.Union([]model.Box{a.Hint, *a.Box}), a.Form, answers, others, hidden)
 	return asked, used, refused
 }

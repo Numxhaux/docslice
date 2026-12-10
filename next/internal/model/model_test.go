@@ -124,3 +124,31 @@ func TestBoxEdges(t *testing.T) {
 		t.Errorf("Right, Bottom = %v, %v", b.Right(), b.Bottom())
 	}
 }
+
+func TestBoxPlaces(t *testing.T) {
+	b := model.Box{X: 10, Y: 20, W: 4, H: 6}
+	if c := b.Centre(); c != (model.Point{X: 12, Y: 23}) {
+		t.Errorf("Centre = %v", c)
+	}
+	if !b.Holds(model.Point{X: 14, Y: 26}) || b.Holds(model.Point{X: 14.5, Y: 26}) {
+		t.Error("Holds takes the edges in and nothing past them")
+	}
+	if !b.HoldsNear(model.Point{X: 15, Y: 19}, 1) || b.HoldsNear(model.Point{X: 15.5, Y: 19}, 1) {
+		t.Error("HoldsNear takes in pad round the box and nothing past it")
+	}
+	if b.Meets(model.Box{X: 14, Y: 20, W: 2, H: 2}) || !b.Meets(model.Box{X: 13, Y: 25, W: 2, H: 2}) {
+		t.Error("Meets is true for an overlap, not for a shared edge")
+	}
+	if !(model.Box{X: 11, Y: 21, W: 3, H: 5}).Inside(b) || (model.Box{X: 11, Y: 21, W: 4, H: 5}).Inside(b) {
+		t.Error("Inside is true only for a box wholly in the other")
+	}
+	if g := b.Grow(2); g != (model.Box{X: 8, Y: 18, W: 8, H: 10}) {
+		t.Errorf("Grow(2) = %v", g)
+	}
+	if u := model.Union([]model.Box{b, {X: 0, Y: 30, W: 1, H: 1}}); u != (model.Box{X: 0, Y: 20, W: 14, H: 11}) {
+		t.Errorf("Union = %v", u)
+	}
+	if b.Area() != 24 {
+		t.Errorf("Area = %v", b.Area())
+	}
+}

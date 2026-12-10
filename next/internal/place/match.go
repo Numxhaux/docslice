@@ -81,13 +81,12 @@ func matchParagraphs(paragraphs []model.Paragraph, lines []line) (out []spelling
 				free = append(free, b)
 			}
 		}
-		near := func(b line, pad float64) bool { c := centre(b.Box); return f.X-pad <= c.X && c.X <= f.X+f.W+pad }
 		for _, b := range free {
-			c := centre(b.Box)
-			if near(b, 4) && f.Y-4 <= c.Y && c.Y <= f.Y+f.H+4 {
+			c := b.Box.Centre()
+			if f.HoldsNear(c, 4) {
 				inside = append(inside, b)
 			}
-			if near(b, 16) && c.Y >= f.Y-16 { // drawn text may run past its frame
+			if f.X-16 <= c.X && c.X <= f.X+f.W+16 && c.Y >= f.Y-16 { // drawn text may run past its frame
 				below = append(below, b)
 			}
 		}
@@ -105,7 +104,7 @@ func matchParagraphs(paragraphs []model.Paragraph, lines []line) (out []spelling
 			var lone *line
 			for i, b := range free {
 				if !used[b.at] && isMarker(pytext.Squash(b.Text)) && b.Box.X+b.Box.W <= first.Box.X+1 &&
-					math.Abs(centre(b.Box).Y-centre(first.Box).Y) <= first.Box.H*0.5 && (lone == nil || b.Box.X > lone.Box.X) {
+					math.Abs(b.Box.Centre().Y-first.Box.Centre().Y) <= first.Box.H*0.5 && (lone == nil || b.Box.X > lone.Box.X) {
 					lone = &free[i]
 				}
 			}
@@ -166,7 +165,7 @@ type textRow struct {
 func rowsOf(lines []line) []textRow {
 	var rows [][]line
 	for _, b := range ReadingOrder(lines, lineBox) {
-		if n := len(rows); n > 0 && math.Abs(centre(rows[n-1][len(rows[n-1])-1].Box).Y-centre(b.Box).Y) <= b.Box.H*0.5 {
+		if n := len(rows); n > 0 && math.Abs(rows[n-1][len(rows[n-1])-1].Box.Centre().Y-b.Box.Centre().Y) <= b.Box.H*0.5 {
 			rows[n-1] = append(rows[n-1], b)
 		} else {
 			rows = append(rows, []line{b})
@@ -184,7 +183,7 @@ func rowsOf(lines []line) []textRow {
 			boxes = append(boxes, q)
 		}
 		if s = pytext.Strip(s); s != "" {
-			out = append(out, textRow{Union(boxes), s})
+			out = append(out, textRow{model.Union(boxes), s})
 		}
 	}
 	return out

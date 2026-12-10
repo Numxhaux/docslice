@@ -32,8 +32,6 @@ func hypot(x, y float64) float64 {
 
 func dist(a, b model.Point) float64 { return hypot(a.X-b.X, a.Y-b.Y) }
 
-func centre(b model.Box) model.Point { return model.Point{X: b.X + b.W/2, Y: b.Y + b.H/2} }
-
 // along returns a point's place along an axis: 0 across the page, 1 down it.
 func along(p model.Point, axis int) float64 {
 	if axis == 0 {
@@ -56,20 +54,6 @@ func size(b model.Box, axis int) float64 {
 	}
 	return b.H
 }
-
-func union(boxes []model.Box) model.Box {
-	x0, y0, x1, y1 := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
-	for _, b := range boxes {
-		x0, y0, x1, y1 = math.Min(x0, b.X), math.Min(y0, b.Y), math.Max(x1, b.X+b.W), math.Max(y1, b.Y+b.H)
-	}
-	return model.Box{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
-}
-
-func holds(b model.Box, p model.Point) bool {
-	return b.X <= p.X && p.X <= b.X+b.W && b.Y <= p.Y && p.Y <= b.Y+b.H
-}
-
-func area(b model.Box) float64 { return b.W * b.H }
 
 // toBox is how far a point is from a box; 0 inside it.
 func toBox(p model.Point, b model.Box) float64 {

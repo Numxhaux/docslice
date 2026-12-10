@@ -53,7 +53,7 @@ type placing struct {
 func (p *placing) where(pt model.Point) []*Area {
 	var found []*Area
 	for _, a := range p.areas {
-		if holds(a.Hint, pt) {
+		if a.Hint.Holds(pt) {
 			found = append(found, a)
 		}
 	}
@@ -63,7 +63,7 @@ func (p *placing) where(pt model.Point) []*Area {
 func smallest(found []*Area) *Area {
 	best := found[0]
 	for _, a := range found[1:] {
-		if a.Hint.W*a.Hint.H < best.Hint.W*best.Hint.H {
+		if a.Hint.Area() < best.Hint.Area() {
 			best = a
 		}
 	}
@@ -81,7 +81,7 @@ func numbers(found []*Area) []int {
 
 // put places an item or a part by the centre of its box, and returns the area it went to.
 func (p *placing) put(item *Item, box model.Box) *Area {
-	found := p.where(centre(box))
+	found := p.where(box.Centre())
 	if len(found) == 0 {
 		return nil
 	}
@@ -156,7 +156,7 @@ func (p *placing) areasSaid(hint Hint, forms map[string][]string) (doubts []doub
 		if boxed {
 			boxes = append(boxes, box)
 		}
-		area := &Area{N: k + 1, Hint: Union(boxes), Kind: a.Kind, Label: a.Label, Omitted: a.Omit, Cut: cut}
+		area := &Area{N: k + 1, Hint: model.Union(boxes), Kind: a.Kind, Label: a.Label, Omitted: a.Omit, Cut: cut}
 		// "steps" or "mermaid" alone says the flow's wording and leaves the rest as it is
 		if a.AsWord == kinds.Steps || a.AsWord == kinds.Mermaid {
 			area.Form = a.AsWord
@@ -219,7 +219,7 @@ func (p *placing) answer(answers doubt.Answers) answered {
 		case v.Choice == kinds.Merge && len(ns) == 2:
 			a, b := p.byN[ns[0]], p.byN[ns[1]]
 			delete(p.byN, ns[1])
-			a.Hint = Union([]model.Box{a.Hint, b.Hint})
+			a.Hint = model.Union([]model.Box{a.Hint, b.Hint})
 			p.remove(b)
 			after := 0
 			for id, n := range p.home {
@@ -275,18 +275,18 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 	applied, refusals, writtenIn := said.applied, map[string]string{}, 0
 
 	isPageNumber := func(b draw.TextLine) bool {
-		c, text := centre(b.Box), pytext.Strip(b.Text)
+		c, text := b.Box.Centre(), pytext.Strip(b.Text)
 		if text == strconv.Itoa(page.Number) && (c.Y < page.Height*0.1 || c.Y > page.Height*0.9) || text == "‹#›" {
 			return true
 		}
 		for _, q := range page.PageNumberBoxes {
-			if holds(q, c) {
+			if q.Holds(c) {
 				return true
 			}
 		}
 		return false
 	}
-	onPage := func(b model.Box) bool { c := centre(b); return c.X <= page.Width && c.Y <= page.Height }
+	onPage := func(b model.Box) bool { c := b.Centre(); return c.X <= page.Width && c.Y <= page.Height }
 	var pageNumbers []model.Box
 	var lines []line
 	// a table is written from the file's rows: the drawn lines its cells account for are set aside
@@ -309,10 +309,10 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		if !onPage(b.Box) {
 			continue
 		}
-		c, ofTable := centre(b.Box), false
+		c, ofTable := b.Box.Centre(), false
 		for i, t := range page.Tables {
 			q := t.Box
-			within := q.X-4 <= c.X && c.X <= q.X+q.W+4 && q.Y-4 <= c.Y && c.Y <= q.Y+q.H+4
+			within := q.HoldsNear(c, 4)
 			under := q.X-16 <= c.X && c.X <= q.X+q.W+16 && c.Y >= q.Y-16 // a drawn table may run longer than the file says
 			if within || under && spelledBy(pytext.Squash(b.Text), cellText[i]) {
 				ofTable = true
@@ -345,7 +345,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		found := make([][]*Area, len(m.lines))
 		count := map[int]int{}
 		for i, b := range m.lines {
-			if found[i] = p.where(centre(b.Box)); len(found[i]) > 0 {
+			if found[i] = p.where(b.Box.Centre()); len(found[i]) > 0 {
 				count[smallest(found[i]).N]++
 			}
 		}
@@ -387,10 +387,10 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 	// their drawn pieces are not written twice: a line by such a frame that is a piece of one of them, or several run together
 	var kept []line
 	for _, b := range stray {
-		c, close := centre(b.Box), false
+		c, close := b.Box.Centre(), false
 		for _, k := range undrawn {
 			f := page.Paragraphs[k].Frame
-			close = close || f.X-16 <= c.X && c.X <= f.X+f.W+16 && f.Y-16 <= c.Y && c.Y <= f.Y+f.H+16
+			close = close || f.HoldsNear(c, 16)
 		}
 		piece, s := false, pytext.Squash(b.Text)
 		for t := range saidTexts {
@@ -493,7 +493,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 				boxes = append(boxes, seen(m))
 			}
 			for _, c := range a.Cut {
-				if holds(c, centre(Union(boxes))) {
+				if c.Holds(model.Union(boxes).Centre()) {
 					going = append(going, units[key])
 					for _, m := range units[key] {
 						gone[m] = true
@@ -522,19 +522,19 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			var boxes, bare []model.Box
 			keep := false
 			for _, m := range u {
-				boxes, bare = append(boxes, pad(seen(m), blankPad)), append(bare, seen(m))
+				boxes, bare = append(boxes, seen(m).Grow(blankPad)), append(bare, seen(m))
 				keep = keep || m.Text != "" || tied[m.ID]
 			}
 			for _, b := range boxes {
 				for _, t := range drawn {
-					keep = keep || meet(b, t.Box)
+					keep = keep || b.Meets(t.Box)
 				}
 				for _, path := range paths {
 					keep = keep || crosses(b, path)
 				}
 			}
 			if keep {
-				stay = append(stay, Union(bare))
+				stay = append(stay, model.Union(bare))
 			} else {
 				a.Blanked = append(a.Blanked, boxes)
 			}
@@ -586,12 +586,12 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		if len(a.Boxes) == 0 && a.Links == 0 {
 			leftOut := false
 			for _, b := range pageNumbers {
-				for _, o := range p.where(centre(b)) {
+				for _, o := range p.where(b.Centre()) {
 					leftOut = leftOut || o == a
 				}
 			}
 			for _, b := range page.Backdrop {
-				leftOut = leftOut || meet(b, a.Hint)
+				leftOut = leftOut || b.Meets(a.Hint)
 			}
 			if leftOut {
 				a.LeftOut = true
@@ -602,7 +602,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		}
 		box := a.Hint
 		if len(a.Boxes) > 0 {
-			box = Union(a.Boxes)
+			box = model.Union(a.Boxes)
 		}
 		a.Box = &box
 		a.Items = inOrder(a.Items)
