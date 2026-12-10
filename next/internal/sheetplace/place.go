@@ -11,7 +11,6 @@ import (
 	"github.com/marromugi/docslice/internal/doubt"
 	"github.com/marromugi/docslice/internal/kinds"
 	"github.com/marromugi/docslice/internal/model"
-	"github.com/marromugi/docslice/internal/place"
 	"github.com/marromugi/docslice/internal/pyjson"
 	"github.com/marromugi/docslice/internal/pytext"
 	"github.com/marromugi/docslice/internal/sheetfacts"
@@ -489,14 +488,8 @@ func Place(page *model.Page, hint Hint, answers doubt.Answers, chartsNotDrawn in
 					}
 				}
 			}
-			f, asked, used, refused := place.ReadFlow(page, a.N, a.Box, form, answers, others, nil)
+			f, asked := doubt.ReadFlow(page, a.N, a.Box, form, answers, others, nil, applied, refusals)
 			a.Flow = f
-			for _, k := range used {
-				applied[k] = true
-			}
-			for k, why := range refused {
-				refusals[k] = why
-			}
 			if doubts = append(doubts, asked...); f == nil {
 				mismatch(a, "図形に結ばれた線がありません")
 			}
@@ -650,35 +643,14 @@ func Place(page *model.Page, hint Hint, answers doubt.Answers, chartsNotDrawn in
 		}
 	}
 	if len(lost) > 0 {
-		var boxes []model.Box
-		sample := []string{}
+		texts, boxes := make([]string, len(lost)), make([]model.Box, len(lost))
 		for i, l := range lost {
-			boxes = append(boxes, l.box)
-			if i < 5 {
-				sample = append(sample, pytext.First(l.text, 30))
-			}
+			texts[i], boxes[i] = l.text, l.box
 		}
-		doubts = append(doubts, doubt.Doubt{ID: "missing", What: "書いたはずの文字が、文書に見つからない", Boxes: boxes,
-			More: pyjson.Object{{Key: "count", Value: len(lost)}, {Key: "sample", Value: sample}}})
+		doubts = append(doubts, doubt.Missing(texts, boxes))
 	}
-	settled := map[string]bool{}
-	for _, d := range doubts {
-		if answers.Accepted(d.ID) {
-			out.Settled, settled[d.ID] = append(out.Settled, d.ID), true
-		} else {
-			out.Doubts = append(out.Doubts, d)
-		}
-	}
-	var flows []string
-	for k := range applied {
-		if strings.HasPrefix(k, "flow-") && !settled[k] {
-			flows = append(flows, k)
-		}
-	}
-	sort.Strings(flows)
-	for _, k := range flows {
-		out.Settled, settled[k] = append(out.Settled, k), true
-	}
+	var settled map[string]bool
+	out.Doubts, out.Settled, settled = doubt.Settle(doubts, answers, applied)
 	for _, k := range answers.Keys {
 		if !applied[k] && !settled[k] {
 			out.AnswersNotApplied = append(out.AnswersNotApplied, k)

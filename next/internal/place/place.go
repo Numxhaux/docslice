@@ -264,8 +264,6 @@ func (p *placing) answer(answers doubt.Answers) answered {
 	return out
 }
 
-func first(s string, n int) string { return pytext.First(s, n) }
-
 // Put places a page's materials in the areas of its areas.json. lines is what the page's picture shows as text;
 // forms says what the areas of a kind are written as. The placement is not done until Close is called on it.
 func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answers, forms map[string][]string) *Placement {
@@ -618,14 +616,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		case a.Kind == kinds.Image && a.Pictures == 0:
 			shows = "画像がありません"
 		case a.Kind == kinds.Flow:
-			asked, used, refused := p.readFlow(a, answers)
-			for _, k := range used {
-				applied[k] = true
-			}
-			for k, why := range refused {
-				refusals[k] = why
-			}
-			doubts = append(doubts, asked...)
+			doubts = append(doubts, p.readFlow(a, answers, applied, refusals)...)
 			if a.Flow == nil {
 				shows = "図形に結ばれた線がありません"
 			} else {
@@ -691,7 +682,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		for i, it := range blind {
 			boxes = append(boxes, it.Box)
 			if i < 5 {
-				sample = append(sample, first(it.Text, 30))
+				sample = append(sample, pytext.First(it.Text, 30))
 			}
 		}
 		doubts = append(doubts, doubt.Doubt{ID: "undrawn", What: "絵の行と合わなかった段落がある（ファイルの文字で、枠の位置に書いた）", Boxes: boxes,
@@ -745,37 +736,14 @@ type Missing struct {
 // Close ends the placement, given what the page written from it lacks: nothing the areas took in may be missing.
 func (p *Placement) Close(gone []Missing) {
 	if len(gone) > 0 {
-		var boxes []model.Box
-		sample := []string{}
+		texts, boxes := make([]string, len(gone)), make([]model.Box, len(gone))
 		for i, g := range gone {
-			boxes = append(boxes, g.Box)
-			if i < 5 {
-				sample = append(sample, first(g.Text, 30))
-			}
+			texts[i], boxes[i] = g.Text, g.Box
 		}
-		p.Doubts = append(p.Doubts, doubt.Doubt{ID: "missing", What: "書いたはずの文字が、文書に見つからない", Boxes: boxes,
-			More: pyjson.Object{{Key: "count", Value: len(gone)}, {Key: "sample", Value: sample}}})
+		p.Doubts = append(p.Doubts, doubt.Missing(texts, boxes))
 	}
-	settled := map[string]bool{}
-	var open []doubt.Doubt
-	for _, d := range p.Doubts {
-		if p.answers.Accepted(d.ID) {
-			p.Settled, settled[d.ID] = append(p.Settled, d.ID), true
-		} else {
-			open = append(open, d)
-		}
-	}
-	p.Doubts = open
-	var flows []string
-	for k := range p.applied {
-		if strings.HasPrefix(k, "flow-") && !settled[k] {
-			flows = append(flows, k)
-		}
-	}
-	sort.Strings(flows)
-	for _, k := range flows {
-		p.Settled, settled[k] = append(p.Settled, k), true
-	}
+	var settled map[string]bool
+	p.Doubts, p.Settled, settled = doubt.Settle(p.Doubts, p.answers, p.applied)
 	for _, k := range p.answers.Keys {
 		if !p.applied[k] || p.answers.Accepted(k) && !settled[k] {
 			p.AnswersNotApplied = append(p.AnswersNotApplied, k)
