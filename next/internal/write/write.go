@@ -31,7 +31,7 @@ func table(rows [][]string) []string {
 	return out
 }
 
-var numbered = regexp.MustCompile(`^\(?[0-9]+[.)]$`)
+var numbered = regexp.MustCompile(`^\(?\p{Nd}+[.)]$`)
 
 func items(its []*place.Item) []string {
 	var out []string

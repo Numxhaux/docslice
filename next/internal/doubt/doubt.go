@@ -67,6 +67,20 @@ func (a *Answers) Add(id string, v Answer) {
 	a.by[id] = v
 }
 
+// Remove takes back the answer given to a doubt.
+func (a *Answers) Remove(id string) {
+	if _, ok := a.by[id]; !ok {
+		return
+	}
+	delete(a.by, id)
+	for i, k := range a.Keys {
+		if k == id {
+			a.Keys = append(a.Keys[:i:i], a.Keys[i+1:]...)
+			break
+		}
+	}
+}
+
 // ParseAnswers reads {"doubt id": {"choice": ..., "area": N, "kind": ..., "value": ...}, ...}, keeping the order.
 func ParseAnswers(data []byte) (Answers, error) {
 	var out Answers

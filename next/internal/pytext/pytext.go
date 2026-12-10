@@ -126,3 +126,24 @@ func BreakLines(s string) string {
 	}
 	return b.String()
 }
+
+// Spaced writes each run of white space as one space.
+func Spaced(s string) string {
+	var b strings.Builder
+	space := false
+	for _, r := range s {
+		if isSpace(r) {
+			space = true
+			continue
+		}
+		if space {
+			b.WriteByte(' ')
+		}
+		b.WriteRune(r)
+		space = false
+	}
+	if space {
+		b.WriteByte(' ')
+	}
+	return b.String()
+}
