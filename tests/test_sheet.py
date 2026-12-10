@@ -10,6 +10,7 @@ import zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from docslice import cli, sheet, sheetfacts
+from docslice.draw import own
 from docslice.formats import xlsx
 from docslice.materials import Cells, Line, Page, Shape
 
@@ -57,6 +58,25 @@ class Reading(unittest.TestCase):
         self.assertEqual((c.extent(0, 2), c.boxed(0, 0), c.boxed(0, 1)), ((0, 1, 0, 2), True, False))
         self.assertEqual(c.ys[2] - c.ys[1], 40.0)
 
+
+    def test_a_sheet_is_drawn_in_the_size_of_its_page(self):
+        # F1 holds a style and nothing else: the page ends at B, and the drawing must end there too
+        parts = {
+            "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="表" sheetId="1" r:id="rId1"/></sheets></workbook>',
+            "xl/_rels/workbook.xml.rels": f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+            "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="ＭＳ Ｐゴシック"/></font></fonts><fills><fill/></fills><borders><border/></borders>'
+                             '<cellXfs><xf numFmtId="0" borderId="0"/><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>',
+            "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>氏名</t></is></c><c r="F1" s="1"/></row>'
+                                        '<row r="2"><c r="B2"><v>1</v></c></row></sheetData></worksheet>',
+        }
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "t.xlsx")
+            with zipfile.ZipFile(path, "w") as z:
+                for name, body in parts.items():
+                    z.writestr(name, body)
+            pg = xlsx.page(path, 1)
+            drawing = own.sheet_svg(path, pg)
+        self.assertIn(f'width="{pg.width:.0f}" height="{pg.height:.0f}" viewBox="0 0 {pg.width} {pg.height}"', drawing)
 
     def test_a_picture_over_the_cells_names_its_image_file(self):
         rels = lambda body: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{body}</Relationships>'

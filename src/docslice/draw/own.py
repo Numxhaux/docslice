@@ -21,6 +21,12 @@ HOLE = re.compile(r'<rect x="([0-9.-]+)" y="([0-9.-]+)" width="([0-9.]+)" height
 PIXELS = 30e6  # a picture is drawn with at most about this many pixels
 
 
+def sheet_svg(path, page):
+    """The sheet drawn in the page's own size, so the row and column names laid over the picture fall on the rows and columns drawn."""
+    with zipfile.ZipFile(path) as z:
+        return S.render_xlsx(z, page.number, (0, 0, page.width, page.height), max_rows=len(page.cells.ys), max_cols=len(page.cells.xs))[0]
+
+
 class _Pictures(html.parser.HTMLParser):
     """The pictures in the web page LibreOffice makes of a workbook: (table, row, column, file, size), tables in sheet order."""
 
@@ -90,8 +96,7 @@ class Own:
         left = out + ".holes"
         if not os.path.exists(out):
             page = xlsx.page(path, number)
-            with zipfile.ZipFile(path) as z:
-                drawing, _ = S.render_xlsx(z, number, None, max_rows=len(page.cells.ys), max_cols=len(page.cells.xs))
+            drawing = sheet_svg(path, page)
             drawn = self._charts(path).get(number, []) if HOLE.search(drawing) else []
             holes = [0]
 
