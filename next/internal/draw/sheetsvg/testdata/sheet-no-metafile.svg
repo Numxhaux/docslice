@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500" viewBox="0 0 700.0 500.0" font-family="'MS PGothic','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans CJK JP',sans-serif"><defs><marker id="tri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10Z" fill="context-stroke"/></marker><marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs><rect x="0" y="0" width="700.0" height="500.0" fill="#FFFFFF"/><rect x="0.0" y="0.0" width="70.0" height="40.0" fill="#8FAADC"/>
+<rect x="158.0" y="0.0" width="64.0" height="40.0" fill="#FFFF00"/>
+<rect x="0.0" y="40.0" width="70.0" height="20.0" fill="#D9D9D9"/>
+<path d="M0.0,0V480.0M70.0,0V480.0M70.0,0V480.0M158.0,0V480.0M222.0,0V480.0M286.0,0V480.0M350.0,0V480.0M414.0,0V480.0M478.0,0V480.0M542.0,0V480.0M0,0.0H542.0M0,40.0H542.0M0,60.0H542.0M0,80.0H542.0M0,100.0H542.0M0,120.0H542.0M0,140.0H542.0M0,160.0H542.0M0,180.0H542.0M0,200.0H542.0M0,220.0H542.0M0,240.0H542.0M0,260.0H542.0M0,280.0H542.0M0,300.0H542.0M0,320.0H542.0M0,340.0H542.0M0,360.0H542.0M0,380.0H542.0M0,400.0H542.0M0,420.0H542.0M0,440.0H542.0M0,460.0H542.0M0,480.0H542.0" stroke="#E2E2E2" stroke-width="0.5" fill="none"/>
+<line x1="158.0" y1="0.0" x2="158.0" y2="40.0" stroke="#000" stroke-width="0.5" stroke-dasharray="1.5 1.5"/>
+<line x1="222.0" y1="0.0" x2="222.0" y2="40.0" stroke="#763E18" stroke-width="2" stroke-dasharray="4 2"/>
+<line x1="158.0" y1="0.0" x2="222.0" y2="0.0" stroke="#000" stroke-width="1" stroke-dasharray="1.5 1.5"/>
+<line x1="158.0" y1="40.0" x2="222.0" y2="40.0" stroke="#000" stroke-width="1" stroke-dasharray="4 2"/>
+<line x1="222.0" y1="0.0" x2="222.0" y2="40.0" stroke="#000000" stroke-width="1"/>
+<line x1="222.0" y1="40.0" x2="286.0" y2="40.0" stroke="#0000FF" stroke-width="3"/>
+<line x1="70.0" y1="80.0" x2="70.0" y2="100.0" stroke="#000000" stroke-width="1"/>
+<line x1="70.0" y1="100.0" x2="70.0" y2="100.0" stroke="#0000FF" stroke-width="3"/>
+<text x="35.0" y="19.3" font-size="18.67" fill="#FF0000" text-anchor="middle" font-weight="bold" xml:space="preserve">見出し</text>
+<text x="155.0" y="35.8" font-size="14.67" fill="#000000" text-anchor="end" xml:space="preserve">45000.12346</text>
+<text x="161.0" y="-35.6" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve">A long l</text>
+<text x="161.0" y="-21.2" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve">ine of t</text>
+<text x="161.0" y="-6.8" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve">ext that</text>
+<text x="161.0" y="7.6" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve"> wraps &lt;</text>
+<text x="161.0" y="22.0" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve">here&gt; &amp; </text>
+<text x="161.0" y="36.4" font-size="12.00" fill="#0000FF" text-anchor="start" xml:space="preserve">there</text>
+<g transform="rotate(-45 35.0 50.0)">
+<text x="3.0" y="55.8" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">Rich text</text>
+</g>
+<text x="131.6" y="41.0" font-size="14.67" fill="#000000" writing-mode="vertical-rl" text-anchor="start" xml:space="preserve">縦</text>
+<text x="114.0" y="41.0" font-size="14.67" fill="#000000" writing-mode="vertical-rl" text-anchor="start" xml:space="preserve">書</text>
+<text x="96.4" y="41.0" font-size="14.67" fill="#000000" writing-mode="vertical-rl" text-anchor="start" xml:space="preserve">き</text>
+<g transform="rotate(45 190.0 50.0)">
+<text x="219.0" y="55.8" font-size="14.67" fill="#000000" text-anchor="end" xml:space="preserve">turned</text>
+</g>
+<text x="225.0" y="38.2" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">two</text>
+<text x="225.0" y="55.8" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">lines</text>
+<text x="3.0" y="75.8" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">  padded &amp; spaced  </text>
+<text x="155.0" y="75.8" font-size="14.67" fill="#000000" text-anchor="end" xml:space="preserve">1e+20</text>
+<text x="161.0" y="75.8" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">#N/A</text>
+<text x="283.0" y="75.8" font-size="14.67" fill="#000000" text-anchor="end" xml:space="preserve">-0</text>
+<text x="67.0" y="115.8" font-size="14.67" fill="#000000" text-anchor="end" xml:space="preserve">merged</text>
+<g transform="translate(0.00 140.00)">
+<path transform=" " d="M12.0,0H58.0A12.0,12.0 0 0 1 70.0,12.0V28.0A12.0,12.0 0 0 1 58.0,40.0H12.0A12.0,12.0 0 0 1 0,28.0V12.0A12.0,12.0 0 0 1 12.0,0Z" fill="#ED7D31" stroke="#223962" stroke-width="0.75" fill-rule="evenodd"/>
+<text x="30.2" y="4.7" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">Round</text>
+<text x="30.2" y="27.1" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">ed &amp; </text>
+<text x="30.2" y="49.5" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">bold</text>
+</g>
+<g transform="translate(70.00 140.00)">
+<path transform=" translate(88.0 0) scale(-1 1)" d="M0,10.0H68.0V0L88.0,20.0L68.0,40.0V30.0H0Z" fill="#123456" stroke="#000000" stroke-width="2.67" stroke-dasharray="4.0 3.0" fill-rule="evenodd"/>
+</g>
+<g transform="translate(158.00 140.00)">
+<path transform="translate(64.00 40.00) scale(-1 -1) translate(0 40.0) scale(1 -1)" d="M16.0,0V20.0H0L32.0,40.0L64.0,20.0H48.0V0Z" fill="#EEEEEE" stroke="none" fill-rule="evenodd"/>
+</g>
+<g transform="translate(222.00 140.00)">
+<path transform=" " d="M0,20.0A32.0,20.0 0 1 1 64.0,20.0A32.0,20.0 0 1 1 0,20.0ZM7.680000000000001,40.0L-6.399999999999999,56.0L17.92,40.0" fill="#DDDDDD" stroke="none" fill-rule="evenodd"/>
+<text x="43.2" y="20.0" font-size="18.67" fill="#335693" writing-mode="vertical-rl" text-anchor="middle" font-weight="bold" xml:space="preserve">Cal</text>
+<text x="20.8" y="20.0" font-size="18.67" fill="#335693" writing-mode="vertical-rl" text-anchor="middle" font-weight="bold" xml:space="preserve">lou</text>
+<text x="-1.6" y="20.0" font-size="18.67" fill="#335693" writing-mode="vertical-rl" text-anchor="middle" font-weight="bold" xml:space="preserve">t</text>
+</g>
+<g transform="translate(286.00 140.00)">
+<path transform=" " d="M0,0H64.0V40.0H0Z" fill="none" stroke="#9333EA" stroke-width="1" stroke-dasharray="4 3" fill-rule="evenodd"/>
+</g>
+<g transform="translate(350.00 140.00)">
+<path transform=" " d="M0.00,0.00L64.00,0.00C64.00,20.00 32.00,40.00 0.00,40.00A32.00,20.00 0 0 1 -0.00,0.00Z" fill="#33FF33" stroke="none" fill-rule="evenodd"/>
+</g>
+<g transform="translate(0.00 200.00) rotate(90.00 35.00 30.00)">
+<path transform=" " d="M0,0H70.0V60.0H0Z" fill="none" stroke="none" fill-rule="evenodd"/>
+<g transform="rotate(-90 35.0 30.0)">
+<text x="35.0" y="18.1" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">Sideways text</text>
+</g>
+</g>
+<g transform="translate(70.00 200.00)">
+<path transform=" " d="M0,0H22.0V60.0H88.0" fill="none" stroke="#000000" stroke-width="1.00" marker-start="url(#open)" marker-end="url(#tri)" fill-rule="evenodd"/>
+</g>
+<g transform="translate(158.00 200.00)">
+<rect x="0.0" y="0.0" width="100.0" height="50.0" fill="#F3E8FF" stroke="#9333EA" stroke-dasharray="4 3"/><text x="4.0" y="13.0" font-size="10" fill="#9333EA">[画像: image2.emf]</text>
+</g>
+<g transform="translate(222.00 200.00)">
+<rect x="0.0" y="0.0" width="100.0" height="50.0" fill="#F3E8FF" stroke="#9333EA" stroke-dasharray="4 3"/><text x="4.0" y="13.0" font-size="10" fill="#9333EA">[画像: image1.png]</text>
+</g>
+<g transform="translate(286.00 200.00)">
+<image width="100.0" height="50.0" preserveAspectRatio="none" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC"/>
+</g>
+<rect x="0.0" y="280.0" width="158.0" height="100.0" fill="#F3E8FF" stroke="#9333EA" stroke-dasharray="4 3"/><text x="4.0" y="293.0" font-size="10" fill="#9333EA">[未対応: chart]</text>
+<g transform="translate(158.00 280.00)">
+<path transform=" " d="M96.0,0L192.0,50.0L96.0,100.0L0,50.0Z" fill="#B4BBC3" stroke="none" fill-rule="evenodd"/>
+</g>
+<rect x="0.0" y="400.0" width="200.0" height="57.6" fill="#DDEEFF" stroke="#666" stroke-width="0.5"/>
+<text x="9.6" y="430.1" font-size="26.67" fill="#000000" text-anchor="start" xml:space="preserve">Wide head</text>
+<text x="9.6" y="450.4" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">second</text>
+<rect x="200.0" y="400.0" width="100.0" height="57.6" fill="none" stroke="#666" stroke-width="0.5"/>
+<text x="209.6" y="419.2" font-size="14.67" fill="#000000" text-anchor="start" xml:space="preserve">C</text>
+<g transform="translate(254.00 415.00) rotate(30.00 32.00 15.00)">
+<path transform=" " d="M32.0,0L64.0,15.0L32.0,30.0L0,15.0Z" fill="#ED7D31" stroke="#223962" stroke-width="0.75" fill-rule="evenodd"/>
+<text x="9.6" y="19.2" font-size="14.67" fill="#FFFFFF" text-anchor="start" xml:space="preserve">In a </text>
+<text x="9.6" y="36.8" font-size="14.67" fill="#FFFFFF" text-anchor="start" xml:space="preserve">group</text>
+</g></svg>
