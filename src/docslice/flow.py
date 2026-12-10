@@ -92,6 +92,17 @@ def _box_to_path(b, path):
     return best
 
 
+def _box_to_path(box, path):
+    """How far a box lies from a line: 0 where the line touches or crosses it."""
+    def to_box(pt):
+        return math.hypot(max(box[0] - pt[0], pt[0] - (box[0] + box[2]), 0), max(box[1] - pt[1], pt[1] - (box[1] + box[3]), 0))
+    best = math.inf
+    for a, c in zip(path, path[1:]):
+        steps = max(1, int(math.dist(a, c) // 2))
+        best = min(best, *(to_box((a[0] + (c[0] - a[0]) * k / steps, a[1] + (c[1] - a[1]) * k / steps)) for k in range(steps + 1)))
+    return best
+
+
 def _close(best, second):
     """Whether the runner-up is too near the winner to call it."""
     return second <= max(best * 1.5, best + 6)
@@ -603,10 +614,15 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
             host.name, host.shown = f"{host.name} {_text(f.text)}", f"{host.shown or host.name}\n{_shown(f.text)}"
             host.told.add(f.id)
             free.remove(f)
+    # a label goes to the line its nearest edge is nearest, so that one written beside a line counts from the line however long it is;
+    # lines it is about as near to go by its middle, and it is asked about only when that does not settle it either
     for f in list(free):
-        near = sorted(zip(off_line(f), range(len(edges))))
-        if near and near[0][0] <= LABEL:
-            open_ = len(near) > 1 and _close(near[0][0], near[1][0])
+        by_edge, by_middle = [_box_to_path(f.box, path(e["line"])) for e in edges], off_line(f)
+        near = sorted(zip(by_edge, by_middle, range(len(edges))))
+        tied_ = [x for x in near if near and _close(near[0][0], x[0])]
+        near = [(m, k) for _, m, k in sorted(tied_, key=lambda x: x[1])] + [(d, k) for d, _, k in near[len(tied_):]]
+        if near and min(by_edge) <= LABEL:
+            open_ = len(tied_) > 1 and _close(near[0][0], near[1][0])
             among, said, to = [edges[k] for _, k in near[:3]], _text(f.text), edges[near[0][1]]
             free.remove(f)
             if open_:

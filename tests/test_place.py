@@ -251,6 +251,15 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(sorted(n["name"] for n in st["nodes"]), ["受付", "身元確認 属性情報で識別する"])
         self.assertEqual([ln["label"] for ln in st["lines"]], ["登録"])
 
+    def test_a_long_label_written_beside_a_line_goes_to_that_line(self):
+        from docslice import flow
+        box = lambda i, x, y, w, h, text, frame_only=False: Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry="rect", frame_only=frame_only)
+        shapes = [box("1", 100, 100, 200, 100, "上"), box("2", 100, 400, 200, 100, "下"),
+                  box("3", 206, 260, 260, 50, "とても長いラベルの文字です", True)]
+        line = Line(id="11", box=[0, 0, 1, 1], ends=[(203, 200), (203, 400)], connects=["1", "2"], arrow=(False, True))
+        st = flow.build(page(shapes=shapes, lines=[line]), [0, 0, 1000, 600], "mermaid", None).structure
+        self.assertEqual([ln["label"] for ln in st["lines"]], ["とても長いラベルの文字です"])
+
     def test_the_structure_says_how_each_end_was_found_and_is_drawn_again(self):
         from docslice import redraw
         f = self.steps("steps")
