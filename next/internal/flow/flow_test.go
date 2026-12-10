@@ -310,7 +310,7 @@ func TestRefusalsSayWhyAsPythonQuotesIt(t *testing.T) {
 // Both implementations fall over when the box holds part of a line whose tied shape lies outside it: the flow then
 // has a line but no box to draw, and the Mermaid chart takes the extent of no boxes.
 func TestALineTiedToAShapeOutsideTheBox(t *testing.T) {
-	t.Skip("falls over in both implementations (Go: index out of range in building.mermaid; Python: max() of nothing in _mermaid); to be raised as an issue")
+	t.Skip("falls over in both implementations (Go: index out of range in building.mermaid; Python: max() of nothing in _mermaid); docslice#10")
 	page := &model.Page{Number: 1, Width: 300, Height: 200,
 		Shapes: []model.Shape{{ID: "s", Box: model.Box{X: 100, W: 40, H: 20}, Kind: model.KindShape, Text: "申請"}},
 		Lines:  []model.Line{{ID: "l", Box: model.Box{X: 50, Y: 10, W: 70, H: 90}, Ends: [2]model.Point{{X: 50, Y: 100}, {X: 120, Y: 10}}, Connects: [2]string{"", "s"}, Arrow: [2]bool{false, true}}}}

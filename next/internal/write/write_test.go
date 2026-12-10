@@ -125,10 +125,8 @@ func TestWritesAsTheFirstImplementationDoes(t *testing.T) {
 	}
 }
 
-// A marker drawn with digits of another script (Arabic-Indic, Devanagari) stays one after NFKC. The first
-// implementation's \d takes it as a number and keeps it as the lead; Go's [0-9] writes "- ".
+// A marker whose number is written in another script's digits leads its item, as the first implementation's \d takes it.
 func TestAMarkerOfOtherDigitsLeadsItsItem(t *testing.T) {
-	t.Skip("differs from the first implementation: write.numbered is [0-9], Python's \\d is any decimal digit")
 	b := model.Box{}
 	p := &place.Placement{Areas: []*place.Area{{N: 1, Kind: "text", Box: &b, Items: []*place.Item{{Kind: place.Paragraph, Text: "段落", Marker: "٣.", Drawn: true}}}}}
 	if got := write.Markdown(p); got != "٣. 段落\n" {
