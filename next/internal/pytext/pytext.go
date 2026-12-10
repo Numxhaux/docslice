@@ -2,6 +2,7 @@
 package pytext
 
 import (
+	"fmt"
 	"strings"
 	"unicode"
 )
@@ -37,4 +38,91 @@ func First(s string, n int) string {
 		runes = runes[:n]
 	}
 	return string(runes)
+}
+
+// Fields splits text at its white space.
+func Fields(s string) []string { return strings.FieldsFunc(s, isSpace) }
+
+// Repr writes text in quotes as Python's repr does.
+func Repr(s string) string {
+	q := byte('\'')
+	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
+		q = '"'
+	}
+	var b strings.Builder
+	b.WriteByte(q)
+	for _, r := range s {
+		switch {
+		case r == rune(q) || r == '\\':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case r == '\n':
+			b.WriteString(`\n`)
+		case r == '\r':
+			b.WriteString(`\r`)
+		case r == '\t':
+			b.WriteString(`\t`)
+		case r < 0x20 || r == 0x7f:
+			fmt.Fprintf(&b, `\x%02x`, r)
+		case r < 0x7f || unicode.IsPrint(r):
+			b.WriteRune(r)
+		case r < 0x100:
+			fmt.Fprintf(&b, `\x%02x`, r)
+		case r < 0x10000:
+			fmt.Fprintf(&b, `\u%04x`, r)
+		default:
+			fmt.Fprintf(&b, `\U%08x`, r)
+		}
+	}
+	b.WriteByte(q)
+	return b.String()
+}
+
+// JoinLines writes each line break, with the white space round it, as sep.
+func JoinLines(s, sep string) string {
+	rs := []rune(s)
+	var b strings.Builder
+	for i := 0; i < len(rs); {
+		if !isSpace(rs[i]) {
+			b.WriteRune(rs[i])
+			i++
+			continue
+		}
+		j, broken := i, false
+		for j < len(rs) && isSpace(rs[j]) {
+			broken = broken || rs[j] == '\n'
+			j++
+		}
+		if broken {
+			b.WriteString(sep)
+		} else {
+			b.WriteString(string(rs[i:j]))
+		}
+		i = j
+	}
+	return b.String()
+}
+
+// BreakLines writes each line break as two spaces and a line break, without the spaces and tabs before it and the
+// white space after it: a line break that Markdown keeps.
+func BreakLines(s string) string {
+	rs := []rune(s)
+	var b strings.Builder
+	for i := 0; i < len(rs); {
+		j := i
+		for j < len(rs) && (rs[j] == ' ' || rs[j] == '\t') {
+			j++
+		}
+		if j == len(rs) || rs[j] != '\n' {
+			b.WriteRune(rs[i])
+			i++
+			continue
+		}
+		for j < len(rs) && isSpace(rs[j]) {
+			j++
+		}
+		b.WriteString("  \n")
+		i = j
+	}
+	return b.String()
 }

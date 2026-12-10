@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/marromugi/docslice/internal/pytext"
 	"github.com/marromugi/docslice/internal/read"
 	"github.com/marromugi/docslice/internal/work"
 )
@@ -92,7 +93,7 @@ func choose(r read.Reader, folder work.Folder, asked string) (Chosen, error) {
 		}
 		m := pageRange.FindStringSubmatch(strings.TrimSpace(part))
 		if m == nil {
-			return Chosen{}, refuse("--pages: %s is not a number or a range", pyQuote(part))
+			return Chosen{}, refuse("--pages: %s is not a number or a range", pytext.Repr(part))
 		}
 		first, err1 := strconv.Atoi(m[1])
 		last, err2 := first, error(nil)
@@ -100,7 +101,7 @@ func choose(r read.Reader, folder work.Folder, asked string) (Chosen, error) {
 			last, err2 = strconv.Atoi(m[2])
 		}
 		if err1 != nil || err2 != nil {
-			return Chosen{}, refuse("--pages: %s is not a number or a range", pyQuote(part))
+			return Chosen{}, refuse("--pages: %s is not a number or a range", pytext.Repr(part))
 		}
 		for n := first; n <= last; n++ {
 			named = append(named, n)
@@ -118,12 +119,4 @@ func choose(r read.Reader, folder work.Folder, asked string) (Chosen, error) {
 		}
 	}
 	return chosen, nil
-}
-
-// pyQuote writes text in quotes as the first implementation's messages do.
-func pyQuote(s string) string {
-	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
-		return `"` + s + `"`
-	}
-	return "'" + strings.ReplaceAll(strings.ReplaceAll(s, `\`, `\\`), "'", `\'`) + "'"
 }
