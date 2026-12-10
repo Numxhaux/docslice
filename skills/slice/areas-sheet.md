@@ -29,7 +29,7 @@
     {"areas": [{"range": "A3:N85", "kind": "table", "label": "何の領域かを短く"}]}
 
 - `range` は Excel の書き方で、左上のセル:右下のセル（両端を含む）。
-- `kind` は次のどれか。英語のまま書く: `title`（タイトル）/ `text`（文章）/ `table`（表）/ `form`（様式。記入欄のある帳票）/ `figure`（図）/ `flow`（フロー図）/ `image`（画像）/ `note`（注記）/ `other`（その他）
+- `kind` は次のどれか。英語のまま書く: `title`（タイトル）/ `text`（文章）/ `table`（表）/ `form`（帳票。記入欄のある申請書や届出書）/ `figure`（図）/ `flow`（フロー図）/ `image`（画像）/ `note`（注記）/ `other`（その他）
 - `label` は見て分かる範囲で短く。`"`（二重引用符）は使わない。
 
 ## 決まり

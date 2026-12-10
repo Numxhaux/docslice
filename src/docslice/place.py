@@ -9,7 +9,7 @@ from . import flow as flows
 from .grid import square_box
 from .parts import parts as numbered_parts
 
-KINDS = dict(title="タイトル", text="文章", table="表", form="様式", figure="図", flow="フロー", image="画像", note="注記", other="その他")  # kind: what a person is shown
+KINDS = dict(title="タイトル", text="文章", table="表", form="帳票", figure="図", flow="フロー", image="画像", note="注記", other="その他")  # kind: what a person is shown
 TEXT_KINDS = ("title", "text", "note")
 PICTURE_KINDS = ("figure", "image", "flow")  # shown by a picture; their paragraphs are not written out
 PARTS = ("picture", "words", "steps", "mermaid", "redraw")  # what an area can be written as, see parts_of
