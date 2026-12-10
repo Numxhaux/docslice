@@ -2,6 +2,7 @@ import base64
 import os
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,12 +22,14 @@ PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4
 DRAWS = shutil.which("soffice") and shutil.which("pdftoppm")
 
 
-def emf(width, height):
-    """An EMF of width x height mm, black all over."""
-    bounds = (0, 0, width * 10 - 1, height * 10 - 1)  # 10 device units to the mm
-    records = struct.pack("<3I", 37, 12, 0x80000004) + struct.pack("<2I4i", 43, 24, *bounds) + struct.pack("<5I", 14, 20, 0, 0, 20)
-    return struct.pack("<2I4i4i4I2H3I4i", 1, 88, *bounds, 0, 0, width * 100, height * 100, 0x464D4520, 0x10000, 88 + len(records), 4, 1, 0, 0, 0, 0,
-                       10000, 10000, 1000, 1000) + records
+def emf(width, height, left=0, top=0):
+    """An EMF of width x height mm whose frame starts at (left, top) mm: its left half black, its right half not painted."""
+    x, y = left * 10, top * 10  # 10 device units to the mm
+    bounds = (x, y, x + width * 10 - 1, y + height * 10 - 1)
+    records = (struct.pack("<3I", 37, 12, 0x80000004) + struct.pack("<2I4i", 43, 24, x, y, x + width * 5, y + height * 10 - 1)
+               + struct.pack("<5I", 14, 20, 0, 0, 20))
+    return struct.pack("<2I4i4i4I2H3I4i", 1, 88, *bounds, left * 100, top * 100, (left + width) * 100, (top + height) * 100, 0x464D4520, 0x10000,
+                       88 + len(records), 4, 1, 0, 0, 0, 0, 10000, 10000, 1000, 1000) + records
 
 
 def pixels(path):
@@ -54,8 +57,8 @@ def pixels(path):
     return w, h, rows
 
 
-def book(d, name, body):
-    """A workbook with one picture over A1, its image file stored under `name`."""
+def book(d, name, body, more=None):
+    """A workbook with one picture over A1, its image file stored under `name`; `body` None stores no such file. `more` is other parts."""
     rels = lambda inner: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{inner}</Relationships>'
     xdr, a = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing", "http://schemas.openxmlformats.org/drawingml/2006/main"
     parts = {
@@ -66,7 +69,7 @@ def book(d, name, body):
         "xl/drawings/_rels/drawing1.xml.rels": rels(f'<Relationship Id="rId7" Type="{REL}/image" Target="../media/{name}"/>'),
         "xl/drawings/drawing1.xml": f'<xdr:wsDr xmlns:xdr="{xdr}" xmlns:a="{a}" xmlns:r="{REL}"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
                                     '<xdr:ext cx="95250" cy="95250"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="5" name="p"/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId7"/></xdr:blipFill><xdr:spPr/></xdr:pic></xdr:oneCellAnchor></xdr:wsDr>',
-        f"xl/media/{name}": body,
+        **({f"xl/media/{name}": body} if body is not None else {}), **(more or {}),
         "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="ＭＳ Ｐゴシック"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>',
     }
     path = os.path.join(d, "t.xlsx")
@@ -88,8 +91,13 @@ def placed(data):
 
 class Kinds(unittest.TestCase):
     def test_an_image_is_known_by_its_first_bytes(self):
-        for data, kind in ((PNG, "png"), (b"\xff\xd8\xff\xe0 jfif", "jpeg"), (b"GIF89a..", "gif"), (b"BM....", "bmp"), (emf(10, 10), "emf"),
-                           (b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>', "svg"), (b"\x00\x01what", None), (b"", None)):
+        other_start, other_mark = bytearray(emf(10, 10)), bytearray(emf(10, 10))
+        other_start[0], other_mark[40] = 2, 0
+        for data, kind in ((PNG, "png"), (PNG + b"<svg", "png"), (b"\xff\xd8\xff\xe0 jfif", "jpeg"), (b"\xff\xd8\x00", None), (b"GIF89a..", "gif"), (b"GIFT", None),
+                           (b"BM\x46\x00\x00\x00\x00\x00\x00\x00\x36", "bmp"), (b"BM is how this note begins", None),
+                           (emf(10, 10), "emf"), (bytes(other_start), None), (bytes(other_mark), None),
+                           (b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"/>', "svg"), (b" " * 2000 + b"<svg/>", None),
+                           (b"\x00\x01what", None), (b"", None)):
             self.assertEqual(S.image_kind(data, "image1.tmp"), kind, data[:12])
 
     def test_a_file_named_svg_is_one(self):
@@ -100,8 +108,17 @@ class Kinds(unittest.TestCase):
         self.assertIn(placed(PNG), got)
         self.assertNotIn("[画像:", got)
 
+    def test_an_image_is_placed_as_the_kind_it_is(self):
+        jpeg = b"\xff\xd8\xff\xe0 jfif"
+        self.assertIn(f'href="data:image/jpeg;base64,{base64.b64encode(jpeg).decode()}"', drawn("image1.png", jpeg))
+
     def test_bytes_that_are_no_image_leave_the_name_in_a_frame(self):
         self.assertIn("[画像: image1.png]", drawn("image1.png", b"not a png"))
+
+    def test_an_image_file_the_workbook_lacks_leaves_its_name_in_a_frame(self):
+        got = drawn("image1.png", None)
+        self.assertIn("[画像: image1.png]", got)
+        self.assertNotIn("<image", got)
 
 
 class Metafiles(unittest.TestCase):
@@ -129,36 +146,134 @@ class Metafiles(unittest.TestCase):
 
     @unittest.skipUnless(DRAWS, "needs LibreOffice and poppler")
     def test_libreoffice_cuts_each_emf_out_at_its_own_size(self):
-        flat = bytearray(emf(50, 20))
+        flat, speck = bytearray(emf(50, 20)), bytearray(emf(50, 20))
         struct.pack_into("<4i", flat, 24, 0, 0, 0, 0)
+        struct.pack_into("<4i", speck, 24, 0, 0, 5000, 6)  # 0.06 mm high: less than a pixel
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")):
-            found = libreoffice.emf_pictures({"small": emf(50, 20), "wide": emf(400, 50), "long": emf(100, 1000), "flat": bytes(flat)}, os.path.join(d, "out"))
-            self.assertEqual(sorted(found), ["long", "small", "wide"])
-            self.assertEqual(sorted(os.listdir(os.path.join(d, "out"))), ["long.png", "small.png", "wide.png"])
-            for name, size in (("small", (378, 151)), ("wide", (3024, 378)), ("long", (400, 4000))):  # 192 dots to the inch, 4000 at most
+            found = libreoffice.emf_pictures({"small": emf(50, 20), "wide": emf(400, 50), "long": emf(100, 1000), "moved": emf(50, 20, left=30, top=40),
+                                              "flat": bytes(flat), "speck": bytes(speck)}, os.path.join(d, "out"))
+            self.assertEqual(sorted(found), ["long", "moved", "small", "wide"])
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "out"))), ["long.png", "moved.png", "small.png", "wide.png"])
+            for name, size in (("small", (378, 151)), ("wide", (3024, 378)), ("long", (400, 4000)), ("moved", (378, 151))):  # 192 dots to the inch, 4000 at most
                 w, h, rows = pixels(found[name])
                 self.assertEqual((w, h), size, name)
-                # black from corner to corner: the picture fills the PNG, and nothing of the page around it is in it
-                for x, y in ((2, 2), (w // 2, h // 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)):
-                    self.assertEqual(rows[y][x * 3:x * 3 + 3], b"\0\0\0", (name, x, y))
+                # the left half black from top to bottom, the right half white: the picture fills the PNG, and nothing of the page around it is in it
+                for x, y, colour in ((2, 2, 0), (2, h - 3, 0), (w // 4, h // 2, 0), (w * 3 // 4, h // 2, 255), (w - 3, 2, 255), (w - 3, h - 3, 255)):
+                    self.assertEqual(rows[y][x * 3:x * 3 + 3], bytes([colour] * 3), (name, x, y))
+
+    def test_nothing_is_run_for_no_emf(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(libreoffice, "office", side_effect=AssertionError("run")):
+            self.assertEqual(libreoffice.emf_pictures({}, os.path.join(d, "out")), {})
+
+    def test_an_emf_libreoffice_makes_no_pdf_of_is_left_out(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")), \
+                mock.patch.object(libreoffice, "office") as office:
+            self.assertEqual(libreoffice.emf_pictures({"a": emf(50, 20)}, os.path.join(d, "out")), {})
+            self.assertEqual(os.listdir(os.path.join(d, "out")), [])
+            self.assertEqual(office.call_args.kwargs, {"check": True})
 
     @unittest.skipUnless(DRAWS, "needs LibreOffice and poppler")
     def test_the_emf_of_a_workbook_is_drawn_once_and_kept(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")):
+            path = book(d, "image1.emf", emf(50, 20), {"xl/media/image2.tmp": PNG, "xl/embeddings/old.emf": emf(10, 10)})
+            drawer = own.Own.__new__(own.Own)
+            with mock.patch.object(own, "emf_pictures", wraps=own.emf_pictures) as made:
+                first = drawer._metafile(path, "xl/media/image1.emf")
+            self.assertEqual(sorted(made.call_args.args[0]), ["xl_media_image1.emf"])
+            self.assertEqual(first[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(os.listdir(libreoffice.file_cache(path)), ["metafiles"])
+            self.assertEqual(os.listdir(os.path.join(libreoffice.file_cache(path), "metafiles")), ["xl_media_image1.emf.png"])
+            self.assertIsNone(drawer._metafile(path, "xl/media/image2.emf"))
+            # what is kept is used without LibreOffice
+            with mock.patch.object(own, "emf_pictures", side_effect=AssertionError("drawn twice")), mock.patch.object(own.shutil, "which", return_value=None):
+                self.assertEqual(drawer._metafile(path, "xl/media/image1.emf"), first)
+
+    def test_pictures_whose_making_failed_are_not_kept(self):
+        def made(emfs, folder):
+            with open(os.path.join(folder, "xl_media_image1.emf.png"), "wb") as f:
+                f.write(b"picture")
+
+        def half_made(emfs, folder):
+            made(emfs, folder)
+            raise subprocess.TimeoutExpired("soffice", 600)
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")), \
+                mock.patch.object(own.shutil, "which", return_value="/somewhere/soffice"):
             path = book(d, "image1.emf", emf(50, 20))
             drawer = own.Own.__new__(own.Own)
-            first = drawer._metafile(path, "xl/media/image1.emf")
-            self.assertEqual(first[:8], b"\x89PNG\r\n\x1a\n")
-            self.assertIsNone(drawer._metafile(path, "xl/media/image2.emf"))
-            with mock.patch.object(own, "emf_pictures", side_effect=AssertionError("drawn twice")):
-                self.assertEqual(drawer._metafile(path, "xl/media/image1.emf"), first)
+            with mock.patch.object(own, "emf_pictures", side_effect=half_made), self.assertRaises(subprocess.TimeoutExpired):
+                drawer._metafile(path, "xl/media/image1.emf")
+            self.assertEqual(os.listdir(libreoffice.file_cache(path)), [])
+            with mock.patch.object(own, "emf_pictures", side_effect=made):
+                self.assertEqual(drawer._metafile(path, "xl/media/image1.emf"), b"picture")
+
+    def test_pictures_another_run_kept_first_are_used(self):
+        def late(emfs, folder):  # while these were being made, another run kept its own
+            kept = os.path.join(os.path.dirname(folder), "metafiles")
+            os.makedirs(kept)
+            with open(os.path.join(kept, "xl_media_image1.emf.png"), "wb") as f:
+                f.write(b"theirs")
+            with open(os.path.join(folder, "xl_media_image1.emf.png"), "wb") as f:
+                f.write(b"mine")
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")), \
+                mock.patch.object(own.shutil, "which", return_value="/somewhere/soffice"), mock.patch.object(own, "emf_pictures", side_effect=late):
+            path = book(d, "image1.emf", emf(50, 20))
+            self.assertEqual(own.Own.__new__(own.Own)._metafile(path, "xl/media/image1.emf"), b"theirs")
+            self.assertEqual(os.listdir(libreoffice.file_cache(path)), ["metafiles"])
 
     def test_without_libreoffice_an_emf_is_not_drawn_and_nothing_is_kept(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")):
             path = book(d, "image1.emf", emf(50, 20))
-            with mock.patch.object(own.shutil, "which", return_value=None):
+            with mock.patch.object(own.shutil, "which", side_effect=lambda tool: None if tool == "soffice" else "/somewhere/" + tool), \
+                    mock.patch.object(own, "emf_pictures", side_effect=AssertionError("drawn")):
                 self.assertIsNone(own.Own.__new__(own.Own)._metafile(path, "xl/media/image1.emf"))
-            self.assertFalse(os.path.exists(os.path.join(libreoffice.file_cache(path), "metafiles")))
+            self.assertEqual(os.listdir(libreoffice.file_cache(path)), [])
+
+    def test_a_sheet_is_drawn_with_the_emf_pictures_of_its_workbook(self):
+        class Drawn(Exception):
+            pass
+
+        def stop(path, page, metafile):
+            raise Drawn(metafile)
+
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")):
+            path = book(d, "image1.emf", emf(50, 20))
+            drawer = own.Own.__new__(own.Own)
+            with mock.patch.object(own, "sheet_svg", side_effect=stop), self.assertRaises(Drawn) as raised:
+                drawer.pdf(path, 1)
+            with mock.patch.object(drawer, "_metafile", side_effect=lambda *asked: asked):
+                self.assertEqual(raised.exception.args[0]("xl/media/image1.emf"), (path, "xl/media/image1.emf"))
+
+
+class Running(unittest.TestCase):
+    def test_libreoffice_runs_headless_with_its_own_profile_and_the_fonts(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(libreoffice.subprocess, "run") as run:
+            cache = os.path.join(d, "cache")
+            libreoffice.office(cache, "--convert-to", "pdf", "a.pptx", check=True)
+            (command,), more = run.call_args
+            self.assertEqual(command, ["soffice", f"-env:UserInstallation=file://{cache}/profile", "--headless", "--convert-to", "pdf", "a.pptx"])
+            self.assertEqual(more["env"]["FONTCONFIG_FILE"], os.path.join(cache, "fonts.conf"))
+            self.assertTrue(os.path.exists(more["env"]["FONTCONFIG_FILE"]))
+            self.assertEqual((more["stdout"], more["stderr"], more["check"]), (subprocess.DEVNULL, subprocess.DEVNULL, True))
+
+    def test_a_presentation_is_turned_into_a_pdf_and_a_failure_is_an_error(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")), \
+                mock.patch.object(libreoffice, "office") as office:
+            path = os.path.join(d, "a.pptx")
+            open(path, "w").close()
+            pdf = libreoffice.LibreOffice.__new__(libreoffice.LibreOffice).pdf(os.path.relpath(path))
+            folder = libreoffice.file_cache(path)
+            self.assertEqual(pdf, os.path.join(folder, "a.pdf"))
+            self.assertEqual(office.call_args, mock.call(os.path.join(d, "cache"), "--convert-to", "pdf", "--outdir", folder, path, check=True))
+
+    def test_the_charts_of_a_workbook_come_from_its_web_page(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")), \
+                mock.patch.object(own, "office") as office, mock.patch.object(own.shutil, "which", return_value="/somewhere/soffice"):
+            path = book(d, "image1.png", PNG, {"xl/charts/chart1.xml": "<c/>"})
+            self.assertEqual(own.Own.__new__(own.Own)._charts(os.path.relpath(path)), {})
+            folder = os.path.join(libreoffice.file_cache(path), "charts")
+            self.assertEqual(office.call_args, mock.call(os.path.join(d, "cache"), "--convert-to", "html", "--outdir", folder, path))
 
 
 if __name__ == "__main__":

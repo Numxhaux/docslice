@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import zipfile
 
 from ..formats import xlsx
@@ -84,19 +85,31 @@ class Own:
         return found
 
     def _metafile(self, path, part):
-        """The PNG bytes of LibreOffice's picture of an EMF image of the workbook, or None."""
-        folder = os.path.join(file_cache(path), "metafiles")
+        """The PNG bytes of LibreOffice's picture of an EMF image of the workbook, or None.
+
+        The pictures of a workbook are made in a folder of their own and kept only once all are made, so a failed making is made again."""
+        kept = file_cache(path)
+        folder = os.path.join(kept, "metafiles")
         if not os.path.isdir(folder):
             if not shutil.which("soffice"):
                 return None
             with zipfile.ZipFile(path) as z:
                 media = {n: z.read(n) for n in z.namelist() if n.startswith("xl/media/")}
-            emf_pictures({n.replace("/", "_"): d for n, d in media.items() if S.image_kind(d, n) == "emf"}, folder)
-        file = os.path.join(folder, part.replace("/", "_") + ".png")
-        if not os.path.exists(file):
+            making = tempfile.mkdtemp(dir=kept, prefix="making-metafiles-")
+            try:
+                emf_pictures({n.replace("/", "_"): d for n, d in media.items() if S.image_kind(d, n) == "emf"}, making)
+                try:
+                    os.rename(making, folder)
+                except OSError:
+                    if not os.path.isdir(folder):  # else another run kept its pictures first, and those are used
+                        raise
+            finally:
+                shutil.rmtree(making, ignore_errors=True)
+        try:
+            with open(os.path.join(folder, part.replace("/", "_") + ".png"), "rb") as f:
+                return f.read()
+        except FileNotFoundError:
             return None
-        with open(file, "rb") as f:
-            return f.read()
 
     def chart_picture(self, path, number):
         """The file of LibreOffice's picture of a sheet that is a chart and nothing else, or None."""

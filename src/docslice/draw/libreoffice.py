@@ -89,27 +89,30 @@ def emf_frame(data):
 def emf_pictures(emfs, folder, dpi=DPI):
     """{name: PNG file} for {name: the bytes of an EMF}. Each is laid at the corner of a page, shrunk to fit it, and cut out of the PDF of that page.
 
-    One without a size, or that LibreOffice does not turn into a PDF, is left out."""
+    One without a size, smaller than a pixel, or that LibreOffice makes no PDF of, is left out. LibreOffice or poppler failing is an error."""
     os.makedirs(folder, exist_ok=True)
     cache, laid = cache_dir(), {}
     for k, (name, data) in enumerate(sorted(emfs.items())):
         size = emf_frame(data)
         if not size:
             continue
+        per_inch = min(dpi, LONGEST * 25.4 / max(size))
+        pixels = [round(v / 25.4 * per_inch) for v in size]
+        if min(pixels) < 1:
+            continue
         fit = min(1, PAGE[0] / size[0], PAGE[1] / size[1])
         doc = os.path.join(folder, f"{k}.fodg")
         with open(doc, "w", encoding="utf-8") as f:
             f.write(FODG.format(w=size[0] * fit, h=size[1] * fit, data=base64.b64encode(data).decode()))
-        laid[name] = (doc, size, fit)
+        laid[name] = (doc, pixels, per_inch / fit)  # the page holds the picture shrunk by `fit`
     if laid:
-        office(cache, "--convert-to", "pdf", "--outdir", folder, *(doc for doc, _, _ in laid.values()))
+        office(cache, "--convert-to", "pdf", "--outdir", folder, *(doc for doc, _, _ in laid.values()), check=True)
     found = {}
-    for name, (doc, size, fit) in laid.items():
+    for name, (doc, pixels, r) in laid.items():
         pdf, out = doc[:-5] + ".pdf", os.path.join(folder, name)
         if os.path.exists(pdf):
-            r = min(dpi, LONGEST * 25.4 / max(size)) / fit  # the page holds the picture shrunk by `fit`
-            subprocess.run(["pdftoppm", "-r", f"{r:.2f}", "-x", "0", "-y", "0", "-W", str(round(size[0] * fit / 25.4 * r)), "-H", str(round(size[1] * fit / 25.4 * r)),
-                            "-png", "-singlefile", pdf, out], capture_output=True, check=True)
+            subprocess.run(["pdftoppm", "-r", f"{r:.2f}", "-x", "0", "-y", "0", "-W", str(pixels[0]), "-H", str(pixels[1]), "-png", "-singlefile", pdf, out],
+                           capture_output=True, check=True)
             found[name] = out + ".png"
             os.remove(pdf)
         os.remove(doc)

@@ -437,7 +437,7 @@ def image_kind(data, name):
         return "jpeg"
     if data[:4] == b"GIF8":
         return "gif"
-    if data[:2] == b"BM":
+    if data[:2] == b"BM" and data[6:10] == b"\x00\x00\x00\x00":
         return "bmp"
     if data[:4] == b"\x01\x00\x00\x00" and data[40:44] == b" EMF":
         return "emf"
@@ -562,7 +562,7 @@ def draw_node(ctx, el, t, box=None, ph_lookup=None):
             if el.find(f".//{a('srcRect')}") is not None:
                 ctx.stats["image crop ignored"] += 1
         else:
-            ctx.stats["image format not drawn (emf/wmf etc.)"] += 1
+            ctx.stats["image not drawn (emf, wmf, or no image a browser draws)"] += 1
             placeholder(ctx, (0, 0, w, h), f"[画像: {name}]")
     else:
         pg = child(sp_pr, "prstGeom")

@@ -618,7 +618,7 @@ def cmd_doctor(args):
     browser = os.environ.get("DOCSLICE_BROWSER") or next((b for b in BROWSERS if os.path.exists(b) or shutil.which(b)), None)
     found = lambda tool: shutil.which(tool)
     rows = [("python", sys.version.split()[0] if sys.version_info >= (3, 11) else None, "3.11 or later", "everything"),
-            ("soffice (LibreOffice)", found("soffice"), "on PATH", "pictures of slides; pictures of a sheet's charts"),
+            ("soffice (LibreOffice)", found("soffice"), "on PATH", "pictures of slides; pictures of a sheet's charts and EMF images"),
             ("pdftoppm (poppler)", found("pdftoppm"), "on PATH", "every picture"),
             ("pdftotext (poppler)", found("pdftotext"), "on PATH", "where the drawn text lies"),
             ("pdfinfo (poppler)", found("pdfinfo"), "on PATH", "pictures of slides"),
@@ -628,7 +628,7 @@ def cmd_doctor(args):
     lacking = [name for name, got, _, _ in rows if not got]
     print("slides (.pptx): " + ("ready" if not any(n in lacking for n in ("python", "soffice (LibreOffice)", "pdftoppm (poppler)", "pdftotext (poppler)", "pdfinfo (poppler)")) else "not ready"))
     print("sheets (.xlsx): " + ("ready" if not any(n in lacking for n in ("python", "pdftoppm (poppler)", "pdftotext (poppler)", "a Chromium browser")) else "not ready")
-          + ("" if found("soffice") else " (charts are not drawn without soffice)"))
+          + ("" if found("soffice") else " (charts and EMF images are not drawn without soffice)"))
     if lacking:
         raise SystemExit(1)
 
