@@ -2,6 +2,7 @@
 
 Coordinates given to a Canvas are CSS pixels; `scale` is image pixels per CSS pixel.
 """
+import math
 import struct
 import zlib
 
@@ -94,6 +95,22 @@ class Canvas:
             while n < (bw if horiz else bh):
                 self.fill((bx + n, by, min(10, bw - n), bh) if horiz else (bx, by + n, bw, min(10, bh - n)), color)
                 n += 16
+
+    def line(self, a, b, color, width=3, dashed=False):
+        """A straight line from point a to point b (CSS pixels)."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        n = max(1, int(math.hypot(dx, dy)))
+        for k in range(n + 1):
+            if dashed and k % 16 >= 10:
+                continue
+            self.fill((a[0] + dx * k / n - width / 2, a[1] + dy * k / n - width / 2, width, width), color)
+
+    def arrow(self, a, b, color, width=3, dashed=False):
+        """A line from a to b with a head at b."""
+        self.line(a, b, color, width, dashed)
+        angle, size = math.atan2(b[1] - a[1], b[0] - a[0]), 6 * width
+        for turn in (2.6, -2.6):
+            self.line(b, (b[0] + size * math.cos(angle + turn), b[1] + size * math.sin(angle + turn)), color, width)
 
     def text(self, x, y, s, color, dot=1.0, back=None):
         """Capital letters and digits, top left at (x, y); each dot is `dot` CSS pixels."""

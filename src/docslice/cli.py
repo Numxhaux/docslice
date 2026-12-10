@@ -21,7 +21,8 @@
                                            WORK/feedback.json and printed for the agent; it changes nothing by itself
                                            What a person drew in areas.html ({"page": 3, "boxes": [{"kind": "flow", "at": [x, y, w, h], "said": "..."}], "said": "..."};
                                            kind is an area's kind, "omit" for what need not be written, or "?" when the person left it open; "ordered": true says
-                                           the page is to be read in the order of its boxes;
+                                           the page is to be read in the order of its boxes; a box may say what it is to another box or area:
+                                           "as": "on" (a note on it) or "refer" (written apart, referred to from it), "to": a box's letter or an area's number;
                                            at in parts of the picture's width and height) is kept in WORK/area_feedback.json with each box's range,
                                            drawn on WORK/pN/drawn.png and printed for the agent; it changes nothing by itself
   docslice answer   FILE WORK PAGE DOUBT CHOICE [--area N] [--kind K]   settle one doubt and rebuild the page
@@ -231,7 +232,9 @@ def cmd_answer(args):
                   + (f": {json.dumps(k['said'], ensure_ascii=False)}" if k["said"] else ""))
             for b in k["boxes"]:
                 print(f"    {b['letter']} {b['kind']} {b['range']}" + (f" parts {','.join(map(str, b['parts']))}" if b["parts"] else "")
-                      + (f" over areas {','.join(map(str, b['over']))}" if b["over"] else " over no area") + (f": {json.dumps(b['said'], ensure_ascii=False)}" if b["said"] else ""))
+                      + (f" over areas {','.join(map(str, b['over']))}" if b["over"] else " over no area")
+                      + (f" {b['as']} {'box' if isinstance(b['to'], str) else 'area'} {b['to']} {b['to_range']}" if b.get("as") else "")
+                      + (f": {json.dumps(b['said'], ensure_ascii=False)}" if b["said"] else ""))
     if noted:
         print("written freely, for the agent to read and act on (each doubt stays open; rewrite areas.json or answer it):")
         for page, doubt, picture, said in noted:
@@ -276,6 +279,8 @@ def _keep_boxes(args, page, drawn, said, ordered=False):
         kind = b.get("kind") if b.get("kind") in B.COLORS else B.UNSURE
         rng, named, over = B.where(pg, box, cols, areas)
         kept_boxes.append(dict(letter=B.letter(i), kind=kind, said=str(b.get("said", "")).strip(), box=box, range=rng, parts=named, over=over))
+    for b, k in zip(drawn, kept_boxes):
+        k.update(B.relation(pg, cols, areas, kept_boxes, k["letter"], b.get("as"), b.get("to")))
     B.drawn(canvas, areas, kept_boxes).save(os.path.join(out, "drawn.png"))
     path = os.path.join(args.work, "area_feedback.json")
     kept = []
@@ -548,7 +553,8 @@ def build_page(r, d, file, number, out):
                   doubts=[dict({k: v for k, v in dd.items() if k not in ("boxes", "marks")}, picture=f"doubt_{dd['id']}.png",
                                **({"note": notes[dd["id"]]} if dd["id"] in notes else {})) for dd in placed.doubts],
                   areas=[dict(n=a.n, kind=a.kind, label=a.label, box=a.box and [round(v, 1) for v in a.box], left_out=a.left_out, omitted=a.omitted,
-                              facts=a.facts if page.cells is not None else dict(items=len(a.items), shapes=a.shapes, pictures=a.pictures, links=a.links)) for a in placed.areas])
+                              facts=a.facts if page.cells is not None else dict(items=len(a.items), shapes=a.shapes, pictures=a.pictures, links=a.links)) for a in placed.areas],
+                  size=[round(canvas.w / canvas.scale, 1), round(canvas.h / canvas.scale, 1)])  # areas.png in page units
     _write_json(os.path.join(out, "doubts.json"), report)
     return report
 
@@ -578,7 +584,9 @@ def cmd_document(args):
         left += [dict(dd, page=n, picture=f"p{n}/doubt_{dd['id']}.png") for dd in report["doubts"]]
         if os.path.exists(os.path.join(out, "areas.png")):
             doubtful = {k for dd in report["doubts"] for k in dd.get("areas", [])}
-            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"], a["n"] in doubtful) for a in report["areas"]]))
+            size = report.get("size")
+            at = lambda b: [round(b[0] / size[0], 4), round(b[1] / size[1], 4), round(b[2] / size[0], 4), round(b[3] / size[1], 4)] if b and size else None
+            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"], a["n"] in doubtful, at(a.get("box"))) for a in report["areas"]]))
         for a in report["areas"]:
             path = os.path.join(out, f"flow_{a['n']}.json")
             if os.path.exists(path):

@@ -36,21 +36,51 @@ def where(page, box, cols, areas):
     return rng, named, over
 
 
+RELATIONS = dict(on="付ける", refer="参照にする")  # what a box is to another box or area: a note on it; written apart, referred to from it
+
+
+def relation(page, cols, areas, boxes, letter, rel, to):
+    """{} for a box that says nothing of another, else {"as", "to", "to_range"}: to is a box's letter or an area's number."""
+    if not rel and to is None:
+        return {}
+    if rel not in RELATIONS:
+        raise ValueError(f"box {letter}: as is {rel!r}, not one of {', '.join(RELATIONS)}")
+    if isinstance(to, str):
+        there = next((b for b in boxes if b["letter"] == to and to != letter), None)
+        if there is None:
+            raise ValueError(f"box {letter}: no other box {to!r} on this page")
+        return {"as": rel, "to": to, "to_range": there["range"]}
+    there = next((a for a in areas if isinstance(to, int) and not isinstance(to, bool) and a["n"] == to), None)
+    if there is None:
+        raise ValueError(f"box {letter}: no area {to!r} on this page")
+    return {"as": rel, "to": to, "to_range": where(page, there["box"], cols, [])[0] if there.get("box") else None}
+
+
 def drawn(canvas, areas, boxes):
-    """The page with the areas built now and the person's boxes over them, marked as marks says."""
+    """The page with the areas built now and the person's boxes over them, marked as marks says, and an arrow from each box
+    that says what it is to another box or area."""
     c = canvas.copy()
     for a in areas:
         if a.get("box"):
             marks.area(c, [a["box"][0] - 3, a["box"][1] - 3, a["box"][2] + 6, a["box"][3] + 6], a["n"], a["kind"], a["doubtful"])
     for b in boxes:
         marks.person(c, b["box"], b["letter"], b["kind"])
+    centre = lambda box: (box[0] + box[2] / 2, box[1] + box[3] / 2)
+    for b in boxes:
+        if not b.get("as"):
+            continue
+        there = next((o["box"] for o in boxes if o["letter"] == b["to"]), None) if isinstance(b["to"], str) else \
+            next((a.get("box") for a in areas if a["n"] == b["to"]), None)
+        if there:
+            marks.link(c, centre(b["box"]), centre(there), b["kind"], b["as"])
     return c
 
 
 def html_page(pages, title):
     """One page for a person: each page's picture with its areas, to draw boxes over, a kind and a comment for each box,
     and a comment for the page. The button copies them, for `answer --from`.
-    pages: [(page number, picture path as the page will reach it, [(area number, kind, label, a doubt is left on it)])]."""
+    pages: [(page number, picture path as the page will reach it, [(area number, kind, label, a doubt is left on it,
+    its box in parts of the picture's width and height, or None)])]."""
     css = ("body{font:14px/1.6 -apple-system,'Hiragino Sans','Yu Gothic',sans-serif;margin:24px;color:#111827;background:#fff}h1{font-size:18px}"
            "h2{font-size:15px;margin:32px 0 4px}p{margin:2px 0 8px;color:#4B5563;font-size:13px}"
            "header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 -24px 8px;padding:10px 24px;background:#fff;border-bottom:1px solid #E5E7EB}"
@@ -60,7 +90,7 @@ def html_page(pages, title):
            "#kinds{display:flex;flex-wrap:wrap;gap:6px;width:100%}#kinds button{background:#fff;color:#111827;border:2px solid var(--c);padding:3px 10px}"
            "#kinds button[aria-pressed=true]{background:var(--c);color:#fff}"
            ".sheet{position:relative;display:inline-block;max-width:100%;user-select:none;touch-action:none;cursor:crosshair;border:1px solid #E5E7EB}"
-           ".sheet img{display:block;max-width:100%;pointer-events:none}"
+           ".sheet img{display:block;max-width:100%;pointer-events:none}.sheet svg.links{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2}"
            ".box{position:absolute;border:5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
            ".box{pointer-events:none}.box.unsure{border-style:dashed}"
            ".box.omit{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 35%,transparent) 0 6px,transparent 6px 12px)}"
@@ -80,17 +110,18 @@ def html_page(pages, title):
                     for k, c in COLORS.items())
     out = [f'<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>{escape(title)} の領域</title><style>{css}</style>',
-           f'<body data-key="{escape(title)}|areas" data-kinds="{escape(json.dumps(COLORS))}" data-names="{escape(json.dumps(NAMES, ensure_ascii=False))}">',
+           f'<body data-key="{escape(title)}|areas" data-kinds="{escape(json.dumps(COLORS))}" data-names="{escape(json.dumps(NAMES, ensure_ascii=False))}" data-relations="{escape(json.dumps(RELATIONS, ensure_ascii=False))}">',
            f'<header><h1>{escape(title)} の領域（{len(pages)} ページ）</h1><span id="count"></span><button id="save" type="button" disabled>フィードバックをコピー</button>'
            f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
            '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
            "<p>絵の上の細い枠と番号が、いまの領域。枠の色は種類で、上のボタンの色と同じ。番号の横の ? は、怪しい所が残っている領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
-           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。文書に要らない所（ページ番号など）は「除外」で囲む。読む順番を変えたいページは、読む順に箱を引いて（↑↓ で入れ替えられる）、「箱の順に読む」に印を付ける。分け方を変えず順番だけ変えたい時は、いまの領域をそのまま囲めばよい。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
+           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。文書に要らない所（ページ番号など）は「除外」で囲む。読む順番を変えたいページは、読む順に箱を引いて（↑↓ で入れ替えられる）、「箱の順に読む」に印を付ける。分け方を変えず順番だけ変えたい時は、いまの領域をそのまま囲めばよい。箱ごとに種類を変えたり、ひとことを書いたりできる。付箋をあるセルへの注釈にしたい時は、付箋とセルをそれぞれ箱で囲み、付箋の箱の行で「付ける」と相手の箱を選ぶ。図の中の表などを、図とは別に書いて図からは参照だけにしたい時は、表の箱の行で「参照にする」と相手（いまの領域の番号でもよい）を選ぶ。絵に矢印が出る。ページ全体については、下の欄に書く。"
            "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
     for number, picture, areas in pages:
         listed = "".join(f'<li style="--c:{COLORS.get(kind, COLORS["other"])}"><b>{n}{"?" if doubtful else ""}</b> {escape(NAMES.get(kind, kind))} {escape(label)}</li>'
-                         for n, kind, label, doubtful in areas)
-        out += [f'<section data-page="{number}"><h2>ページ {number}</h2><ul class="areas">{listed}</ul>',
+                         for n, kind, label, doubtful, _ in areas)
+        spots = json.dumps([dict(n=n, at=at) for n, _, _, _, at in areas])
+        out += [f'<section data-page="{number}" data-areas="{escape(spots)}"><h2>ページ {number}</h2><ul class="areas">{listed}</ul>',
                 f'<div class="sheet"><img src="{escape(picture)}" alt="ページ {number} の絵と、いまの領域"></div>',
                 f'<label class="order"><input type="checkbox" class="ordered"> 箱の順（A, B, C…）に読む</label><div class="rows"></div>',
                 f'<label for="said-{number}">ページ {number} の分け方について</label><textarea class="said" id="said-{number}"></textarea></section>']
@@ -100,6 +131,7 @@ def html_page(pages, title):
 _SCRIPT = """
 const key = document.body.dataset.key;
 const COLORS = JSON.parse(document.body.dataset.kinds), NAMES = JSON.parse(document.body.dataset.names);
+const RELATIONS = JSON.parse(document.body.dataset.relations);
 const boxClass = k => 'box' + (k === '?' ? ' unsure' : '') + (k === 'omit' ? ' omit' : '');
 const letter = i => i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
 const CORNERS = ['nw', 'ne', 'sw', 'se'];
@@ -115,13 +147,38 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } 
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const sections = [...document.querySelectorAll('section[data-page]')].map(sec => {
   const page = Number(sec.dataset.page), k = `${key}|${page}`;
-  const st = Object.assign({boxes: [], said: '', ordered: false}, load(k));
+  const st = Object.assign({boxes: [], said: '', ordered: false, next: 0}, load(k));
+  st.boxes.forEach(b => { if (b.id === undefined) b.id = ++st.next; });  // a box keeps its id when boxes are moved up or down; its letter does not
+  const spots = JSON.parse(sec.dataset.areas);
   const sheet = sec.querySelector('.sheet'), rows = sec.querySelector('.rows'), said = sec.querySelector('textarea.said');
   said.value = st.said;
   const ordered = sec.querySelector('input.ordered');
   ordered.checked = st.ordered;
   ordered.addEventListener('change', () => { st.ordered = ordered.checked; save(); });
   const save = () => { keep(k, st); document.getElementById('save').textContent = 'フィードバックをコピー'; count(); };
+  const img = sheet.querySelector('img');
+  const links = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  links.setAttribute('class', 'links'); links.setAttribute('preserveAspectRatio', 'none'); links.setAttribute('aria-hidden', 'true');
+  sheet.appendChild(links);
+  const target = b => b.to && b.to.startsWith('b:') ? st.boxes.find(o => 'b:' + o.id === b.to)?.at : spots.find(a => 'a:' + a.n === b.to)?.at;
+  const arrows = () => {
+    const w = img.naturalWidth || 1000, h = img.naturalHeight || 1000, mid = at => [(at[0] + at[2] / 2) * w, (at[1] + at[3] / 2) * h];
+    links.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    links.textContent = '';
+    const stroke = Math.max(3, w / 250);
+    st.boxes.forEach(b => {
+      const there = b.as && target(b);
+      if (!there) return;
+      const [x0, y0] = mid(b.at), [x1, y1] = mid(there), angle = Math.atan2(y1 - y0, x1 - x0), size = stroke * 6;
+      const head = [2.6, -2.6].map(t => `${x1 + size * Math.cos(angle + t)},${y1 + size * Math.sin(angle + t)}`);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.innerHTML = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"${b.as === 'refer' ? ` stroke-dasharray="${stroke * 3} ${stroke * 2}"` : ''}/>`
+        + `<polygon points="${x1},${y1} ${head.join(' ')}"/>`;
+      g.setAttribute('stroke', COLORS[b.kind]); g.setAttribute('fill', COLORS[b.kind]); g.setAttribute('stroke-width', stroke);
+      links.appendChild(g);
+    });
+  };
+  img.addEventListener('load', arrows);
   const draw = () => {
     sheet.querySelectorAll('.box').forEach(e => e.remove());
     rows.textContent = '';
@@ -142,6 +199,16 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
       const inp = document.createElement('input'); inp.value = b.said || ''; inp.placeholder = 'この箱について（なくてもよい）';
       inp.setAttribute('aria-label', `箱 ${letter(i)} について`);
       inp.addEventListener('input', () => { b.said = inp.value; save(); });
+      const rel = document.createElement('select'); rel.setAttribute('aria-label', `箱 ${letter(i)} と、ほかの箱や領域との関係`);
+      rel.add(new Option('関係なし', '', false, !b.as));
+      Object.entries(RELATIONS).forEach(([v, name]) => rel.add(new Option(name, v, false, b.as === v)));
+      const to = document.createElement('select'); to.setAttribute('aria-label', `箱 ${letter(i)} の関係の相手`);
+      to.add(new Option('相手を選ぶ', '', false, !b.to));
+      st.boxes.forEach((o, j) => { if (o !== b) to.add(new Option(`箱 ${letter(j)}`, 'b:' + o.id, false, b.to === 'b:' + o.id)); });
+      spots.forEach(a => to.add(new Option(`領域 ${a.n}`, 'a:' + a.n, false, b.to === 'a:' + a.n)));
+      to.disabled = !b.as;
+      rel.addEventListener('change', () => { if (rel.value) b.as = rel.value; else { delete b.as; delete b.to; } save(); draw(); });
+      to.addEventListener('change', () => { if (to.value) b.to = to.value; else delete b.to; save(); draw(); });
       const swap = (j, text, name) => {
         const m = document.createElement('button'); m.type = 'button'; m.className = 'move'; m.textContent = text;
         m.setAttribute('aria-label', `箱 ${letter(i)} を${name}`); m.disabled = j < 0 || j >= st.boxes.length;
@@ -149,9 +216,14 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
         return m;
       };
       const del = document.createElement('button'); del.type = 'button'; del.textContent = '消す';
-      del.addEventListener('click', () => { st.boxes.splice(i, 1); save(); draw(); });
-      r.append(tag, sel, inp, swap(i - 1, '↑', '前へ'), swap(i + 1, '↓', '後ろへ'), del); rows.appendChild(r);
+      del.addEventListener('click', () => {
+        st.boxes.splice(i, 1);
+        st.boxes.forEach(o => { if (o.to === 'b:' + b.id) { delete o.as; delete o.to; } });
+        save(); draw();
+      });
+      r.append(tag, sel, inp, rel, to, swap(i - 1, '↑', '前へ'), swap(i + 1, '↓', '後ろへ'), del); rows.appendChild(r);
     });
+    arrows();
   };
   said.addEventListener('input', () => { st.said = said.value; save(); });
   // drag: a new box (mode 'new'), a box moved by its letter ('move'), or a box resized by a corner ('nw' 'ne' 'sw' 'se')
@@ -192,13 +264,13 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
     const big = d.now && d.now[2] * r.width >= 8 && d.now[3] * r.height >= 8;
     if (d.mode === 'new') {
       d.el.remove();
-      if (big) { st.boxes.push({kind, at: d.now.map(round), said: ''}); save(); }
+      if (big) { st.boxes.push({id: ++st.next, kind, at: d.now.map(round), said: ''}); save(); }
     } else if (big) { d.b.at = d.now.map(round); save(); }
     draw();
   });
   sheet.addEventListener('pointercancel', () => { if (drag && drag.mode === 'new') drag.el.remove(); drag = null; draw(); });
   draw();
-  return {page, st};
+  return {page, st, spots};
 });
 const filled = () => sections.filter(s => s.st.boxes.length || s.st.said.trim());
 const count = () => {
@@ -208,7 +280,9 @@ const count = () => {
 };
 count();
 document.getElementById('save').addEventListener('click', () => {
-  const replies = filled().map(s => ({page: s.page, boxes: s.st.boxes.map(b => ({kind: b.kind, at: b.at, said: (b.said || '').trim()})), said: s.st.said.trim(), ...(s.st.ordered && s.st.boxes.length > 1 ? {ordered: true} : {})}));
+  const other = (s, b) => b.to.startsWith('b:') ? letter(s.st.boxes.findIndex(o => 'b:' + o.id === b.to)) : Number(b.to.slice(2));
+  const replies = filled().map(s => ({page: s.page, boxes: s.st.boxes.map(b => ({kind: b.kind, at: b.at, said: (b.said || '').trim(),
+    ...(b.as && b.to ? {as: b.as, to: other(s, b)} : {})})), said: s.st.said.trim(), ...(s.st.ordered && s.st.boxes.length > 1 ? {ordered: true} : {})}));
   const text = JSON.stringify(replies, null, 1);
   const box = document.getElementById('copied');
   box.value = text; box.hidden = false; box.select();

@@ -1,7 +1,8 @@
 """How areas and a person's boxes are marked on a page's picture: one color for each kind, the same in areas.png,
 drawn.png and areas.html. An area is a thin frame with its number in the kind's color, and "?" after the number when a
 doubt is left on it. A person's box is a thick frame with its letter in white on the kind's color; a box the person left
-without a kind is dashed, and a box over what is not to be written is gray."""
+without a kind is dashed, and a box over what is not to be written is gray. A box that is a note on another box or area
+has a solid arrow to it in its own color; one to be written apart and referred to from it, a dashed arrow."""
 from .place import KINDS
 
 UNSURE = "?"  # a box whose kind the person left open
@@ -30,3 +31,8 @@ def person(c, box, letter, kind):
     color = rgb(kind)
     c.frame(box, color, width=6, dashed=kind == UNSURE)
     c.text(box[0] + 4, box[1] + 4, letter, WHITE, dot=3, back=color)
+
+
+def link(c, start, end, kind, rel):
+    """An arrow from a person's box to the box or area it is a note on (solid) or is referred to from (dashed)."""
+    c.arrow(start, end, rgb(kind), width=4, dashed=rel == "refer")
