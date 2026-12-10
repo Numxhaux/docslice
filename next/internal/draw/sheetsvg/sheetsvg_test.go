@@ -66,7 +66,7 @@ func render(t *testing.T, z *ooxml.Zip, metafile func(string) []byte) string {
 
 // sameAs compares a drawing with the one the first implementation makes, a line at a time. A line of the first
 // implementation's that is a key of known may instead be the line it gives: a difference reported, not yet fixed.
-func sameAs(t *testing.T, got, golden string, known ...map[string]string) {
+func sameAs(t *testing.T, got, golden string) {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join("testdata", golden))
 	if err != nil {
@@ -85,10 +85,6 @@ func sameAs(t *testing.T, got, golden string, known ...map[string]string) {
 			b = w[i]
 		}
 		if a == b {
-			continue
-		}
-		if len(known) > 0 && known[0][b] == a {
-			t.Logf("line %d differs from the first implementation as reported:\n got %s\nwant %s", i+1, a, b)
 			continue
 		}
 		t.Errorf("line %d:\n got %s\nwant %s", i+1, a, b)
@@ -237,8 +233,5 @@ func TestRenderPresetShapesAsTheFirstImplementation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A machine with a fused multiply-add takes w-w*0.2 in one rounding (geometry.go, "trapezoid"); Python rounds twice.
-	sameAs(t, svg, "presets.svg", map[string]string{
-		`<path transform=" " d="M14.8,0H59.2L74.0,45.0H0Z" fill="#AABBCC" stroke="none" fill-rule="evenodd"/>`: `<path transform=" " d="M14.8,0H59.199999999999996L74.0,45.0H0Z" fill="#AABBCC" stroke="none" fill-rule="evenodd"/>`,
-	})
+	sameAs(t, svg, "presets.svg")
 }
