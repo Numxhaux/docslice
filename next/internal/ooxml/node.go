@@ -223,6 +223,15 @@ func (n *Node) Must(name string) string {
 	return v
 }
 
+// MustChild returns the first child with the local name, which the format requires.
+func (n *Node) MustChild(local string) *Node {
+	c := n.Child(local)
+	if c == nil {
+		Fail("<%s> has no <%s>", n.localName(), local)
+	}
+	return c
+}
+
 func (n *Node) localName() string {
 	if n == nil {
 		return "a missing element"
