@@ -46,7 +46,8 @@ type pageJSON struct {
 		Dashed   bool          `json:"dashed"`
 		Arrow    [2]bool       `json:"arrow"`
 	} `json:"lines"`
-	Cells *struct {
+	BackdropTexts [][2]json.RawMessage `json:"backdrop_texts"`
+	Cells         *struct {
 		Name   string    `json:"name"`
 		Text   [][3]any  `json:"text"`
 		Border [][3]any  `json:"border"`
@@ -80,6 +81,14 @@ func (d pageJSON) model() *model.Page {
 			m.Path = append(m.Path, model.Point{X: p[0], Y: p[1]})
 		}
 		pg.Lines = append(pg.Lines, m)
+	}
+	for _, bt := range d.BackdropTexts {
+		var b [4]float64
+		var text string
+		if json.Unmarshal(bt[0], &b) != nil || json.Unmarshal(bt[1], &text) != nil {
+			panic("backdrop text " + string(bt[0]))
+		}
+		pg.BackdropTexts = append(pg.BackdropTexts, model.BoxText{Box: bx(b), Text: text})
 	}
 	if c := d.Cells; c != nil {
 		cells := &model.Cells{Name: c.Name, Xs: c.Xs, Ys: c.Ys}

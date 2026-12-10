@@ -48,7 +48,7 @@ def shape(id, x, y, text="", w=120.0, h=40.0, **more):
     return dict(id=id, box=[float(x), float(y), float(w), float(h)], kind="shape", text=text, geometry=more.pop("geometry", "rect"), **more)
 
 
-def chain(rows=True, columns=False, dangling=False, labels=True, nameless=False, elbow=False):
+def chain(rows=True, columns=False, dangling=False, labels=True, nameless=False, elbow=False, parted=False, nested=False, layout=False, bare=False):
     shapes = [shape("a", 200, 100, "申請する"), shape("b", 400, 100, "" if nameless else "確認する"),
               shape("c", 600, 90, "可否", 100, 60, geometry="flowChartDecision"), shape("d", 600, 260, "承認する"), shape("e", 800, 100, "差し戻す"),
               shape("f", 800, 260, "保管", geometry="flowChartMagneticDisk")]
@@ -66,7 +66,33 @@ def chain(rows=True, columns=False, dangling=False, labels=True, nameless=False,
         shapes += [shape("v1", 180, 10, "受付", 360, 30), shape("v2", 560, 10, "審査", 380, 30)]
     if labels:
         shapes += [shape("t1", 740, 95, "否", 40, 20, frame_only=True), shape("t2", 660, 190, "可", 40, 20, frame_only=True)]
-    return dict(width=960.0, height=540.0, shapes=shapes, lines=lines)
+    if parted:  # plain lines along the lanes' edges, running on among the boxes
+        lines += [line("r1", (20, 215), (950, 215), arrow=(False, False)), line("r2", (20, 375), (950, 375), arrow=(False, False))]
+        if columns:
+            lines.append(line("c1", (550, 5), (550, 500), arrow=(False, False)))
+    if nested:  # a header further from the boxes, spanning the two
+        shapes.append(shape("h0", 0, 60, "本社", 15, 310))
+    if bare:  # a line that ends at a text standing on its own, and one whose end is answered with such a text
+        shapes += [shape("m1", 890, 420, "メモ", 40, 20, frame_only=True), shape("m2", 400, 470, "控え", 40, 20, frame_only=True)]
+        lines += [line("b1", (860, 140), (905, 418), ("e", None)), line("b2", (640, 300), (470, 440), ("d", None))]
+    page = dict(width=960.0, height=540.0, shapes=shapes, lines=lines)
+    if layout:  # headers that come from the layout
+        page["backdrop_texts"] = [[[0.0, 60.0, 15.0, 150.0], "上段"], [[0.0, 220.0, 15.0, 150.0], "下段"]]
+    return page
+
+
+def nameless(passing=False, close=False):
+    """A nameless diamond with lines to three boxes, and texts beside it: its name, and labels for some lines."""
+    shapes = [shape("x", 400, 200, "", 100, 60, geometry="flowChartDecision"), shape("a", 150, 215, "入力"), shape("b", 650, 120, "受理"),
+              shape("c", 650, 300, "却下"),
+              shape("w0", 410, 170, "審査する", 80, 20, frame_only=True), shape("w1", 540, 180, "はい", 30, 16, frame_only=True),
+              shape("w2", 540, 270, "いいえ" if not close else "はい", 30, 16, frame_only=True)]
+    lines = [line("e1", (270, 230), (400, 230), ("a", "x")), line("e2", (500, 220), (650, 140), ("x", "b")), line("e3", (500, 240), (650, 320), ("x", "c"))]
+    if passing:
+        shapes.append(shape("d", 150, 400, "別件"))
+        lines.append(line("e4", (270, 420), (650, 330), ("d", "c")))
+        shapes.append(shape("w3", 560, 300, "保留", 30, 16, frame_only=True))
+    return dict(width=900.0, height=500.0, shapes=shapes, lines=lines)
 
 
 def random_flow(rnd):
@@ -88,6 +114,8 @@ def random_flow(rnd):
         shapes.append(shape(f"t{k}", mx - 10 + rnd.uniform(-20, 20), my - 20, rnd.choice(["はい", "いいえ", "Yes", "可"]), 30, 16, frame_only=True))
     if rnd.random() < 0.3:
         shapes += [shape("h1", 0, 40, "部署A", 30, 120, geometry="rect"), shape("h2", 0, 170, "部署B", 30, 120)]
+        if rnd.random() < 0.6:
+            lines.append(line("lane", (0, 165), (800, 165), arrow=(False, False)))
     if rnd.random() < 0.2:
         shapes.append(dict(id="p1", box=[700.0, 300.0, 80.0, 80.0], kind="picture", image="image1.png"))
         lines.append(line("lp", (680.0, 340.0), (700.0, 340.0), (None, "p1")))
@@ -146,10 +174,19 @@ def main():
     answered("a nameless box and an elbow line", chain(rows=False, nameless=True, elbow=True), whole)
     answered("others named elsewhere", chain(), whole, others=("e", "f"))
     keep("a picture hidden", chain(), whole, hidden=("f",))
+    answered("lanes parted by lines, one header spanning two", chain(parted=True, nested=True), whole)
+    answered("lanes both ways parted by lines, as steps", chain(columns=True, parted=True), whole, "steps")
+    answered("lanes from the layout", chain(rows=False, layout=True), whole)
+    answered("lines ending at bare texts", chain(rows=False, bare=True), whole)
+    for name, page in [("texts shared out at a nameless shape", nameless()), ("texts shared out, a line passing by", nameless(passing=True)),
+                       ("texts shared out, two the same", nameless(close=True)), ("texts shared out, both", nameless(True, True))]:
+        answered(name, page, [0.0, 0.0, 900.0, 500.0])
+        answered(name + ", as steps", page, [0.0, 0.0, 900.0, 500.0], "steps")
+    answered("lines ending at bare texts, as steps", chain(parted=True, bare=True, dangling=True), whole, "steps")
     keep("no line tied to a shape", dict(width=300.0, height=200.0, shapes=[shape("a", 10, 10, "x")], lines=[line("l", (0, 0), (5, 5))]), [0.0, 0.0, 300.0, 200.0])
     answered("over cells", sheet_flow(), [0.0, 0.0, 580.0, 80.0])
     answered("over cells, as steps", sheet_flow(), [0.0, 0.0, 580.0, 80.0], "steps")
-    for n in range(40):
+    for n in range(90):
         page = random_flow(rnd)
         answered(f"random {n}", page, [0.0, 0.0, 800.0, 420.0], rnd.choice([None, "steps", "mermaid"]))
     with open(os.path.join(HERE, "testdata", "flows.json"), "w", encoding="utf-8") as f:
