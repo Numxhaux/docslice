@@ -96,13 +96,13 @@ func presetPath(prst string, w, h float64, adj map[string]int) (d string, mirror
 		}
 		return cat("M", o, ",0H", w, "L", w-o, ",", h, "H0Z"), noFlip, true
 	case "trapezoid", "flowChartManualOperation":
-		o := w * 0.2
+		o := float64(w * 0.2)
 		if prst == "flowChartManualOperation" {
 			return cat("M0,0H", w, "L", w-o, ",", h, "H", o, "Z"), noFlip, true
 		}
 		return cat("M", o, ",0H", w-o, "L", w, ",", h, "H0Z"), noFlip, true
 	case "hexagon", "flowChartPreparation":
-		o := w * 0.2
+		o := float64(w * 0.2)
 		if prst == "hexagon" {
 			o = math.Min(m*a("adj", 25000), w/2)
 		}
@@ -138,7 +138,7 @@ func presetPath(prst string, w, h float64, adj map[string]int) (d string, mirror
 		return cat("M0,0Q", w/2, ",0 ", w/2, ",", h*0.08, "V", h*0.42, "Q", w/2, ",", h/2, " ", w, ",", h/2,
 			"Q", w/2, ",", h/2, " ", w/2, ",", h*0.58, "V", h*0.92, "Q", w/2, ",", h, " 0,", h), noFlip, true
 	case "bracketPair":
-		r := m * 0.17
+		r := float64(m * 0.17)
 		return cat("M", r, ",0Q0,0 0,", r, "V", h-r, "Q0,", h, " ", r, ",", h,
 			"M", w-r, ",0Q", w, ",0 ", w, ",", r, "V", h-r, "Q", w, ",", h, " ", w-r, ",", h), noFlip, true
 	case "rightArrow", "leftArrow":
