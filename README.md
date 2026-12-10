@@ -18,7 +18,7 @@ pipx install .
 
 | プログラム | 使う所 |
 |---|---|
-| LibreOffice（`soffice`） | スライドの絵、シートのグラフの絵 |
+| LibreOffice（`soffice`） | スライドの絵、シートのグラフと EMF 画像の絵 |
 | poppler（`pdftoppm`、`pdftotext`、`pdfinfo`） | すべての絵、絵の中の文字の位置 |
 | Chrome か Chromium | シートの絵。別の場所にある時は `DOCSLICE_BROWSER` にプログラムを指す |
 

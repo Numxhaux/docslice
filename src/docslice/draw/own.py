@@ -1,6 +1,7 @@
 """The package's own drawing of a sheet: SVG from the file's XML, turned into a PDF by a browser, read with poppler.
 
-Charts are not drawn here. Where LibreOffice is present it draws them, and each takes the place of its hole.
+Charts and EMF images are not drawn here. Where LibreOffice is present it draws them: a chart takes the place of its hole, an EMF image is
+placed as a PNG.
 """
 import base64
 import bisect
@@ -13,7 +14,7 @@ import zipfile
 
 from ..formats import xlsx
 from . import svg as S
-from .libreoffice import cache_dir, file_cache, office, pdf_picture, pdf_text_lines
+from .libreoffice import cache_dir, emf_pictures, file_cache, office, pdf_picture, pdf_text_lines
 
 BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
             "google-chrome", "chromium", "chromium-browser", "chrome"]
@@ -21,10 +22,10 @@ HOLE = re.compile(r'<rect x="([0-9.-]+)" y="([0-9.-]+)" width="([0-9.]+)" height
 PIXELS = 30e6  # a picture is drawn with at most about this many pixels
 
 
-def sheet_svg(path, page):
+def sheet_svg(path, page, metafile=None):
     """The sheet drawn in the page's own size, so the row and column names laid over the picture fall on the rows and columns drawn."""
     with zipfile.ZipFile(path) as z:
-        return S.render_xlsx(z, page.number, (0, 0, page.width, page.height), max_rows=len(page.cells.ys), max_cols=len(page.cells.xs))[0]
+        return S.render_xlsx(z, page.number, (0, 0, page.width, page.height), max_rows=len(page.cells.ys), max_cols=len(page.cells.xs), metafile=metafile)[0]
 
 
 class _Pictures(html.parser.HTMLParser):
@@ -82,6 +83,21 @@ class Own:
                 found.setdefault(table, []).append((row, col, os.path.join(folder, src)))
         return found
 
+    def _metafile(self, path, part):
+        """The PNG bytes of LibreOffice's picture of an EMF image of the workbook, or None."""
+        folder = os.path.join(file_cache(path), "metafiles")
+        if not os.path.isdir(folder):
+            if not shutil.which("soffice"):
+                return None
+            with zipfile.ZipFile(path) as z:
+                media = {n: z.read(n) for n in z.namelist() if n.startswith("xl/media/")}
+            emf_pictures({n.replace("/", "_"): d for n, d in media.items() if S.image_kind(d, n) == "emf"}, folder)
+        file = os.path.join(folder, part.replace("/", "_") + ".png")
+        if not os.path.exists(file):
+            return None
+        with open(file, "rb") as f:
+            return f.read()
+
     def chart_picture(self, path, number):
         """The file of LibreOffice's picture of a sheet that is a chart and nothing else, or None."""
         found = self._charts(path).get(number, [])
@@ -94,7 +110,7 @@ class Own:
         left = out + ".holes"
         if not os.path.exists(out):
             page = xlsx.page(path, number)
-            drawing = sheet_svg(path, page)
+            drawing = sheet_svg(path, page, lambda part: self._metafile(path, part))
             drawn = self._charts(path).get(number, []) if HOLE.search(drawing) else []
             holes = [0]
 

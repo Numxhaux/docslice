@@ -101,10 +101,11 @@ class Ctx:
         self.rels = rels(z, part)
         self.stats = collections.Counter()
         self.out = []
+        self.metafile = None  # metafile(part) -> the PNG bytes of an EMF image, or None: a browser draws no EMF
 
     def at(self, part):
         c = Ctx(self.z, part, self.th, self.default_sz)
-        c.stats, c.out = self.stats, self.out
+        c.stats, c.out, c.metafile = self.stats, self.out, self.metafile
         return c
 
 
@@ -428,14 +429,37 @@ def fill_style(ctx, sp_pr, style, is_open):
     return "none"
 
 
+def image_kind(data, name):
+    """What an image file is: a key of MIME, "emf", or None. Read from its first bytes, since a file may be stored under any extension."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpeg"
+    if data[:4] == b"GIF8":
+        return "gif"
+    if data[:2] == b"BM":
+        return "bmp"
+    if data[:4] == b"\x01\x00\x00\x00" and data[40:44] == b" EMF":
+        return "emf"
+    if name.lower().endswith(".svg") or b"<svg" in data[:1024]:
+        return "svg"
+    return None
+
+
 def image_uri(ctx, rid):
     if rid not in ctx.rels:
         return None, "?"
     path = ctx.rels[rid][1]
-    ext = path.rsplit(".", 1)[-1].lower()
-    if ext not in MIME or path not in ctx.z.namelist():
-        return None, posixpath.basename(path)
-    return f"data:{MIME[ext]};base64," + base64.b64encode(ctx.z.read(path)).decode(), posixpath.basename(path)
+    name = posixpath.basename(path)
+    if path not in ctx.z.namelist():
+        return None, name
+    data = ctx.z.read(path)
+    kind = image_kind(data, name)
+    if kind == "emf":
+        data, kind = ctx.metafile(path) if ctx.metafile else None, "png"
+    if not data or kind not in MIME:
+        return None, name
+    return f"data:{MIME[kind]};base64," + base64.b64encode(data).decode(), name
 
 
 def placeholder(ctx, box, label):
@@ -687,7 +711,7 @@ def col_index(ref):
     return n - 1
 
 
-def render_xlsx(z, index, area, max_rows=400, max_cols=400):
+def render_xlsx(z, index, area, max_rows=400, max_cols=400, metafile=None):
     wb = ET.fromstring(z.read("xl/workbook.xml"))
     wrels = rels(z, "xl/workbook.xml")
     sheets = [(s.get("name"), wrels[s.get(f"{{{R}}}id")][1]) for s in wb.find(x("sheets"))]
@@ -695,6 +719,7 @@ def render_xlsx(z, index, area, max_rows=400, max_cols=400):
     theme = next((t for ty, t in wrels.values() if ty == "theme"), None)
     th = theme_colors(z, theme) if theme else {}
     ctx = Ctx(z, part, th, 11)
+    ctx.metafile = metafile
     ctx.stats[f"sheet: {name}"] = 1
     st = ET.fromstring(z.read("xl/styles.xml"))
     fonts = list(st.find(x("fonts")))
