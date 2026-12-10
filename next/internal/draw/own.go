@@ -48,14 +48,23 @@ func installed(program string) bool {
 	return err == nil
 }
 
-// NewOwn returns the drawer, or an error naming the program it lacks.
-func NewOwn() (*Own, error) {
-	browser := os.Getenv("DOCSLICE_BROWSER")
+// Browser returns the Chromium browser the own drawer would use: $DOCSLICE_BROWSER, else the first one found; ""
+// when there is none.
+func Browser() string {
+	if said := os.Getenv("DOCSLICE_BROWSER"); said != "" {
+		return said
+	}
 	for _, b := range browsers {
-		if browser == "" && installed(b) {
-			browser = b
+		if installed(b) {
+			return b
 		}
 	}
+	return ""
+}
+
+// NewOwn returns the drawer, or an error naming the program it lacks.
+func NewOwn() (*Own, error) {
+	browser := Browser()
 	if browser == "" {
 		return nil, errors.New("the own drawer needs a Chromium browser (set DOCSLICE_BROWSER to its program)")
 	}
