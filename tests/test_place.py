@@ -358,6 +358,16 @@ class FlowSteps(unittest.TestCase):
         st = self.lanes_on_the_page(parted=False).structure
         self.assertEqual((st["lanes"], len(st["nodes"]), {n["lane"] for n in st["nodes"]}), ([], 7, {""}))
 
+    def test_a_lane_runs_to_the_lines_drawn_along_its_edges_though_its_header_is_smaller(self):
+        from docslice import flow
+        box = lambda i, x, y, w, h, text: Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry="rect")
+        shapes = [box("h1", 0, 8, 40, 84, "住民"), box("h2", 0, 108, 40, 84, "窓口"), box("1", 100, 94, 80, 26, "出す"), box("2", 300, 180, 80, 26, "受ける")]
+        lines = [Line(id="a", box=[0, 0, 0, 0], ends=[(180, 107), (300, 193)], connects=["1", "2"], arrow=(False, True))]
+        lines += [Line(id=f"d{y}", box=[0, 0, 0, 0], ends=[(0, y), (600, y)]) for y in (0, 100, 200)]
+        st = flow.build(page(shapes=shapes, lines=lines), [0, 0, 1000, 500]).structure
+        self.assertEqual([(l["name"], l["start"], l["end"]) for l in st["lanes"]], [("住民", 0, 100), ("窓口", 100, 200)])
+        self.assertEqual([(n["name"], n["lane"]) for n in st["nodes"]], [("出す", "窓口"), ("受ける", "窓口")])  # each sticks out past the header, not past the line
+
     def test_a_layout_header_that_spans_others_is_the_lane_they_are_within(self):
         heads = [([0, 50, 20, 300], "担当課"), ([20, 50, 20, 150], "窓口"), ([20, 200, 20, 150], "裏方"), ([0, 0, 40, 40], "住民")]
         f = self.steps("steps", backdrop_texts=heads)

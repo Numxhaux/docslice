@@ -395,6 +395,9 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
     heading = {i for l in own for i in l.ids}
     shapes = [s for s in shapes if s.id not in heading]
     parting = [ln for ln in links if own and _parts_lanes(ln, own)]
+    for l in own:  # a lane runs from line to line where the page draws them along its edges; its header names it
+        drawn_at = [ln.ends[0][l.axis] for ln in parting if abs(ln.ends[0][l.axis] - ln.ends[1][l.axis]) <= SAME]
+        l.start, l.end = (min((v for v in drawn_at if abs(v - edge) <= NEAR), key=lambda v: abs(v - edge), default=edge) for edge in (l.start, l.end))
     links = [ln for ln in links if not any(ln is p for p in parting)]
 
     # a group, or a shape on its own, is one node; a bare text no line is tied to is a free text until a line end lands on it
