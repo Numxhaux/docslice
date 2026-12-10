@@ -16,7 +16,6 @@ const (
 	Image  = "image"
 )
 
-// IsText reports whether a kind is text and nothing else.
 func IsText(kind string) bool { return kind == Title || kind == "text" || kind == "note" }
 
 // IsPicture reports whether a kind is shown by a picture; its paragraphs are not written out.
@@ -48,7 +47,6 @@ func PartsSaid(said []string) []string {
 	return got
 }
 
-// Form returns the wording of a flow among parts: the first of Steps and Mermaid, or "" when neither is there.
 func Form(parts []string) string {
 	for _, p := range parts {
 		if p == Steps || p == Mermaid {
@@ -58,7 +56,6 @@ func Form(parts []string) string {
 	return ""
 }
 
-// The answers to a doubt.
 const (
 	Accept    = "accept"
 	Merge     = "merge"

@@ -5,7 +5,6 @@ import (
 	"github.com/marromugi/docslice/internal/model"
 )
 
-// readFlow reads the flow of an area of the placement.
 func (p *placing) readFlow(a *Area, answers doubt.Answers) []doubt.Doubt {
 	others, hidden := map[string]bool{}, map[string]bool{}
 	for id, n := range p.home {

@@ -438,7 +438,6 @@ func (b *building) done(md []string, body string) *Flow {
 
 func around(p model.Point) model.Box { return model.Box{X: p.X - 6, Y: p.Y - 6, W: 12, H: 12} }
 
-// questions words each unsettled spot that can be answered.
 func (b *building) questions() []Question {
 	var out []Question
 	for _, q := range b.asks {
@@ -451,10 +450,8 @@ func (b *building) questions() []Question {
 	return out
 }
 
-// asked takes the marks out of a question's words, showing where it asks.
 func asked(s string) string { return clean(s, "？") }
 
-// endQuestion asks what a line end that reaches nothing is at.
 func (b *building) endQuestion(q ask) Question {
 	far := b.byLine[q.line].ends[1-q.end]
 	from := called(far.n, far.mark)
@@ -486,8 +483,6 @@ func (b *building) endQuestion(q ask) Question {
 	return out
 }
 
-// textQuestion asks which texts beside a nameless box are its name and which label its lines, or which line a text
-// between lines labels.
 func textQuestion(q ask) Question {
 	n, texts, at := q.node, q.texts, q.lines
 	number := func(f *model.Shape) int { return slices.Index(texts, f) + 1 }

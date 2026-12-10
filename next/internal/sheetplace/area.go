@@ -33,7 +33,6 @@ type Part struct {
 	Line  *model.Line
 }
 
-// Box returns where the part lies.
 func (p Part) Box() model.Box {
 	if p.Shape != nil {
 		return p.Shape.Box
@@ -128,7 +127,6 @@ type Hint struct {
 	Areas []AreaHint `json:"areas"`
 }
 
-// UnmarshalJSON reads an area of areas.json.
 func (a *AreaHint) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		Range *string         `json:"range"`

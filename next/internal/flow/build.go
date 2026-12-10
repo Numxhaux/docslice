@@ -119,7 +119,6 @@ type spot struct {
 	asked bool
 }
 
-// building is a flow while it is read.
 type building struct {
 	page    *model.Page
 	answers map[string]string

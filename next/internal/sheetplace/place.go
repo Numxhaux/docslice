@@ -43,7 +43,6 @@ func isNote(p Part) bool { return p.isShape() && pytext.Strip(p.Shape.Text) != "
 
 var answerToKind = regexp.MustCompile(`^kind-[0-9]+$`)
 
-// placing is a sheet's placement while it is made.
 type placing struct {
 	page         *model.Page
 	s            *model.Cells

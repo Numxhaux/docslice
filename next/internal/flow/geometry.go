@@ -55,7 +55,6 @@ func size(b model.Box, axis int) float64 {
 	return b.H
 }
 
-// toBox is how far a point is from a box; 0 inside it.
 func toBox(p model.Point, b model.Box) float64 {
 	return hypot(math.Max(math.Max(b.X-p.X, 0), p.X-(b.X+b.W)), math.Max(math.Max(b.Y-p.Y, 0), p.Y-(b.Y+b.H)))
 }
@@ -65,7 +64,6 @@ func between(a, b model.Box) float64 {
 	return hypot(math.Max(math.Max(a.X-(b.X+b.W), b.X-(a.X+a.W)), 0), math.Max(math.Max(a.Y-(b.Y+b.H), b.Y-(a.Y+a.H)), 0))
 }
 
-// toPath is how far a point is from a line.
 func toPath(p model.Point, path []model.Point) float64 {
 	best := math.Inf(1)
 	for i := 0; i+1 < len(path); i++ {
@@ -120,7 +118,6 @@ func alongPath(path []model.Point, d float64) model.Point {
 	return path[len(path)-1]
 }
 
-// nearestOn returns the point of a line nearest a point.
 func nearestOn(path []model.Point, p model.Point) model.Point {
 	var best *model.Point
 	walk(path, func(q model.Point) {

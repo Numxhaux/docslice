@@ -39,7 +39,6 @@ func (g *grouped) add(ns []int, boxes ...model.Box) {
 	g.boxes[name(ns)] = append(g.boxes[name(ns)], boxes...)
 }
 
-// placing is a placement while it is made.
 type placing struct {
 	page   *model.Page
 	areas  []*Area
@@ -623,7 +622,6 @@ func (p *placing) putLines() {
 	}
 }
 
-// takeLoose puts what lies in no area in area n, when there is one.
 func (p *placing) takeLoose(n int) {
 	a := p.byN[n]
 	if a == nil {

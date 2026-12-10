@@ -166,7 +166,6 @@ func Blocks(p *place.Placement) []Block {
 	return out
 }
 
-// Markdown returns the page as one text.
 func Markdown(p *place.Placement) string {
 	blocks := Blocks(p)
 	texts := make([]string, len(blocks))

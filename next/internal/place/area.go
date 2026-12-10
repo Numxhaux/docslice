@@ -81,7 +81,6 @@ func (a *Area) Parts() []string {
 	return out
 }
 
-// Has reports whether the area is written as the part.
 func (a *Area) Has(part string) bool {
 	for _, p := range a.Parts() {
 		if p == part {
@@ -106,7 +105,6 @@ type Tally struct {
 	Paragraphs, Written, InFigures, InNoArea, Omitted, NotFound, NotMatched, DrawnNotInFile, WrittenByAnswers int
 }
 
-// Placement is a page's materials in its areas.
 type Placement struct {
 	Areas             []*Area
 	Doubts            []doubt.Doubt
@@ -145,7 +143,7 @@ type Hint struct {
 	Areas []AreaHint
 }
 
-// UnmarshalJSON reads a page's areas.json; the grid has 12 columns when none is said.
+// The grid has 12 columns when none is said.
 func (h *Hint) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		Cols  *float64   `json:"cols"`
@@ -161,7 +159,6 @@ func (h *Hint) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// UnmarshalJSON reads an area of areas.json.
 func (a *AreaHint) UnmarshalJSON(data []byte) error {
 	var raw struct {
 		From  *string         `json:"from"`

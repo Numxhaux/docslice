@@ -34,7 +34,6 @@ type Mark struct {
 	Point *model.Point
 }
 
-// Option is one way to answer a question.
 type Option struct{ Says, Value string }
 
 // Question is one unsettled spot that can be answered.
@@ -49,9 +48,8 @@ type Question struct {
 	Marks    []Mark
 }
 
-// Flow is a flow diagram as it was read.
 type Flow struct {
-	Lines          []string // the Markdown lines
+	Lines          []string
 	Steps          int
 	ByPosition     int
 	Unsettled      int
@@ -65,5 +63,4 @@ type Flow struct {
 	Structure      pyjson.Object     // the lanes, boxes and lines every form is written from
 }
 
-// Every is the key of an answer to every question.
 const Every = "*"

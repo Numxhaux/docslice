@@ -30,7 +30,6 @@ func (d Doubt) Kind() string {
 	return kind
 }
 
-// Choices returns what may be answered to the doubt.
 func (d Doubt) Choices() []string {
 	c, _ := kinds.Choices(d.Kind())
 	return c
@@ -50,13 +49,11 @@ type Answers struct {
 	by   map[string]Answer
 }
 
-// Get returns the answer to a doubt, and whether there is one.
 func (a Answers) Get(id string) (Answer, bool) {
 	v, ok := a.by[id]
 	return v, ok
 }
 
-// Accepted reports whether the doubt was answered "accept".
 func (a Answers) Accepted(id string) bool { return a.by[id].Choice == kinds.Accept }
 
 // Add puts an answer after the ones given; an answer to the same doubt takes the earlier one's place.
