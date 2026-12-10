@@ -425,11 +425,11 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
         n = Node(box=_union([m.box for m in members]), name="".join(_text(m.text) for m in words), shown=" ".join(_shown(m.text) for m in words), shape=shape, ids={m.id for m in members}, told={m.id for m in words})
         nodes.append(n)
         node_of.update({m.id: n for m in members})
-    # a nameless thing no line is tied to and no free text is written over, lying inside a named box, is drawn as part of that box
-    # (the smallest such box)
+    # a nameless thing no free text is written over, lying inside a named box, is drawn as part of that box (the smallest such box),
+    # and a line tied to it is tied to that box; a line tied to a branch, a store of data or the like marks a step of its own
     within = lambda pt, b: b[0] <= pt[0] <= b[0] + b[2] and b[1] <= pt[1] <= b[1] + b[3]
     for n in list(nodes):
-        if n.name or n.ids & tied or any(within(_centre(f.box), n.box) for f in free + twice):
+        if n.name or (n.ids & tied and n.shape in SHAPE_NAMES.values()) or any(within(_centre(f.box), n.box) for f in free + twice):
             continue
         hosts = [h for h in nodes if h is not n and h.name and within(_centre(n.box), h.box)]
         if hosts:

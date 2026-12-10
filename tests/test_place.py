@@ -229,6 +229,18 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(len(f.structure["nodes"]), 3)
         self.assertEqual([n["name"] for n in f.structure["nodes"] if n["drawn_with"]["images"]], ["身元確認"])
 
+    def test_a_line_tied_to_a_nameless_box_inside_a_named_one_is_tied_to_the_named_one(self):
+        from docslice import flow
+        box = lambda i, x, y, w, h, text="", geometry="rect": Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry=geometry)
+        shapes = [box("1", 100, 100, 200, 120, "申請者"), box("2", 280, 150, 18, 22), box("3", 500, 100, 200, 120, "IDプロバイダ"),
+                  box("4", 495, 150, 18, 22), box("5", 560, 150, 60, 40, geometry="can")]
+        lines = [Line(id="11", box=[0, 0, 1, 1], ends=[(298, 160), (495, 160)], connects=["2", "4"], arrow=(False, True)),
+                 Line(id="12", box=[0, 0, 1, 1], ends=[(600, 220), (590, 190)], connects=["3", "5"], arrow=(False, True))]
+        st = flow.build(page(shapes=shapes, lines=lines), [0, 0, 1000, 500], "mermaid", None).structure
+        name = {n["id"]: n["name"] for n in st["nodes"]}
+        self.assertEqual(len(st["nodes"]), 3)  # the two small boxes go into their named boxes; the store of data stays a step
+        self.assertIn(("申請者", "IDプロバイダ"), [(name[ln["from"]], name[ln["to"]]) for ln in st["lines"]])
+
     def test_the_structure_says_how_each_end_was_found_and_is_drawn_again(self):
         from docslice import redraw
         f = self.steps("steps")
