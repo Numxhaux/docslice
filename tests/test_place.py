@@ -202,6 +202,16 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(f.lines[:4], ["1. 受付", "2. 入力", "   - ⇢ 台帳", "     - … 検索 照会"])
         self.assertNotIn("手順につながらない線:", f.lines)
 
+    def test_a_picture_inside_a_box_is_drawn_as_part_of_that_box(self):
+        from docslice import flow
+        box = lambda i, x, y, w, h, text: Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry="rect")
+        pic = Shape(id="9", box=[150, 150, 60, 40], kind="picture", image="people.png")
+        line = Line(id="11", box=[0, 0, 1, 1], ends=[(300, 160), (500, 160)], connects=["1", "2"], arrow=(False, True))
+        outer, inner = box("0", 50, 50, 400, 300, "ID provider"), box("1", 100, 100, 200, 120, "身元確認")
+        f = flow.build(page(shapes=[outer, inner, box("2", 500, 100, 200, 120, "受付"), pic], lines=[line]), [0, 0, 1000, 500], "mermaid", None)
+        self.assertEqual(len(f.structure["nodes"]), 3)
+        self.assertEqual([n["name"] for n in f.structure["nodes"] if n["drawn_with"]["images"]], ["身元確認"])
+
     def test_the_structure_says_how_each_end_was_found_and_is_drawn_again(self):
         from docslice import redraw
         f = self.steps("steps")
