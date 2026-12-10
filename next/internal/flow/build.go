@@ -2,6 +2,7 @@ package flow
 
 import (
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -366,80 +367,10 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 	}
 	texts = append([]*model.Shape(nil), texts...)
 	sort.SliceStable(texts, func(i, j int) bool { return byPlace(texts[i].Box, texts[j].Box) })
-	type pair struct {
-		f *model.Shape
-		e *edge
-	}
-	toLine := map[pair]float64{}
-	for _, f := range texts {
-		for _, e := range at {
-			toLine[pair{f, e}] = boxToPath(f.Box, pathOf(e.line))
-		}
-	}
-	var ways []way
-	for _, named := range append([]*model.Shape{nil}, texts...) {
-		var others []*model.Shape
-		for _, f := range texts {
-			if f != named {
-				others = append(others, f)
-			}
-		}
-		if len(others) > len(at) {
-			continue
-		}
-		permutations(at, len(others), func(picked []*edge) {
-			costs := make([]float64, len(others))
-			labels := make([]labelled, len(others))
-			for i, f := range others {
-				costs[i], labels[i] = toLine[pair{f, picked[i]}], labelled{f, picked[i]}
-			}
-			cost := pynum.Sum(costs)
-			if named != nil {
-				cost = between(named.Box, n.box) + cost
-			}
-			ways = append(ways, way{cost, named, labels})
-		})
-	}
-	sort.SliceStable(ways, func(i, j int) bool { return ways[i].cost < ways[j].cost })
+	ways, mark := shareOut(n, texts, at)
 	best := ways[0]
-	other := math.Inf(1)
-	for _, w := range ways[1:] {
-		if !w.same(best) {
-			other = w.cost
-			break
-		}
-	}
-	// sure only when every text also lands, on its own, where the whole put it
-	own := func(f *model.Shape) *edge {
-		var to *edge
-		least := math.Inf(1)
-		for i, e := range at {
-			if d := toLine[pair{f, e}]; i == 0 || d < least {
-				to, least = e, d
-			}
-		}
-		if between(f.Box, n.box) < least {
-			return nil
-		}
-		return to
-	}
-	agree := best.named == nil || own(best.named) == nil
-	for _, l := range best.labels {
-		agree = agree && own(l.text) == l.line
-	}
-	mark := unsettled
-	if agree && !close(best.cost, other) {
-		mark = byPosition
-	}
 	key := "n" + sorted(n.ids)[0]
-	index := func(e *edge) int {
-		for i, o := range at {
-			if o == e {
-				return i
-			}
-		}
-		return -1
-	}
+	index := func(e *edge) int { return slices.Index(at, e) }
 	nameIs := ""
 	if best.named != nil {
 		nameIs = bare(best.named.Text)
@@ -448,21 +379,7 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 	for _, l := range best.labels {
 		labelIs[index(l.line)] = bare(l.text.Text)
 	}
-	nearest := func(e *edge) float64 {
-		least := math.Inf(1)
-		for _, f := range texts {
-			least = math.Min(least, boxToPath(f.Box, pathOf(e.line)))
-		}
-		return least
-	}
-	var near []*edge
-	for _, e := range b.edges {
-		if index(e) < 0 && nearest(e) <= labelPx {
-			near = append(near, e)
-		}
-	}
-	sort.SliceStable(near, func(i, j int) bool { return nearest(near[i]) < nearest(near[j]) })
-	asked := append(append([]*edge(nil), at...), near[:min(len(near), len(letters)-len(at))]...)
+	asked := append(append([]*edge(nil), at...), b.passing(texts, at)...)
 	var unused []*model.Shape
 	if mark == unsettled {
 		names := make([]string, len(texts))
@@ -481,11 +398,7 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 				labelIs[l.line] = l.text
 			}
 			for k, f := range texts {
-				used := false
-				for _, u := range given.used {
-					used = used || u == k+1
-				}
-				if !used {
+				if !slices.Contains(given.used, k+1) {
 					unused = append(unused, f)
 				}
 			}
@@ -537,6 +450,95 @@ func (b *building) together(n *node, texts []*model.Shape) bool {
 		b.asks = append(b.asks, ask{key: key, node: n, texts: texts, lines: asked, ways: different[:min(3, len(different))]})
 	}
 	return true
+}
+
+// shareOut returns every way to share texts out among the lines at a nameless shape, the cheapest first, and how
+// the cheapest is settled: by position when every text also lands there on its own and no other way comes close.
+func shareOut(n *node, texts []*model.Shape, at []*edge) ([]way, string) {
+	type pair struct {
+		f *model.Shape
+		e *edge
+	}
+	toLine := map[pair]float64{}
+	for _, f := range texts {
+		for _, e := range at {
+			toLine[pair{f, e}] = boxToPath(f.Box, pathOf(e.line))
+		}
+	}
+	var ways []way
+	for _, named := range append([]*model.Shape{nil}, texts...) {
+		var others []*model.Shape
+		for _, f := range texts {
+			if f != named {
+				others = append(others, f)
+			}
+		}
+		if len(others) > len(at) {
+			continue
+		}
+		permutations(at, len(others), func(picked []*edge) {
+			costs := make([]float64, len(others))
+			labels := make([]labelled, len(others))
+			for i, f := range others {
+				costs[i], labels[i] = toLine[pair{f, picked[i]}], labelled{f, picked[i]}
+			}
+			cost := pynum.Sum(costs)
+			if named != nil {
+				cost = between(named.Box, n.box) + cost
+			}
+			ways = append(ways, way{cost, named, labels})
+		})
+	}
+	sort.SliceStable(ways, func(i, j int) bool { return ways[i].cost < ways[j].cost })
+	best := ways[0]
+	other := math.Inf(1)
+	for _, w := range ways[1:] {
+		if !w.same(best) {
+			other = w.cost
+			break
+		}
+	}
+	own := func(f *model.Shape) *edge { // where a text lands on its own: nil when nearer the shape than every line
+		var to *edge
+		least := math.Inf(1)
+		for i, e := range at {
+			if d := toLine[pair{f, e}]; i == 0 || d < least {
+				to, least = e, d
+			}
+		}
+		if between(f.Box, n.box) < least {
+			return nil
+		}
+		return to
+	}
+	agree := best.named == nil || own(best.named) == nil
+	for _, l := range best.labels {
+		agree = agree && own(l.text) == l.line
+	}
+	if agree && !close(best.cost, other) {
+		return ways, byPosition
+	}
+	return ways, unsettled
+}
+
+// passing returns the lines not among at that run near the texts, the nearest first, as many as there are
+// letters left for.
+func (b *building) passing(texts []*model.Shape, at []*edge) []*edge {
+	nearest := func(e *edge) float64 {
+		least := math.Inf(1)
+		for _, f := range texts {
+			least = math.Min(least, boxToPath(f.Box, pathOf(e.line)))
+		}
+		return least
+	}
+	var near []*edge
+	for _, e := range b.edges {
+		if !slices.Contains(at, e) && nearest(e) <= labelPx {
+			near = append(near, e)
+		}
+	}
+	sort.SliceStable(near, func(i, j int) bool { return nearest(near[i]) < nearest(near[j]) })
+	return near[:min(len(near), len(letters)-len(at))]
 }
 
 // name gives each nameless box the texts written over it or beside it.
@@ -741,7 +743,7 @@ func (b *building) label() {
 func Build(page *model.Page, box model.Box, form string, answers map[string]string, others, hidden map[string]bool) *Flow {
 	b := &building{page: page, answers: answers, others: others, hidden: hidden, nodeOf: map[string]*node{}, refused: map[string]string{},
 		byLine: map[*model.Line]*edge{}, onLine: map[*model.Shape]bool{}}
-	in := func(p model.Point) bool { return box.Holds(p) }
+	in := box.Holds
 	tied := map[string]bool{}
 	for i := range page.Lines {
 		if ln := &page.Lines[i]; in(ln.Ends[0]) || in(ln.Ends[1]) {
@@ -765,10 +767,34 @@ func Build(page *model.Page, box model.Box, form string, answers map[string]stri
 	shapes = b.ownLanes(shapes, tied, in)
 	b.makeNodes(shapes, tied)
 
-	type pending struct {
-		ln *model.Line
-		k  int
+	later := b.makeEdges()
+	b.markOnLine()
+	b.name()
+	for _, p := range later { // asked about once the shapes have their names, so a shape and its name are one candidate
+		b.byLine[p.ln].ends[p.k] = b.openEnd(p.ln, p.k, b.byLine[p.ln].ends[1-p.k].n)
 	}
+	b.label()
+	b.free = append(b.free, b.aside...)
+	var kept []*model.Shape
+	for _, f := range b.free {
+		if !others[f.ID] {
+			kept = append(kept, f)
+		}
+	}
+	b.free = kept
+	b.walk()
+	return b.write(form)
+}
+
+// pending is a line's end nothing has settled yet.
+type pending struct {
+	ln *model.Line
+	k  int
+}
+
+// makeEdges makes an edge of each line, its ends where the file or the page puts them; a line that runs into another
+// goes where that line goes. It returns the ends left open.
+func (b *building) makeEdges() []pending {
 	var later []pending
 	for _, ln := range b.links {
 		e := &edge{line: ln}
@@ -776,14 +802,14 @@ func Build(page *model.Page, box model.Box, form string, answers map[string]stri
 			e.ends[k] = b.endOf(ln, k)
 		}
 		for k := 0; k < 2; k++ {
-			if e.ends[k].open { // asked about once the shapes have their names, so a shape and its name are one candidate
+			if e.ends[k].open {
 				e.ends[k] = end{mark: unsettled}
 				later = append(later, pending{ln, k})
 			}
 		}
 		b.edges, b.byLine[ln] = append(b.edges, e), e
 	}
-	for _, e := range b.edges { // a line that runs into another line goes where that line goes
+	for _, e := range b.edges {
 		for k := range e.ends {
 			if e.ends[k].joins == nil {
 				continue
@@ -798,8 +824,12 @@ func Build(page *model.Page, box model.Box, form string, answers map[string]stri
 			}
 		}
 	}
-	// free texts: one written over a nameless shape, or beside it and on no line, is that shape's name; the others
-	// label the nearest line
+	return later
+}
+
+// markOnLine marks the free texts that lie on a line. One written over a nameless shape, or beside it and on no
+// line, is that shape's name; the others label the nearest line.
+func (b *building) markOnLine() {
 	for _, f := range b.free {
 		least := labelPx
 		for i, d := range b.offLine(f) {
@@ -809,21 +839,6 @@ func Build(page *model.Page, box model.Box, form string, answers map[string]stri
 		}
 		b.onLine[f] = least <= onLinePx
 	}
-	b.name()
-	for _, p := range later {
-		b.byLine[p.ln].ends[p.k] = b.openEnd(p.ln, p.k, b.byLine[p.ln].ends[1-p.k].n)
-	}
-	b.label()
-	b.free = append(b.free, b.aside...)
-	var kept []*model.Shape
-	for _, f := range b.free {
-		if !others[f.ID] {
-			kept = append(kept, f)
-		}
-	}
-	b.free = kept
-	b.walk()
-	return b.write(form)
 }
 
 // ownLanes finds the lanes drawn on the page itself: their headers are not boxes of the flow, and the lines that
