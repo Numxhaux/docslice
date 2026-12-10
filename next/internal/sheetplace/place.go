@@ -38,8 +38,8 @@ func enclose(a, b model.Span) model.Span {
 	return model.Span{R1: min(a.R1, b.R1), C1: min(a.C1, b.C1), R2: max(a.R2, b.R2), C2: max(a.C2, b.C2)}
 }
 
-// said reports whether a part is a shape with text: a note over the cells.
-func said(p Part) bool { return p.isShape() && pytext.Strip(p.Shape.Text) != "" }
+// isNote reports whether a part is a shape with text: a note over the cells.
+func isNote(p Part) bool { return p.isShape() && pytext.Strip(p.Shape.Text) != "" }
 
 var answerToKind = regexp.MustCompile(`^kind-[0-9]+$`)
 
@@ -287,7 +287,7 @@ func (p *placing) notes() []*model.Shape {
 			continue
 		}
 		for _, q := range append([]Part(nil), a.Parts...) {
-			if !said(q) {
+			if !isNote(q) {
 				continue
 			}
 			var host *Area
@@ -311,7 +311,7 @@ func (p *placing) notes() []*model.Shape {
 	}
 	var left []Part
 	for _, q := range p.looseParts {
-		if said(q) {
+		if isNote(q) {
 			notes = append(notes, q.Shape)
 		} else {
 			left = append(left, q)
@@ -506,13 +506,6 @@ func (p *placing) area(a *Area, answers doubt.Answers, forms map[string][]string
 
 // readFlow reads the flow of an area, in the wording said first for it.
 func (p *placing) readFlow(a *Area, asSaid []string, answers doubt.Answers) {
-	form := ""
-	for _, part := range asSaid {
-		if part == kinds.Steps || part == kinds.Mermaid {
-			form = part
-			break
-		}
-	}
 	others := map[string]bool{}
 	for _, o := range p.areas {
 		for _, q := range o.Parts {
@@ -525,7 +518,7 @@ func (p *placing) readFlow(a *Area, asSaid []string, answers doubt.Answers) {
 			}
 		}
 	}
-	f, asked := doubt.ReadFlow(p.page, a.N, a.Box, form, answers, others, nil, p.applied, p.refused)
+	f, asked := doubt.ReadFlow(p.page, a.N, a.Box, kinds.Form(asSaid), answers, others, nil, p.applied, p.refused)
 	a.Flow = f
 	if p.doubts = append(p.doubts, asked...); f == nil {
 		p.mismatch(a, "図形に結ばれた線がありません")
@@ -551,7 +544,7 @@ func (p *placing) tally(loose *model.ByCell[string], markdown string) Tally {
 			if q.Shape != nil && a.Omitted {
 				inOmitted[q.Shape] = true
 			}
-			if a.Pictured && !a.ShownToo && !a.Omitted && said(q) {
+			if a.Pictured && !a.ShownToo && !a.Omitted && isNote(q) {
 				inPictures[q.Shape] = true
 				t.ShapeTextsOnlyInPicture++
 			}
@@ -585,7 +578,7 @@ func (p *placing) tally(loose *model.ByCell[string], markdown string) Tally {
 	}
 	for i := range p.page.Shapes {
 		sh := &p.page.Shapes[i]
-		if !said(Part{Shape: sh}) {
+		if !isNote(Part{Shape: sh}) {
 			continue
 		}
 		t.ShapeTexts++

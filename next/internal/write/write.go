@@ -12,18 +12,6 @@ import (
 	"github.com/marromugi/docslice/internal/pytext"
 )
 
-// PictureName names the file of an area's picture.
-func PictureName(a *place.Area) string { return fmt.Sprintf("area_%d.png", a.N) }
-
-// RedrawName names the file of an area's flow drawn again.
-func RedrawName(a *place.Area) string { return fmt.Sprintf("flow_%d.svg", a.N) }
-
-// NeedsPicture reports whether the area is written with its picture.
-func NeedsPicture(a *place.Area) bool { return a.Has(kinds.Picture) }
-
-// NeedsRedraw reports whether the area's flow is drawn again.
-func NeedsRedraw(a *place.Area) bool { return a.Has(kinds.Redraw) && a.Flow != nil }
-
 func table(rows [][]string) []string {
 	width := 0
 	for _, r := range rows {
@@ -156,9 +144,9 @@ func Blocks(p *place.Placement) []Block {
 			switch {
 			case a.Box == nil:
 			case part == kinds.Picture:
-				md = append(md, "", "!["+a.Label+"]("+PictureName(a)+")")
+				md = append(md, "", fmt.Sprintf("![%s](area_%d.png)", a.Label, a.N))
 			case part == kinds.Redraw && a.Flow != nil:
-				md = append(md, "", "!["+a.Label+"（読み取った構造から描いた図）]("+RedrawName(a)+")")
+				md = append(md, "", fmt.Sprintf("![%s（読み取った構造から描いた図）](flow_%d.svg)", a.Label, a.N))
 			case (part == kinds.FlowAsRead || part == kinds.Steps || part == kinds.Mermaid) && a.Flow != nil:
 				md = append(append(md, ""), a.Flow.Lines...)
 			case part == kinds.Words && a.Kind == kinds.Title:

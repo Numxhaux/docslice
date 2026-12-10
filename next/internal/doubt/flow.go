@@ -22,19 +22,19 @@ func ReadFlow(page *model.Page, n int, box model.Box, form string, answers Answe
 		if v, _ := answers.Get(key); strings.HasPrefix(key, mine) {
 			switch {
 			case v.Choice == kinds.Accept:
-				given[key[len(mine):]] = flow.Accept
+				given[key[len(mine):]] = kinds.Accept
 			case v.Choice == kinds.Set && v.Value != "":
 				given[key[len(mine):]] = v.Value
 			}
 		}
 	}
 	said, _ := answers.Get(whole) // accept: what is left over stays as it is; all: every question of the flow too
-	settled := said.Choice == kinds.Accept || said.Choice == kinds.All_
+	settled := said.Choice == kinds.Accept || said.Choice == kinds.AcceptAll
 	if settled {
 		applied[whole] = true
 	}
-	if said.Choice == kinds.All_ {
-		given[flow.Every] = flow.Accept
+	if said.Choice == kinds.AcceptAll {
+		given[flow.Every] = kinds.Accept
 	}
 	f := flow.Build(page, box, form, given, others, hidden)
 	if f == nil {

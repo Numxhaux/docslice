@@ -65,14 +65,5 @@ type Flow struct {
 	Structure      pyjson.Object     // the lanes, boxes and lines every form is written from
 }
 
-// The forms a flow is written in.
-const (
-	Mermaid = "mermaid" // a flowchart, each lane a group
-	Steps   = "steps"   // numbered steps, each led by its lane
-)
-
-// Accept is the answer that leaves a question as it is; the key Every answers every question.
-const (
-	Accept = "accept"
-	Every  = "*"
-)
+// Every is the key of an answer to every question.
+const Every = "*"

@@ -48,20 +48,30 @@ func PartsSaid(said []string) []string {
 	return got
 }
 
+// Form returns the wording of a flow among parts: the first of Steps and Mermaid, or "" when neither is there.
+func Form(parts []string) string {
+	for _, p := range parts {
+		if p == Steps || p == Mermaid {
+			return p
+		}
+	}
+	return ""
+}
+
 // The answers to a doubt.
 const (
-	Accept  = "accept"
-	Merge   = "merge"
-	Into    = "into"
-	Drop    = "drop"
-	SetKind = "kind"
-	Omit    = "omit"
-	Set     = "set"
-	All_    = "all"
+	Accept    = "accept"
+	Merge     = "merge"
+	Into      = "into"
+	Drop      = "drop"
+	SetKind   = "kind"
+	Omit      = "omit"
+	Set       = "set"
+	AcceptAll = "all" // to a flow: what is left over, and every question
 )
 
 var choices = map[string][]string{"overlap": {Accept, Merge, Into}, "para": {Accept, Merge, Into}, "across": {Accept, Merge}, "empty": {Accept, Drop},
-	"kind": {Accept, SetKind, Omit}, "loose": {Accept, Into, Omit}, "undrawn": {Accept}, "flow": {Accept, Set, All_}, "grid": {},
+	"kind": {Accept, SetKind, Omit}, "loose": {Accept, Into, Omit}, "undrawn": {Accept}, "flow": {Accept, Set, AcceptAll}, "grid": {},
 	"blank": {Accept}, "range": {}, "pointer": {Accept}, "charts": {Accept}, "missing": {Accept}}
 
 // Choices returns what may be answered to a kind of doubt ("overlap", "kind", ...), and whether there is such a kind.

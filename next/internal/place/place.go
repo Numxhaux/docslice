@@ -173,12 +173,7 @@ func (p *placing) areasSaid(hint Hint, forms map[string][]string) (doubts []doub
 			if area.Forms = kinds.PartsSaid(a.As); area.Forms == nil {
 				area.Forms = kinds.PartsSaid(forms[area.Kind])
 			}
-			for _, part := range area.Forms {
-				if part == kinds.Steps || part == kinds.Mermaid {
-					area.Form = part
-					break
-				}
-			}
+			area.Form = kinds.Form(area.Forms)
 		}
 		p.areas, p.byN[area.N] = append(p.areas, area), area
 		for at, part := range known {
@@ -769,7 +764,7 @@ func inOrder(items []*Item) []*Item {
 		a, b := named[i].Seq, named[j].Seq
 		return a[0] < b[0] || a[0] == b[0] && a[1] < b[1]
 	})
-	rest = ReadingOrder(rest, func(it *Item) model.Box { return it.Box })
+	rest = readingOrder(rest, func(it *Item) model.Box { return it.Box })
 	at := map[string][]int{}
 	for k, it := range rest {
 		if it.Source != nil {
@@ -836,5 +831,5 @@ func (p *Placement) Close(gone []Missing) {
 		t.InNoArea = n
 	}
 	p.Text = t
-	p.Loose = ReadingOrder(p.Loose, func(it *Item) model.Box { return it.Box })
+	p.Loose = readingOrder(p.Loose, func(it *Item) model.Box { return it.Box })
 }

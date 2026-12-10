@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/marromugi/docslice/internal/kinds"
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/pyjson"
 	"github.com/marromugi/docslice/internal/pynum"
@@ -229,7 +230,7 @@ func labelOf(e *edge) string {
 
 // write writes the flow in a form, and returns it with its counts, questions and structure.
 func (b *building) write(form string) *Flow {
-	if form == "" || form == Mermaid {
+	if form == "" || form == kinds.Mermaid {
 		return b.asMermaid()
 	}
 	return b.asSteps()

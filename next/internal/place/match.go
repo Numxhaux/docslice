@@ -3,6 +3,7 @@ package place
 import (
 	"math"
 	"strings"
+	"unicode"
 
 	"github.com/marromugi/docslice/internal/draw"
 	"github.com/marromugi/docslice/internal/model"
@@ -20,7 +21,7 @@ func lineBox(l line) model.Box { return l.Box }
 func isMarker(s string) bool {
 	n := 0
 	for _, r := range s {
-		if pytext.IsLetter(r) {
+		if unicode.IsLetter(r) {
 			return false
 		}
 		n++
@@ -90,9 +91,9 @@ func matchParagraphs(paragraphs []model.Paragraph, lines []line) (out []spelling
 				below = append(below, b)
 			}
 		}
-		got, marker, ok := attempt(want, ReadingOrder(inside, lineBox))
+		got, marker, ok := attempt(want, readingOrder(inside, lineBox))
 		if !ok {
-			if got, marker, ok = attempt(want, ReadingOrder(below, lineBox)); !ok {
+			if got, marker, ok = attempt(want, readingOrder(below, lineBox)); !ok {
 				continue
 			}
 		}
@@ -164,7 +165,7 @@ type textRow struct {
 
 func rowsOf(lines []line) []textRow {
 	var rows [][]line
-	for _, b := range ReadingOrder(lines, lineBox) {
+	for _, b := range readingOrder(lines, lineBox) {
 		if n := len(rows); n > 0 && math.Abs(rows[n-1][len(rows[n-1])-1].Box.Centre().Y-b.Box.Centre().Y) <= b.Box.H*0.5 {
 			rows[n-1] = append(rows[n-1], b)
 		} else {

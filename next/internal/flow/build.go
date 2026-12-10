@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/marromugi/docslice/internal/kinds"
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/pynum"
 	"github.com/marromugi/docslice/internal/pytext"
@@ -191,11 +192,11 @@ func (b *building) answerTo(key string, texts []string, lines int, withName bool
 	if !own {
 		given = b.answers[Every]
 	}
-	if given == "" || given == Accept {
+	if given == "" || given == kinds.Accept {
 		if given != "" && own {
 			b.applied = append(b.applied, key)
 		}
-		return nil, given == Accept
+		return nil, given == kinds.Accept
 	}
 	read, why := readAnswer(given, texts, lines, withName)
 	if read == nil {
@@ -736,7 +737,7 @@ func (b *building) label() {
 
 // Build reads the flow inside a box, or returns nil when no line there is tied to a shape.
 //
-// form is Mermaid (also when ""), or Steps. answers gives each question's key Accept or an answer written as
+// form is kinds.Mermaid (also when ""), or kinds.Steps. answers gives each question's key kinds.Accept or an answer written as
 // `name=3 A=2`; the key Every answers every question. others are the ids of shapes another area names: one that
 // nothing in this flow reaches is not listed as left over here. hidden are the ids of pictures left out of the
 // area's picture: no box is said to carry them.

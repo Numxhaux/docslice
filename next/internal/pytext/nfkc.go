@@ -3,7 +3,6 @@ package pytext
 import (
 	"sort"
 	"strings"
-	"unicode"
 )
 
 // Hangul syllables are taken apart and put together by rule.
@@ -94,6 +93,3 @@ func Squash(s string) string {
 		return r
 	}, NFKC(s))
 }
-
-// IsLetter reports whether r is a letter.
-func IsLetter(r rune) bool { return unicode.IsLetter(r) }
