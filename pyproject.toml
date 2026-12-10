@@ -1,6 +1,6 @@
 [project]
 name = "docslice"
-version = "0.0.6"
+version = "0.0.7"
 description = "Turn office files into documents an agent can read"
 requires-python = ">=3.11"
 license = {text = "MIT"}
