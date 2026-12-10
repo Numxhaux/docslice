@@ -97,8 +97,10 @@ def apply(file, work):
             continue
         used.append(b["id"])
         text = b["text"]
+        if e.get("as") != "heading" and re.search(r"(?m)^# ", text):  # a title placed as it is
+            level = 1
         if e.get("as") == "heading":
-            one = [ln.strip() for ln in text.split("\n") if ln.strip()]
+            one = [re.sub(r"^#+ ", "", ln.strip()) for ln in text.split("\n") if ln.strip()]  # a title is a heading already; its level is the one said here
             if len(one) != 1 or one[0].startswith(("|", "!", "<", ">", "[^")):
                 problems.append(f"entry {k + 1}: {b['id']} is not one line of text; it is written as it is")
             else:

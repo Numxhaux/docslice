@@ -105,7 +105,7 @@ class Placing(unittest.TestCase):
     def test_a_ruled_block_is_a_table_and_single_cells_are_lines(self):
         c = cells({(0, 0): "題名", (2, 0): "氏名", (2, 1): "山田", (3, 0): "住所", (3, 1): "東京"}, ruled=[(2, 0), (2, 1), (3, 0), (3, 1)])
         got = sheet.place(page(c), {"areas": [{"range": "A1:F1", "kind": "title"}, {"range": "A3:B4", "kind": "table"}]})
-        self.assertEqual(got.markdown, "題名  \n\n| 氏名 | 山田 |\n|---|---|\n| 住所 | 東京 |\n")
+        self.assertEqual(got.markdown, "# 題名\n\n| 氏名 | 山田 |\n|---|---|\n| 住所 | 東京 |\n")
         self.assertEqual((got.doubts, got.text["written"], got.text["cells_not_found_in_the_document"]), ([], 5, 0))
 
     def test_merged_cells_make_an_html_table_with_spans(self):
@@ -145,6 +145,14 @@ class Placing(unittest.TestCase):
         got = sheet.place(page(c, [Shape(id="2", box=[10, 30, 200, 80], kind="picture", geometry="chart")]), {"areas": [{"range": "A1:F7", "kind": "figure", "label": "推移"}]}, None, 1)
         self.assertIn("![推移](area_1.png)", got.markdown)
         self.assertEqual(([d["id"] for d in got.doubts], got.areas[0].pictured), (["charts"], True))
+
+    def test_a_title_is_written_as_its_text_though_a_picture_lies_in_it(self):
+        pg = page(cells({(0, 0): "年間計画"}), [Shape(id="2", box=[10, 30, 200, 80], kind="picture")])
+        got = lambda kind, forms=None: sheet.place(pg, {"areas": [{"range": "A1:F7", "kind": kind, "label": "題"}]}, None, 0, forms).markdown
+        self.assertNotIn("area_1.png", got("title"))
+        self.assertEqual(got("title"), "# 年間計画\n")
+        self.assertIn("![題](area_1.png)", got("text"))
+        self.assertIn("![題](area_1.png)", got("title", {"title": ["picture", "words"]}))
 
 
     def flow_page(self):

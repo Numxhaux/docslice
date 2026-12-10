@@ -49,6 +49,14 @@ def _items(items):
     return out
 
 
+def _heading(items):
+    """A title's first paragraph as a heading; what follows it as it is."""
+    k = next((k for k, it in enumerate(items) if it.kind != "table" and it.text.strip()), None)
+    if k is None:
+        return _items(items)
+    return _items(items[:k]) + ["", "# " + re.sub(r"\s*\n\s*", " ", items[k].text.strip()), ""] + _items(items[k + 1:])
+
+
 def not_found(placement, text):
     """[(text, box)] of what should be in the Markdown and is not: each paragraph and table cell of the areas written as text, and of no area."""
     bare = lambda t: re.sub(r"[\s|／]", "", str(t))
@@ -82,7 +90,7 @@ def blocks(placement):
                 elif part in ("flow", "steps", "mermaid") and a.flow:
                     md += [""] + a.flow.lines
                 elif part == "words":
-                    md += _items(a.items)
+                    md += _heading(a.items) if a.kind == "title" else _items(a.items)
         out.append((str(a.n), tidy(md)))
     if (placement.loose or placement.loose_parts) and not placement.loose_omitted:
         md = _items(placement.loose)  # no heading: the doubt says they are there, and shapes without text have nothing to write

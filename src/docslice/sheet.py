@@ -171,7 +171,7 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
     quote = lambda t: "\n".join("> " + ln for ln in plain(t).split("\n"))
     said = lambda p: getattr(p, "kind", "") == "shape" and p.text.strip()  # a shape with text: a note over the cells
     for a in areas:
-        a.pictured = a.kind in PICTURE_KINDS or any(getattr(p, "kind", "") == "picture" for p in a.parts)
+        a.pictured = a.kind in PICTURE_KINDS or a.kind != "title" and any(getattr(p, "kind", "") == "picture" for p in a.parts)  # a title is its text
         if "picture" in ((forms or {}).get(a.kind) or []) and not a.pictured:  # said for the kind: the picture is added beside the cells
             a.pictured = a.shown_too = True
     # A shape with text floats over the cells, and is written apart from them. One that lies in an area shown as a picture stays in the picture.
@@ -250,8 +250,11 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
             # one cell in every row and none of them ruled: there are no columns to keep, so the rows are written as lines whatever the kind
             a.written_as = "lines" if a.kind in LINE_KINDS or (not a.ruled and one_a_row) else "table"
             if a.written_as == "lines":
-                for r in sorted({r for r, _ in a.cells}):
+                for k, r in enumerate(sorted({r for r, _ in a.cells})):
                     vs = [v for (rr, _), v in sorted(a.cells.items()) if rr == r]
+                    if a.kind == "title" and k == 0:  # a title's first row is a heading
+                        md += ["# " + " | ".join(plain(v).replace("  \n", " ") for v in vs), ""]
+                        continue
                     md.append(("  \n".join(plain(v) for v in vs) if any("\n" in v.strip() for v in vs) else " | ".join(plain(v) for v in vs)) + "  ")
             else:
                 md += _table(s, a.cells)

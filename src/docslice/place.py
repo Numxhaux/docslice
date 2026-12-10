@@ -29,6 +29,8 @@ def parts_of(area):
     """The parts the area is written as, in order: as said for the area or its kind, else by what the area holds."""
     if area.forms is not None:
         return area.forms
+    if area.kind == "title":  # a title is its text, whatever is drawn beside it
+        return ["words"]
     return ((["picture"] if area.kind in PICTURE_KINDS or area.links > 0 or area.pictures > 0 else []) + (["flow"] if area.kind == "flow" else [])
             + ([] if area.kind in PICTURE_KINDS else ["words"]))
 

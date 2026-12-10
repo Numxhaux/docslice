@@ -111,6 +111,20 @@ class Place(unittest.TestCase):
         self.assertEqual(placed.doubts, [])
         self.assertTrue(all(a.left_out for a in placed.areas))
 
+    def test_a_title_is_written_as_its_text_though_a_picture_lies_in_it(self):
+        pg = page(paragraphs=[Paragraph(frame=[0, 0, 400, 60], text="年間計画")], shapes=[Shape(id="2", box=[800, 10, 100, 60], kind="picture")])
+        drawn = [[10, 10, 100, 20, "年間計画"]]
+        area = lambda kind, **more: {"cols": 10, "areas": [dict({"from": "A1", "to": "J1", "kind": kind, "label": "題"}, **more)]}
+        self.assertEqual(markdown(place(pg, drawn, area("title"))), "# 年間計画\n")
+        self.assertIn("![題](area_1.png)", markdown(place(pg, drawn, area("text"))))
+        self.assertIn("![題](area_1.png)", markdown(place(pg, drawn, area("title"), None, {"title": ["picture", "words"]})))
+
+
+    def test_a_title_is_a_heading_and_what_follows_its_first_paragraph_is_text(self):
+        pg = page(paragraphs=[Paragraph(frame=[0, 0, 400, 60], text="年間\n計画"), Paragraph(frame=[0, 60, 400, 30], text="2026 年度")])
+        placed = place(pg, [[10, 10, 100, 20, "年間"], [10, 30, 100, 20, "計画"], [10, 65, 100, 20, "2026 年度"]], {"cols": 10, "areas": [{"from": "A1", "to": "J1", "kind": "title", "label": ""}]})
+        self.assertEqual(markdown(placed), "# 年間 計画\n\n2026 年度\n")
+
 
 class Accounting(unittest.TestCase):
     def test_a_paragraph_the_picture_does_not_spell_is_written_from_the_file_and_counted(self):
