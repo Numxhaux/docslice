@@ -72,6 +72,23 @@ class Place(unittest.TestCase):
         placed = place(pg, [], HINT)
         self.assertEqual(placed.areas[1].box, [200, 380, 200, 40])
 
+    def test_a_cut_paints_out_what_lies_in_it_and_keeps_what_text_or_a_line_runs_over(self):
+        hint = {"cols": 10, "areas": [{"from": "A1", "to": "J5", "kind": "figure", "label": "図", "omit": ["A1:E5"]}]}
+        pic = lambda i, x, **kw: Shape(id=i, box=[x, 100, 50, 50], kind="picture", image=f"{i}.png", **kw)
+        pg = page(shapes=[pic("1", 100), pic("2", 300), pic("3", 450, group="g"), pic("4", 550, group="g"), pic("5", 700)],
+                  lines=[Line(id="9", box=[300, 50, 0, 200], ends=[(320, 50), (320, 250)])])
+        placed = place(pg, [], hint)
+        self.assertEqual(placed.areas[0].blanked, [[[98.0, 98.0, 54.0, 54.0]]])  # 1 alone; 2 has a line over it; 3 and 4 go as one group, centred past the cut
+        self.assertEqual([d["id"] for d in placed.doubts], ["blank-1"])
+
+    def test_a_cut_keeps_a_group_whole_when_one_of_it_has_text(self):
+        hint = {"cols": 10, "areas": [{"from": "A1", "to": "J5", "kind": "figure", "label": "図", "omit": ["A1:J5"]}]}
+        pg = page(shapes=[Shape(id="1", box=[100, 100, 50, 50], kind="picture", image="a.png", group="g"),
+                          Shape(id="2", box=[160, 100, 80, 50], kind="shape", text="氏名", group="g")])
+        placed = place(pg, [], hint)
+        self.assertEqual(placed.areas[0].blanked, [])
+        self.assertEqual([d["id"] for d in placed.doubts], ["blank-1"])
+
     def test_table_is_written_from_the_file_and_its_drawn_lines_are_dropped(self):
         pg = page(tables=[Table(box=[0, 0, 900, 100], rows=[["名前", "値"], ["a|b", "1"]])])
         hint = {"cols": 10, "areas": [{"from": "A1", "to": "J2", "kind": "table", "label": ""}]}

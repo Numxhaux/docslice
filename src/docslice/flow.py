@@ -338,11 +338,12 @@ def _mermaid(nodes_in_order, edges, run, has_arrow, name, lanes_of=lambda n: [])
     return out + ["```"] + (["", f"どの箱にもつながっていない線が {left_out} 本ある（図には入れていない。flow の json と描き直しの図にはある）。"] if left_out else []), unsettled
 
 
-def build(page, box, form=None, answers=None, others=frozenset()):
+def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozenset()):
     """The flow inside `box`, or None when no line there is tied to a shape.
     form: "mermaid" (a flowchart, each lane a group; also when left out) or "steps" (numbered steps, each led by its lane).
     answers: {question key: "accept" or an answer for read_answer}; the key "*" answers every question.
-    others: ids of shapes another area names; one that nothing in this flow reaches is not listed as left over here."""
+    others: ids of shapes another area names; one that nothing in this flow reaches is not listed as left over here.
+    hidden: ids of pictures left out of the area's picture; no box is said to carry them."""
     answers = answers or {}
     asks, applied, refused, aside, counts, asked_spots = [], [], {}, [], dict(asked=0, new=0), []
 
@@ -734,7 +735,7 @@ def build(page, box, form=None, answers=None, others=frozenset()):
             if isinstance(v, dict):
                 return {k: clean(x) for k, x in v.items()}
             return [clean(x) for x in v] if isinstance(v, list) else v
-        return Flow(structure=_structure(bands, parting, nodes, edges, run, lane, name, {s.id: s for s in page.shapes}), lines=clean(md), steps=len(order), by_position=body.count("＊"), unsettled=unsettled, boxes=spots, asks=clean(questions()), applied=applied,
+        return Flow(structure=_structure(bands, parting, nodes, edges, run, lane, name, {s.id: s for s in page.shapes if s.id not in hidden}), lines=clean(md), steps=len(order), by_position=body.count("＊"), unsettled=unsettled, boxes=spots, asks=clean(questions()), applied=applied,
                     refused=refused, other_unsettled=max(0, unsettled - counts["asked"]), not_in_file=counts["new"],
                     other_boxes=[b for b in spots if not any(b is a for a in asked_spots)])
 
@@ -744,7 +745,7 @@ def build(page, box, form=None, answers=None, others=frozenset()):
         chart, left_out = _mermaid(drawn, edges, run, has_arrow, name, lanes_of)
         md += chart
         key, shown_by = {id(n): f"n{k + 1}" for k, n in enumerate(drawn)}, {}
-        by_id = {s.id: s for s in page.shapes}
+        by_id = {s.id: s for s in page.shapes if s.id not in hidden}
         for n in drawn:  # the chart keeps no symbol: say which boxes carry the same image, so that one look at the image tells them all
             for name_ in sorted({by_id[i].image for i in n.ids if i in by_id and by_id[i].image}):
                 shown_by.setdefault(name_, []).append(key[id(n)])

@@ -2,6 +2,7 @@
 
 Nothing here judges whether the areas are right. A doubt is a countable mismatch between the areas and the materials.
 """
+import types
 import unicodedata
 from dataclasses import dataclass, field
 
@@ -67,6 +68,9 @@ class Area:
     forms: list | None = None  # the parts to write it as, when said for the area or its kind; see parts_of
     left_out: bool = False  # drawn round a page number or a layout's decoration
     omitted: bool = False  # what is here need not be written: said in areas.json ("omit": true) or by an answer
+    cut: list = field(default_factory=list)  # boxes of the ranges areas.json leaves out of the area's picture ("omit": ["F2:G3"])
+    members: list = field(default_factory=list)  # the shapes and pictures that landed here
+    blanked: list = field(default_factory=list)  # what a cut paints out of the area's picture: for each thing, the boxes of its parts
 
 
 @dataclass
@@ -85,11 +89,11 @@ class Placement:
 # what may be answered to each kind of doubt; "grid" is answered by rewriting the areas
 CHOICES = {"overlap": ("accept", "merge", "into"), "para": ("accept", "merge", "into"), "across": ("accept", "merge"), "empty": ("accept", "drop"),
            "kind": ("accept", "kind", "omit"), "loose": ("accept", "into", "omit"), "undrawn": ("accept",), "flow": ("accept", "set", "all"), "grid": (),
-           "range": (), "pointer": ("accept",), "charts": ("accept",),
+           "blank": ("accept",), "range": (), "pointer": ("accept",), "charts": ("accept",),
            "missing": ("accept",)}  # the last three are a sheet's
 
 
-def flow_of(page, n, box, form, answers, others):
+def flow_of(page, n, box, form, answers, others, hidden=frozenset()):
     """The flow of area n, read with the answers given to it: (the flow or None, its doubts, the answer keys used, key -> why an answer was refused)."""
     mine = f"flow-{n}-"
     said = lambda v: "accept" if v.get("choice") == "accept" else v.get("value", "") if v.get("choice") == "set" else ""
@@ -98,7 +102,7 @@ def flow_of(page, n, box, form, answers, others):
     used = {mine[:-1]} if whole in ("accept", "all") else set()
     if whole == "all":
         given["*"] = "accept"
-    flow = flows.build(page, box, form, given, others)
+    flow = flows.build(page, box, form, given, others, hidden)
     if flow is None:
         return None, [], used, {}
     doubts = [dict(id=mine + q["key"], what=q["question"], areas=[], within=n, boxes=[q["box"]], marks=q["marks"], texts=q["texts"], lines=q["lines"], options=q["options"], write=q["write"])
@@ -134,6 +138,13 @@ def _in_file_order(items):
         for k, it in zip(at, sorted((out[k] for k in at), key=lambda it: it.source[1])):
             out[k] = it
     return out
+
+
+BLANK_PAD = 2.0  # how far a stroke may reach past the box the file gives
+
+
+def _pad(b, d):
+    return [b[0] - d, b[1] - d, b[2] + 2 * d, b[3] + 2 * d]
 
 
 def _centre(b):
@@ -238,13 +249,14 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
         named = a.get("parts") or []
         known = [numbered[n] for n in named if n in numbered]
         box = square_box(a["from"], a["to"], cell) if "from" in a or "to" in a else None
+        cut = [square_box(str(r).split(":")[0], str(r).split(":")[-1], cell) for r in a["omit"]] if isinstance(a.get("omit"), list) else []
         taken = [n for n in named if n in numbered and any(i in home for i in numbered[n].ids)]
-        if len(known) < len(named) or taken or ("from" in a or "to" in a) and box is None or not (known or box):
+        if len(known) < len(named) or taken or ("from" in a or "to" in a) and box is None or not (known or box) or None in cut:
             what = "同じ部品が 2 つの領域にある" if taken else ("部品の番号が違う" if len(known) < len(named) else "マスの書き方が違う")
             doubts.append(dict(id=f"grid-{k + 1}", what=what, areas=[k + 1], boxes=[]))
             continue
         areas.append(Area(n=k + 1, hint=_union([p.box for p in known] + ([box] if box else [])), kind=a.get("kind", ""), label=a.get("label", ""),
-                          omitted=bool(a.get("omit"))))
+                          omitted=a.get("omit") is True, cut=cut))
         said = a.get("as")  # "steps" or "mermaid" alone says the flow's wording and leaves the rest as it is
         areas[-1].forms = None if said in ("steps", "mermaid") else parts_said(said) or parts_said((forms or {}).get(areas[-1].kind))
         areas[-1].form = said if said in ("steps", "mermaid") else next((p for p in areas[-1].forms or [] if p in ("steps", "mermaid")), None)
@@ -391,10 +403,48 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
             a = put(None, seen)
         if a is None:
             loose_parts.append(s)
-        elif s.kind == "picture":
+            continue
+        a.members.append(s)
+        if s.kind == "picture":
             a.pictures += 1
         else:
             a.shapes += 1
+
+    # a cut leaves out of the area's picture what lies in it: a group drawn as one, or a picture or shape on its own, painted over
+    # where the file puts it, with room for its stroke. One that holds text, that text, a line or the outline of a shape left in
+    # runs over, or that a line is tied to, stays and is asked about; the painting is left to the picture (see Canvas.around).
+    inside = lambda b, pt: b[0] <= pt[0] <= b[0] + b[2] and b[1] <= pt[1] <= b[1] + b[3]
+    meet = lambda b, c: b[0] < c[0] + c[2] and c[0] < b[0] + b[2] and b[1] < c[1] + c[3] and c[1] < b[1] + b[3]
+    tied = {i for ln in page.lines for i in ln.connects if i}
+
+    def crosses(b, ln):
+        inner, pts = [b[0] + 1, b[1] + 1, b[2] - 2, b[3] - 2], list(ln.path or ln.ends)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            steps = max(1, int(max(abs(x1 - x0), abs(y1 - y0)) // 2))
+            if any(inside(inner, (x0 + (x1 - x0) * k / steps, y0 + (y1 - y0) * k / steps)) for k in range(steps + 1)):
+                return True
+        return False
+
+    for a in areas:
+        if not a.cut:
+            continue
+        units = {}
+        for s in a.members:
+            units.setdefault(s.group or s.id, []).append(s)
+        going = [u for u in units.values() if any(inside(c, _centre(_union([m.turned or m.box for m in u]))) for c in a.cut)]
+        gone = {id(m) for u in going for m in u}
+        outlines = [types.SimpleNamespace(path=[(b[0], b[1]), (b[0] + b[2], b[1]), (b[0] + b[2], b[1] + b[3]), (b[0], b[1] + b[3]), (b[0], b[1])], ends=None)
+                    for s in page.shapes if id(s) not in gone and not s.frame_only for b in [s.turned or s.box]]
+        kept = []
+        for u in going:
+            boxes = [_pad(m.turned or m.box, BLANK_PAD) for m in u]
+            if any(m.text or m.id in tied for m in u) or any(meet(b, t[:4]) for b in boxes for t in drawn_lines) \
+                    or any(crosses(b, ln) for b in boxes for ln in list(page.lines) + outlines):
+                kept.append(_union([m.turned or m.box for m in u]))
+            else:
+                a.blanked.append(boxes)
+        if kept:
+            doubts.append(dict(id=f"blank-{a.n}", what="除外の範囲にあるが、文字を持つか、文字や線にかかるので消さなかった絵がある", areas=[a.n], boxes=kept))
 
     across = {}
     for ln in page.lines:
@@ -432,7 +482,8 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
             elif a.kind == "image" and not a.pictures:
                 shows = "画像がありません"
             elif a.kind == "flow":
-                a.flow, asked, used, refused = flow_of(page, a.n, _union([a.hint, a.box]), a.form, answers, frozenset(i for i, n in home.items() if n != a.n))
+                a.flow, asked, used, refused = flow_of(page, a.n, _union([a.hint, a.box]), a.form, answers, frozenset(i for i, n in home.items() if n != a.n),
+                                                                frozenset(s.id for s in a.members if any(_pad(s.turned or s.box, BLANK_PAD) in u for u in a.blanked)))
                 applied |= used
                 refusals.update(refused)
                 doubts += asked

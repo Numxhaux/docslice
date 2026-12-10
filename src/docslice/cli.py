@@ -49,7 +49,7 @@ areas.json is written by the agent, from the pictures and facts.json:
   {"cols": 12, "areas": [{"parts": [1, 2], "kind": "text", "label": "..."}, {"from": "B2", "to": "H5", "kind": "figure", "label": "..."}]}
   for a sheet, from grid.png, facts.md, look and find: {"areas": [{"range": "A3:N85", "kind": "table", "label": "..."}]}  (the sheet's own columns and rows)
 An area names numbered parts (parts.png, facts.json), or grid squares (grid.png; both ends included), or both.
-A named part goes to its area whole; everything else goes to the area it lies in. "omit": true on an area leaves what is in it out of the document. kind is one of title text table form figure flow image note other. flow is a figure whose lines are tied to its shapes, on a slide or over a sheet's cells: it is also written out as a Mermaid flowchart, each lane a group
+A named part goes to its area whole; everything else goes to the area it lies in. "omit": true on an area leaves what is in it out of the document; "omit": ["F2:G3"] on an area written as its picture paints what lies in those squares out of the picture, a group as one, where the file puts it, keeping what holds text, what text or a line runs over and what a line is tied to (doubt blank-N). kind is one of title text table form figure flow image note other. flow is a figure whose lines are tied to its shapes, on a slide or over a sheet's cells: it is also written out as a Mermaid flowchart, each lane a group
 ("as": "steps" on the area writes numbered steps instead). What was read is kept as flow_K.json and drawn again as flow_K.svg.
 
 An option named after a kind says what the areas of that kind are written as, parts in the order given:
@@ -452,6 +452,11 @@ def cmd_build(args):
         print(f"p{n} areas {len(report['areas'])} doubts {' '.join(dd['id'] for dd in report['doubts']) or 0}")
 
 
+def _union_boxes(boxes):
+    x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+    return [x0, y0, max(b[0] + b[2] for b in boxes) - x0, max(b[1] + b[3] for b in boxes) - y0]
+
+
 def build_page(r, d, file, number, out):
     page = r.page(file, number)
     with open(os.path.join(out, "areas.json"), encoding="utf-8") as f:
@@ -477,7 +482,14 @@ def build_page(r, d, file, number, out):
     by_n = {a.n: a for a in placed.areas}
     for a in placed.areas:
         if a.box and (pictured(a) or getattr(a, "flow", None)) and not a.omitted:
-            canvas.crop(_pad(a.box, 6)).save(os.path.join(out, picture_name(a)))
+            shown = canvas
+            if getattr(a, "blanked", None):  # what areas.json leaves out, painted over where the file puts it, in what lies behind it
+                shown = canvas.copy()
+                for boxes in a.blanked:
+                    behind = canvas.around(_union_boxes(boxes))
+                    for b in boxes:
+                        shown.fill(b, behind)
+            shown.crop(_pad(a.box, 6)).save(os.path.join(out, picture_name(a)))
         if getattr(a, "flow", None) and not a.omitted:
             _write_json(os.path.join(out, f"flow_{a.n}.json"), a.flow.structure)
             names = sorted({im["name"] for nd in a.flow.structure["nodes"] for im in nd["drawn_with"]["images"]})

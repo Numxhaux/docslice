@@ -59,6 +59,18 @@ class Canvas:
     def _i(self, v):
         return int(round(v * self.scale))
 
+    def around(self, box):
+        """The color met most often just outside a box (in CSS pixels): what lies behind what the box holds."""
+        x0, y0, x1, y1 = self._i(box[0]) - 1, self._i(box[1]) - 1, self._i(box[0] + box[2]), self._i(box[1] + box[3])
+        ring = [(x, y) for x in range(x0, x1 + 1) for y in (y0, y1)] + [(x, y) for y in range(y0, y1 + 1) for x in (x0, x1)]
+        seen = {}
+        for x, y in ring:
+            if 0 <= x < self.w and 0 <= y < self.h:
+                i = (y * self.w + x) * 3
+                c = tuple(self.px[i:i + 3])
+                seen[c] = seen.get(c, 0) + 1
+        return max(seen, key=seen.get) if seen else (255, 255, 255)
+
     def fill(self, box, color):
         """A filled rectangle; box in CSS pixels."""
         x0, y0 = max(0, self._i(box[0])), max(0, self._i(box[1]))
