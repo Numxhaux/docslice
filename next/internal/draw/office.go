@@ -22,8 +22,8 @@ var standIns = [][2]string{{"メイリオ", "Hiragino Sans"}, {"Meiryo", "Hiragi
 // elsewhere: what to draw with where a stand-in is not installed either.
 var elsewhere = map[string]string{"Hiragino Sans": "Noto Sans CJK JP", "Hiragino Mincho ProN": "Noto Serif CJK JP"}
 
-// CacheDir returns the folder that keeps what was made from files: $DOCSLICE_CACHE, else .docslice/cache.
-func CacheDir() (string, error) {
+// cacheDir returns the folder that keeps what was made from files: $DOCSLICE_CACHE, else .docslice/cache.
+func cacheDir() (string, error) {
 	dir := os.Getenv("DOCSLICE_CACHE")
 	if dir == "" {
 		dir = filepath.Join(".docslice", "cache")
@@ -31,13 +31,13 @@ func CacheDir() (string, error) {
 	return filepath.Abs(dir)
 }
 
-// FileCache returns a folder for what is made from the file as it is now, made if it is not there.
-func FileCache(path string) (string, error) {
+// fileCache returns a folder for what is made from the file as it is now, made if it is not there.
+func fileCache(path string) (string, error) {
 	st, err := os.Stat(path)
 	if err != nil {
 		return "", err
 	}
-	cache, err := CacheDir()
+	cache, err := cacheDir()
 	if err != nil {
 		return "", err
 	}
@@ -72,8 +72,8 @@ func fontsConf(cache string) (string, error) {
 	return path, os.WriteFile(path, []byte(b.String()), 0o644)
 }
 
-// Office runs LibreOffice with its own profile, so a conversion never touches the user's LibreOffice settings.
-func Office(cache string, args ...string) error {
+// office runs LibreOffice with its own profile, so a conversion never touches the user's LibreOffice settings.
+func office(cache string, args ...string) error {
 	if err := os.MkdirAll(cache, 0o755); err != nil {
 		return err
 	}

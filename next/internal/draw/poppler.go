@@ -16,8 +16,8 @@ import (
 	"github.com/marromugi/docslice/internal/pytext"
 )
 
-// DPI is how finely a page is drawn.
-const DPI = 192
+// pageDPI is how finely a page is drawn.
+const pageDPI = 192
 
 // run returns what a program writes.
 func run(name string, args ...string) ([]byte, error) {
@@ -28,8 +28,8 @@ func run(name string, args ...string) ([]byte, error) {
 	return out, nil
 }
 
-// PDFPicture returns the picture of a page of a PDF.
-func PDFPicture(pdf string, number int, dpi float64) (*canvas.Canvas, error) {
+// pdfPicture returns the picture of a page of a PDF.
+func pdfPicture(pdf string, number int, dpi float64) (*canvas.Canvas, error) {
 	n := strconv.Itoa(number)
 	ppm, err := run("pdftoppm", "-f", n, "-l", n, "-r", strconv.FormatFloat(dpi, 'f', -1, 64), pdf)
 	if err != nil {
@@ -38,8 +38,8 @@ func PDFPicture(pdf string, number int, dpi float64) (*canvas.Canvas, error) {
 	return canvas.FromPPM(ppm, dpi/96)
 }
 
-// PDFTextLines returns where each line of text is drawn on a page of a PDF.
-func PDFTextLines(pdf string, number int) ([]TextLine, error) {
+// pdfTextLines returns where each line of text is drawn on a page of a PDF.
+func pdfTextLines(pdf string, number int) ([]TextLine, error) {
 	n := strconv.Itoa(number)
 	o, err := run("pdftotext", "-bbox-layout", "-f", n, "-l", n, pdf, "-")
 	if err != nil {

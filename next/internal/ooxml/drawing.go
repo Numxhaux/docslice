@@ -118,8 +118,8 @@ func Turn(xfrm *Node) float64 {
 	return float64(Int(xfrm.AttrOr("rot", "0"))) / 60000 * degree
 }
 
-// Adjust returns the adjustments a preset geometry is given, each as a part of the shape's width or height.
-func Adjust(geom *Node) map[string]float64 {
+// adjustments returns the adjustments a preset geometry is given, each as a part of the shape's width or height.
+func adjustments(geom *Node) map[string]float64 {
 	out := map[string]float64{}
 	for _, gd := range geom.All(A, "gd") {
 		f := strings.Fields(gd.Must("fmla"))
@@ -131,9 +131,9 @@ func Adjust(geom *Node) map[string]float64 {
 	return out
 }
 
-// LinePoints returns the points a line runs through, start to end, after its flips and rotation.
+// linePoints returns the points a line runs through, start to end, after its flips and rotation.
 // xfrm may be nil: the line is then neither flipped nor turned.
-func LinePoints(box model.Box, xfrm *Node, geometry string, adjust map[string]float64) []model.Point {
+func linePoints(box model.Box, xfrm *Node, geometry string, adjust map[string]float64) []model.Point {
 	w, h := box.W, box.H
 	a := func(k string) float64 {
 		if v, ok := adjust[k]; ok {
@@ -175,8 +175,8 @@ func LinePoints(box model.Box, xfrm *Node, geometry string, adjust map[string]fl
 	return out
 }
 
-// Painted reports whether a shape's properties (or its line's) give it a fill.
-func Painted(holder *Node) bool {
+// painted reports whether a shape's properties (or its line's) give it a fill.
+func painted(holder *Node) bool {
 	for _, k := range []string{"solidFill", "gradFill", "blipFill", "pattFill"} {
 		if holder.Child(k) != nil {
 			return true
@@ -194,8 +194,8 @@ func Drawn(el, sp *Node) (filled, outlined bool) {
 		return r != nil && r.AttrOr("idx", "0") != "0"
 	}
 	ln := sp.Child("ln")
-	filled = Painted(sp) || sp.Child("noFill") == nil && ref("fillRef")
-	outlined = Painted(ln) || ln.Child("noFill") == nil && ref("lnRef")
+	filled = painted(sp) || sp.Child("noFill") == nil && ref("fillRef")
+	outlined = painted(ln) || ln.Child("noFill") == nil && ref("lnRef")
 	return filled, outlined
 }
 
@@ -213,9 +213,9 @@ func LineOf(el, sp, xfrm, geom *Node, id string, box model.Box, geometry, group 
 	}
 	adjust := map[string]float64{}
 	if geom != nil {
-		adjust = Adjust(geom)
+		adjust = adjustments(geom)
 	}
-	pts := LinePoints(box, xfrm, geometry, adjust)
+	pts := linePoints(box, xfrm, geometry, adjust)
 	dashed := false
 	if dash != nil {
 		v, _ := dash.Attr("val")

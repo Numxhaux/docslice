@@ -6,12 +6,12 @@ import (
 	"unicode"
 )
 
-// IsSpace reports whether r is white space to Strip: Unicode white space, and the four separators U+001C to U+001F.
-func IsSpace(r rune) bool {
+// isSpace reports whether r is white space to Strip: Unicode white space, and the four separators U+001C to U+001F.
+func isSpace(r rune) bool {
 	return unicode.IsSpace(r) || (r >= 0x1c && r <= 0x1f)
 }
 
 // Strip returns s without the white space at its ends.
 func Strip(s string) string {
-	return strings.TrimFunc(s, IsSpace)
+	return strings.TrimFunc(s, isSpace)
 }

@@ -28,11 +28,11 @@ func (LibreOffice) pdf(path string) (string, error) {
 	if !strings.HasSuffix(strings.ToLower(path), ".pptx") {
 		return "", fmt.Errorf("the libreoffice drawer handles .pptx only: a sheet's pages in the PDF do not map to sheets")
 	}
-	cache, err := CacheDir()
+	cache, err := cacheDir()
 	if err != nil {
 		return "", err
 	}
-	folder, err := FileCache(path)
+	folder, err := fileCache(path)
 	if err != nil {
 		return "", err
 	}
@@ -42,7 +42,7 @@ func (LibreOffice) pdf(path string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if err := Office(cache, "--convert-to", "pdf", "--outdir", folder, abs); err != nil {
+		if err := office(cache, "--convert-to", "pdf", "--outdir", folder, abs); err != nil {
 			return "", err
 		}
 	}
@@ -54,7 +54,7 @@ func (l LibreOffice) Picture(path string, number int) (*canvas.Canvas, error) {
 	if err != nil {
 		return nil, err
 	}
-	return PDFPicture(pdf, number, DPI)
+	return pdfPicture(pdf, number, pageDPI)
 }
 
 func (l LibreOffice) TextLines(path string, number int) ([]TextLine, error) {
@@ -62,5 +62,5 @@ func (l LibreOffice) TextLines(path string, number int) ([]TextLine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return PDFTextLines(pdf, number)
+	return pdfTextLines(pdf, number)
 }

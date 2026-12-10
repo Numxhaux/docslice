@@ -30,8 +30,8 @@ type Node struct {
 	attrs        []xml.Attr
 }
 
-// Parse reads a part's XML into a tree.
-func Parse(data []byte) (*Node, error) {
+// parse reads a part's XML into a tree.
+func parse(data []byte) (*Node, error) {
 	d := xml.NewDecoder(bytes.NewReader(data))
 	var stack []*Node
 	var root *Node
@@ -289,7 +289,7 @@ func (z *Zip) Read(part string) []byte {
 
 // Tree returns a part's XML as a tree.
 func (z *Zip) Tree(part string) *Node {
-	n, err := Parse(z.Read(part))
+	n, err := parse(z.Read(part))
 	if err != nil {
 		Fail("%s: %v", part, err)
 	}

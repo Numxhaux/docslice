@@ -24,8 +24,8 @@ const fodg = `<?xml version="1.0" encoding="UTF-8"?><office:document xmlns:offic
 	`<draw:frame svg:x="0mm" svg:y="0mm" svg:width="%smm" svg:height="%smm"><draw:image><office:binary-data>%s</office:binary-data></draw:image>` +
 	`</draw:frame></draw:page></office:drawing></office:body></office:document>`
 
-// EMFFrame returns the width and height of an EMF in mm, as its header says, and whether it has a size.
-func EMFFrame(data []byte) (w, h float64, ok bool) {
+// emfFrame returns the width and height of an EMF in mm, as its header says, and whether it has a size.
+func emfFrame(data []byte) (w, h float64, ok bool) {
 	if len(data) < 40 {
 		return 0, 0, false
 	}
@@ -44,7 +44,7 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 	if err := os.MkdirAll(folder, 0o755); err != nil {
 		return nil, err
 	}
-	cache, err := CacheDir()
+	cache, err := cacheDir()
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 	var laid []laidOut
 	var docs []string
 	for k, name := range names {
-		w, h, ok := EMFFrame(emfs[name])
+		w, h, ok := emfFrame(emfs[name])
 		if !ok {
 			continue
 		}
@@ -80,7 +80,7 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 		docs = append(docs, doc)
 	}
 	if len(laid) > 0 {
-		if err := Office(cache, append([]string{"--convert-to", "pdf", "--outdir", folder}, docs...)...); err != nil {
+		if err := office(cache, append([]string{"--convert-to", "pdf", "--outdir", folder}, docs...)...); err != nil {
 			return nil, err
 		}
 	}
