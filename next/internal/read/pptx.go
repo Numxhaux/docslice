@@ -2,8 +2,6 @@ package read
 
 import (
 	"math"
-	"path"
-	"strings"
 
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/ooxml"
@@ -29,14 +27,7 @@ func (p *pptx) Count() (n int, err error) {
 	return len(p.z.Tree("ppt/presentation.xml").Child("sldIdLst").Kids()), nil
 }
 
-func (p *pptx) Image(name string) (data []byte, ok bool, err error) {
-	defer ooxml.Caught(&err)
-	full := "ppt/media/" + path.Base(name)
-	if !p.z.Has(full) {
-		return nil, false, nil
-	}
-	return p.z.Read(full), true, nil
-}
+func (p *pptx) Image(name string) ([]byte, bool, error) { return media(p.z, "ppt/media/", name) }
 
 // placeholder returns the placeholder a shape stands in for, or nil.
 func placeholder(el *ooxml.Node) *ooxml.Node {
@@ -82,12 +73,7 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 	pg = &model.Page{Number: number, Width: float64(ooxml.Int(size.Must("cx"))) / ooxml.EMU, Height: float64(ooxml.Int(size.Must("cy"))) / ooxml.EMU}
 
 	tree := z.Tree(slide).Within(ooxml.P, "spTree")
-	images := map[string]string{}
-	for _, r := range slideRels {
-		if r.Kind == "image" {
-			images[r.ID] = path.Base(r.Target)
-		}
-	}
+	images := imageNames(slideRels)
 	var above []*ooxml.Node // the layout's shapes, then the master's
 	for _, part := range []string{layout, master} {
 		if part != "" {
@@ -130,10 +116,7 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 			if !ok {
 				return
 			}
-			if top == "" {
-				top = id
-			}
-			inner := m.Inside(xf, box)
+			inner, top := enterGroup(m, xf, box, top, id)
 			for _, c := range el.Children {
 				walk(c, inner, top)
 			}
@@ -156,11 +139,7 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 			for _, tr := range tbl.FindAll(ooxml.A, "tr") {
 				row := []string{}
 				for _, tc := range tr.FindAll(ooxml.A, "tc") {
-					text := ""
-					if tx := tc.Child("txBody"); tx != nil {
-						text = strings.Join(ooxml.Texts(ooxml.Paragraphs(tx)), " ")
-					}
-					row = append(row, text)
+					row = append(row, joined(paragraphsOf(tc), " "))
 				}
 				rows = append(rows, row)
 			}
@@ -185,19 +164,15 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 		}
 		geometry, geom := ooxml.Geometry(sp)
 		if el.Local == "pic" {
-			embed, _ := el.Within(ooxml.A, "blip").AttrNS(ooxml.R, "embed")
-			pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Turned: turned(box, xf), Kind: model.KindPicture, Group: top, Image: images[embed]})
+			pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Turned: turned(box, xf), Kind: model.KindPicture, Group: top, Image: imageOf(el, images)})
 			return
 		}
-		if xf != nil && (el.Local == "cxnSp" || ooxml.IsLineGeometry(geometry)) {
+		if xf != nil && isLine(el, geometry) {
 			pg.Lines = append(pg.Lines, ooxml.LineOf(el, sp, xf, geom, id, box, geometry, top))
 			return
 		}
-		var paras []ooxml.Para
-		if tx := el.Child("txBody"); tx != nil {
-			paras = ooxml.Paragraphs(tx)
-		}
-		text := strings.Join(ooxml.Texts(paras), "\n")
+		paras := paragraphsOf(el)
+		text := joined(paras, "\n")
 		numbers := len(paras) > 0
 		for _, para := range paras {
 			numbers = numbers && para.PageNumber
@@ -210,11 +185,8 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 			return // an empty placeholder draws nothing
 		}
 		filled, outlined := ooxml.Drawn(el, sp)
-		pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Turned: turned(box, xf), Kind: model.KindShape, Text: text, Geometry: geometry, Group: top,
-			FrameOnly: text != "" && (!filled && !outlined || ph != nil && geometry == "")})
-		for _, para := range paras {
-			pg.Paragraphs = append(pg.Paragraphs, model.Paragraph{Frame: box, Text: para.Text, Level: para.Level, Owner: id})
-		}
+		addTextShape(pg, model.Shape{ID: id, Box: box, Turned: turned(box, xf), Kind: model.KindShape, Text: text, Geometry: geometry, Group: top,
+			FrameOnly: text != "" && (!filled && !outlined || ph != nil && geometry == "")}, paras)
 	}
 	for _, el := range tree.Kids() {
 		walk(el, ooxml.Page(), "")
@@ -239,10 +211,7 @@ func (p *pptx) Page(number int) (pg *model.Page, err error) {
 				return
 			}
 			box, ok := m.Box(xf)
-			text := ""
-			if tx := el.Child("txBody"); tx != nil {
-				text = strings.Join(ooxml.Texts(ooxml.Paragraphs(tx)), "")
-			}
+			text := joined(paragraphsOf(el), "")
 			if ok && text != "" {
 				pg.BackdropTexts = append(pg.BackdropTexts, model.BoxText{Box: box, Text: text})
 			}

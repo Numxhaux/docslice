@@ -2,7 +2,6 @@ package read
 
 import (
 	"math"
-	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -88,14 +87,7 @@ func (x *xlsx) Hidden() (out []int, err error) {
 	return out, nil
 }
 
-func (x *xlsx) Image(name string) (data []byte, ok bool, err error) {
-	defer ooxml.Caught(&err)
-	full := "xl/media/" + path.Base(name)
-	if !x.z.Has(full) {
-		return nil, false, nil
-	}
-	return x.z.Read(full), true, nil
-}
+func (x *xlsx) Image(name string) ([]byte, bool, error) { return media(x.z, "xl/media/", name) }
 
 var (
 	quotedInFormat = regexp.MustCompile(`"[^"]*"|\[[^\]]*\]|\\.`)
@@ -311,12 +303,7 @@ func (x *xlsx) over(part string, pg *model.Page, place func(anchor *ooxml.Node) 
 	if dr == "" {
 		return
 	}
-	images := map[string]string{}
-	for _, r := range z.RelsOf(dr) {
-		if r.Kind == "image" {
-			images[r.ID] = path.Base(r.Target)
-		}
-	}
+	images := imageNames(z.RelsOf(dr))
 	// box is the anchor's for what the anchor holds itself, and absent for what lies in a group.
 	var walk func(el *ooxml.Node, m ooxml.Map, top string, box model.Box, anchored bool)
 	walk = func(el *ooxml.Node, m ooxml.Map, top string, box model.Box, anchored bool) {
@@ -334,10 +321,7 @@ func (x *xlsx) over(part string, pg *model.Page, place func(anchor *ooxml.Node) 
 			if xf == nil || !ok {
 				return
 			}
-			if top == "" {
-				top = rawID
-			}
-			inner := m.Inside(xf, box)
+			inner, top := enterGroup(m, xf, box, top, rawID)
 			for _, c := range el.Children {
 				walk(c, inner, top, model.Box{}, false)
 			}
@@ -377,26 +361,19 @@ func (x *xlsx) over(part string, pg *model.Page, place func(anchor *ooxml.Node) 
 			pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Geometry: geometry})
 			return
 		case "pic":
-			embed, _ := el.Within(ooxml.A, "blip").AttrNS(ooxml.R, "embed")
-			pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Image: images[embed]})
+			pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Image: imageOf(el, images)})
 			return
 		}
 		geometry, geom := ooxml.Geometry(sp)
-		if el.Local == "cxnSp" || ooxml.IsLineGeometry(geometry) {
+		if isLine(el, geometry) {
 			pg.Lines = append(pg.Lines, ooxml.LineOf(el, sp, xf, geom, id, box, geometry, top))
 			return
 		}
-		var paras []ooxml.Para
-		if tx := el.Child("txBody"); tx != nil {
-			paras = ooxml.Paragraphs(tx)
-		}
-		text := strings.Join(ooxml.Texts(paras), "\n")
+		paras := paragraphsOf(el)
+		text := joined(paras, "\n")
 		filled, outlined := ooxml.Drawn(el, sp)
-		pg.Shapes = append(pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindShape, Text: text, Geometry: geometry, Group: top,
-			FrameOnly: text != "" && !filled && !outlined})
-		for _, para := range paras {
-			pg.Paragraphs = append(pg.Paragraphs, model.Paragraph{Frame: box, Text: para.Text, Level: para.Level, Owner: id})
-		}
+		addTextShape(pg, model.Shape{ID: id, Box: box, Kind: model.KindShape, Text: text, Geometry: geometry, Group: top,
+			FrameOnly: text != "" && !filled && !outlined}, paras)
 	}
 	for _, an := range z.Tree(dr).Children {
 		if box, ok := place(an); ok {
