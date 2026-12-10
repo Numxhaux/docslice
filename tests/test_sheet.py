@@ -1,3 +1,6 @@
+import argparse
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -6,7 +9,7 @@ import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
-from docslice import sheet, sheetfacts
+from docslice import cli, sheet, sheetfacts
 from docslice.formats import xlsx
 from docslice.materials import Cells, Line, Page, Shape
 
@@ -40,7 +43,15 @@ class Reading(unittest.TestCase):
             with zipfile.ZipFile(path, "w") as z:
                 for name, body in parts.items():
                     z.writestr(name, body)
-            self.assertEqual((xlsx.count(path), xlsx.titles(path)), (2, ["表", "隠し（非表示）"]))
+            self.assertEqual((xlsx.count(path), xlsx.titles(path), xlsx.hidden(path)), (2, ["表", "隠し（非表示）"], [2]))
+            work = os.path.join(d, "work")
+            self.assertEqual((cli.wanted(path, work), cli.left_out(path, work)), ([1, 2], []))
+            cli._say_hidden(argparse.Namespace(work=work, hidden="skip"))
+            self.assertEqual((cli.wanted(path, work), cli.left_out(path, work)), ([1], [2]))
+            cli._say_hidden(argparse.Namespace(work=work, hidden=None))  # nothing said: the last choice holds
+            self.assertEqual(cli.wanted(path, work), [1])
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(cli._pages(argparse.Namespace(file=path, work=work, pages="1-2")), [1])
             c = xlsx.page(path, 1).cells
         self.assertEqual(c.text, {(0, 0): "氏名", (0, 1): "住所", (1, 0): "2024-05-01", (1, 1): "2.28"})
         self.assertEqual((c.extent(0, 2), c.boxed(0, 0), c.boxed(0, 1)), ((0, 1, 0, 2), True, False))

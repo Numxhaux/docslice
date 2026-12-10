@@ -18,7 +18,7 @@ import os
 import re
 
 from . import sheet
-from .cli import _folder, _saved, forms_of
+from .cli import _folder, _saved, forms_of, wanted
 from .draw import drawer
 from .formats import reader
 from .place import place
@@ -29,7 +29,7 @@ def pieces(file, work):
     """[{id, page, kind, label, text}] in the document's order, from the pages that have areas."""
     r, d, out = reader(file), drawer(None, file), []
     titles = getattr(r, "titles", lambda path: None)(file)
-    for n in range(1, r.count(file) + 1):
+    for n in wanted(file, work):
         folder = _folder(work, n)
         if not os.path.exists(os.path.join(folder, "areas.json")):
             if os.path.exists(os.path.join(folder, "page.md")):  # a page that needs no areas: a sheet that is a chart

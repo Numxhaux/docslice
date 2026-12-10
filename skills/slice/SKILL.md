@@ -52,8 +52,17 @@ docslice doctor
 
 ```bash
 docslice pages FILE
-docslice grid FILE WORK
 ```
+
+Excel の資料に非表示のシートがあると、ページ数のあとに `hidden p2 シートの名前` の行が出る。出た時は、先へ進む前に、非表示のシートも文書に入れるかを利用者に聞く。聞く時に、非表示のシートの名前を並べる。利用者がすでに言っている時と、WORK に前の答え（`WORK/hidden.json`）がある時は聞かない。自分では決めない。
+
+答えを `--hidden include`（入れる）か `--hidden skip`（入れない）で渡す。
+
+```bash
+docslice grid FILE WORK --hidden skip
+```
+
+答えは WORK に残り、あとのコマンドにも効く。入れないシートは、番号はそのままで、絵も文書も作られない。worker も起こさない。利用者があとで答えを変えた時は、`--hidden` を付けて `grid` からやり直す。
 
 `--pages 3,5-9` で絞れる。ページが多い資料で、利用者が一部だけを求めているなら絞る。
 
@@ -113,7 +122,7 @@ docslice arrange apply FILE WORK
 | `WORK/questions.html` | 残っている怪しい所に、人が答えるためのページ |
 | `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。人が見比べる |
 
-利用者には、できたファイル、残っている怪しい所の数、フロー図があれば `flows.html` で見比べられること、違う所は図の下の欄に書いて上のボタンでコピーすれば渡せることを伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
+利用者には、できたファイル、残っている怪しい所の数、入れなかった非表示のシートがあればその名前、フロー図があれば `flows.html` で見比べられること、違う所は図の下の欄に書いて上のボタンでコピーすれば渡せることを伝える。人が `questions.html` で答えを写してきたら、`docslice answer FILE WORK --from -` に渡す。人が自由に書いた言葉は答えとして取り込まれず、そのまま出てくるので、その言葉を添えて worker に確かめさせる（手順は `${CLAUDE_SKILL_DIR}/doubts.md`）。
 
 ### 7. 人の指摘を受け取る
 

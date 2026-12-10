@@ -1,6 +1,6 @@
 """docslice: the commands an agent calls. No command calls a model.
 
-  docslice pages    FILE                  how many pages the file has
+  docslice pages    FILE                  how many pages the file has, then a line for each sheet the workbook does not show: hidden p2 NAME
   docslice grid     FILE WORK [--pages]   WORK/pN/grid.png (the page under a lettered grid), parts.png (the file's parts, numbered), facts.json
   docslice look     FILE PAGE RANGE       what the file holds there. A sheet (A3:N85): cells with their merges, ruled sides and text, and what lies over them.
                                            A slide (B2:H5, squares of grid.png): the parts, the shapes without a number, the lines and what each end is tied to
@@ -33,6 +33,8 @@ A doubt that lists options is a question: its picture numbers the texts and lett
 An answer holds for the areas.json it was given to; rewriting areas.json clears the page's answers.
 
 --pages takes numbers and ranges: 3,5-9. Without it, every page.
+--hidden include|skip (grid, build, document) says whether the sheets the workbook does not show are read. Without it, as last said, else include.
+The choice is kept in WORK/hidden.json. A sheet left out keeps its number and is in no document; the commands say which were left out.
 
 With DOCSLICE_IMAGE set to an image built from this repository's Dockerfile, every command runs inside a container of it with no network
 (DOCSLICE_CONTAINER names the program, docker by default). The file's folder, WORK and the cache are mounted at their own paths.
@@ -79,10 +81,46 @@ def _pad(box, by):
     return [box[0] - by, box[1] - by, box[2] + 2 * by, box[3] + 2 * by]
 
 
+HIDDEN = ("include", "skip")
+
+
+def hidden_said(work):
+    """Whether the sheets the workbook does not show are read, as last said with --hidden. Read when nothing was said."""
+    path = os.path.join(work, "hidden.json")
+    if not os.path.exists(path):
+        return HIDDEN[0]
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["hidden"]
+
+
+def left_out(file, work):
+    """The numbers of the hidden sheets that are not read."""
+    return getattr(reader(file), "hidden", lambda path: [])(file) if hidden_said(work) == "skip" else []
+
+
+def wanted(file, work):
+    """The numbers of the pages that are read. A sheet keeps its number whether or not the ones before it are read."""
+    out = left_out(file, work)
+    return [n for n in range(1, reader(file).count(file) + 1) if n not in out]
+
+
+def _say_hidden(args):
+    if getattr(args, "hidden", None):
+        os.makedirs(args.work, exist_ok=True)
+        _write_json(os.path.join(args.work, "hidden.json"), dict(hidden=args.hidden))
+
+
 def _pages(args):
     total = reader(args.file).count(args.file)
+    out = left_out(args.file, args.work)
+    if out:
+        print("hidden sheets left out:", " ".join(f"p{n}" for n in out))
     if not getattr(args, "pages", None):
-        return list(range(1, total + 1))
+        return wanted(args.file, args.work)
+    return [n for n in _named(args, total) if n not in out]
+
+
+def _named(args, total):
     out = []
     for part in args.pages.split(","):
         m = re.fullmatch(r"(\d+)(?:-(\d+))?", part.strip())
@@ -255,10 +293,14 @@ def _answer(args):
 
 
 def cmd_pages(args):
-    print(reader(args.file).count(args.file))
+    r = reader(args.file)
+    print(r.count(args.file))
+    for n in getattr(r, "hidden", lambda path: [])(args.file):
+        print(f"hidden p{n} {r.titles(args.file)[n - 1].removesuffix('（非表示）')}")
 
 
 def cmd_grid(args):
+    _say_hidden(args)
     r, d = reader(args.file), drawer(args.draw, args.file)
     for n in _pages(args):
         page = r.page(args.file, n)
@@ -326,6 +368,7 @@ def forms_of(work):
 
 
 def cmd_build(args):
+    _say_hidden(args)
     r, d = reader(args.file), drawer(args.draw, args.file)
     said = {k: getattr(args, "as_" + k) for k in KINDS if getattr(args, "as_" + k) is not None}
     if said:
@@ -444,10 +487,12 @@ def build_page(r, d, file, number, out):
 
 def cmd_document(args):
     """Join the built pages. A page that is not built, or whose areas are newer than its document, is named and not passed over."""
-    total = reader(args.file).count(args.file)
+    _say_hidden(args)
+    pages, out_of_it = wanted(args.file, args.work), left_out(args.file, args.work)
+    total = len(pages)
     md, left, missing, totals, flows = [], [], [], {}, []
     titles = getattr(reader(args.file), "titles", lambda path: None)(args.file)
-    for n in range(1, total + 1):
+    for n in pages:
         out = _folder(args.work, n)
         page_md, areas = os.path.join(out, "page.md"), os.path.join(out, "areas.json")
         md.append(f"<!-- page {n} -->")
@@ -475,13 +520,13 @@ def cmd_document(args):
             totals[k] = totals.get(k, 0) + v
     with open(os.path.join(args.work, "document.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md).rstrip("\n") + "\n")
-    _write_json(os.path.join(args.work, "doubts.json"), dict(pages=total, not_built=missing, text=totals, doubts=left))
+    _write_json(os.path.join(args.work, "doubts.json"), dict(pages=total, not_built=missing, hidden_sheets_left_out=out_of_it, text=totals, doubts=left))
     with open(os.path.join(args.work, "questions.html"), "w", encoding="utf-8") as f:
         f.write(ask.html_page(left, os.path.basename(args.file)))
     if flows:
         with open(os.path.join(args.work, "flows.html"), "w", encoding="utf-8") as f:
             f.write(redraw.compare_page(flows, os.path.basename(args.file)))
-    print(f"pages {total} | not built {len(missing)} | doubts {len(left)} on {len({dd['page'] for dd in left})} pages" + (f" | flows {len(flows)} -> flows.html" if flows else ""))
+    print(f"pages {total} | not built {len(missing)}" + (f" | hidden sheets left out {len(out_of_it)}" if out_of_it else "") + f" | doubts {len(left)} on {len({dd['page'] for dd in left})} pages" + (f" | flows {len(flows)} -> flows.html" if flows else ""))
     print("text " + " | ".join(f"{k.replace('_', ' ')} {v}" for k, v in totals.items()))
 
 
@@ -522,6 +567,7 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("file")
         p.add_argument("work")
+        p.add_argument("--hidden", choices=HIDDEN, help="whether the sheets the workbook does not show are read (default: as last said, else include); kept in WORK")
         if name != "document":
             p.add_argument("--pages")
         if name == "build":

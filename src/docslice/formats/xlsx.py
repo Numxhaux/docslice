@@ -49,6 +49,12 @@ def count(path):
         return len(_sheets(z))
 
 
+def hidden(path):
+    """The numbers of the sheets the workbook does not show."""
+    with zipfile.ZipFile(path) as z:
+        return [n for n, s in enumerate(_sheets(z), 1) if s[2]]
+
+
 def _date(serial, fmt, code, base):
     """A date cell as the sheet shows it, or None when the format is not a date's. The file keeps a number and a format."""
     bare = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", code or "")

@@ -88,6 +88,8 @@ docslice arrange list FILE WORK  # 5. 文書をかたまりの一覧にする
 docslice arrange apply FILE WORK #    並べた文書
 ```
 
+Excel の非表示のシートを読むかどうかは `--hidden include|skip`（`grid`、`build`、`document`）で決める。何も言わなければ読む。答えは `WORK/hidden.json` に残る。`docslice pages FILE` が、非表示のシートを `hidden p2 名前` の形で出す。
+
 領域を決める時と、怪しい所を確かめる時は、ファイルの中身を直接見られる。
 
 ```bash
