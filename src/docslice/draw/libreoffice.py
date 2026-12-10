@@ -62,6 +62,13 @@ def pdf_text_lines(pdf, number):
     return out
 
 
+def office(cache, *args, **more):
+    """Run LibreOffice with its own profile, so a conversion never touches the user's LibreOffice settings."""
+    os.makedirs(cache, exist_ok=True)
+    return subprocess.run(["soffice", f"-env:UserInstallation=file://{os.path.join(cache, 'profile')}", "--headless", *args],
+                          env=dict(os.environ, FONTCONFIG_FILE=fonts_conf(cache)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600, **more)
+
+
 class LibreOffice:
     def __init__(self):
         for tool in ("soffice", "pdftoppm", "pdftotext", "pdfinfo"):
@@ -74,10 +81,7 @@ class LibreOffice:
         cache, folder = cache_dir(), file_cache(path)
         out = os.path.join(folder, os.path.splitext(os.path.basename(path))[0] + ".pdf")
         if not os.path.exists(out):
-            # its own profile, so a conversion never touches the user's LibreOffice settings
-            subprocess.run(["soffice", f"-env:UserInstallation=file://{os.path.join(cache, 'profile')}", "--headless", "--convert-to", "pdf",
-                            "--outdir", folder, os.path.abspath(path)], env=dict(os.environ, FONTCONFIG_FILE=fonts_conf(cache)),
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600, check=True)
+            office(cache, "--convert-to", "pdf", "--outdir", folder, os.path.abspath(path), check=True)
         return out
 
     def picture(self, path, number):

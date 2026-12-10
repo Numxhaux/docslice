@@ -13,7 +13,7 @@ import zipfile
 
 from ..formats import xlsx
 from . import svg as S
-from .libreoffice import cache_dir, file_cache, fonts_conf, pdf_picture, pdf_text_lines
+from .libreoffice import cache_dir, file_cache, office, pdf_picture, pdf_text_lines
 
 BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
             "google-chrome", "chromium", "chromium-browser", "chrome"]
@@ -70,9 +70,7 @@ class Own:
         page = os.path.join(folder, os.path.splitext(os.path.basename(path))[0] + ".html")
         if not os.path.exists(page):
             os.makedirs(folder, exist_ok=True)
-            cache = cache_dir()
-            subprocess.run(["soffice", f"-env:UserInstallation=file://{os.path.join(cache, 'profile')}", "--headless", "--convert-to", "html", "--outdir", folder, os.path.abspath(path)],
-                           env=dict(os.environ, FONTCONFIG_FILE=fonts_conf(cache)), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+            office(cache_dir(), "--convert-to", "html", "--outdir", folder, os.path.abspath(path))
         if not os.path.exists(page):
             return {}
         p = _Pictures()
