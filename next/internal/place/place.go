@@ -47,7 +47,16 @@ type placing struct {
 	home   map[string]int // id of a shape or table -> the area that names its part
 	rank   map[string]int // -> where its part stands in that area
 	prefer map[string]int // areas a thing lies between -> the area an answer puts it in
-	both   grouped
+	both   grouped        // what lies where areas overlap
+	split  grouped        // paragraphs whose lines lie in several areas
+	across grouped        // lines that join two areas
+
+	doubts     []doubt.Doubt
+	loose      []*Item
+	looseParts []Loose
+	applied    map[string]bool
+	refused    map[string]string
+	written    int // texts answers wrote that the file does not hold
 }
 
 func (p *placing) where(pt model.Point) []*Area {
@@ -264,14 +273,70 @@ func (p *placing) answer(answers doubt.Answers) answered {
 	return out
 }
 
-// Put places a page's materials in the areas of its areas.json. lines is what the page's picture shows as text;
+// Put places a page's materials in the areas of its areas.json. drawn is what the page's picture shows as text;
 // forms says what the areas of a kind are written as. The placement is not done until Close is called on it.
 func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answers, forms map[string][]string) *Placement {
-	p := &placing{page: page, byN: map[int]*Area{}, home: map[string]int{}, rank: map[string]int{}, prefer: map[string]int{}}
-	doubts := p.areasSaid(hint, forms)
+	p := &placing{page: page, byN: map[int]*Area{}, home: map[string]int{}, rank: map[string]int{}, prefer: map[string]int{}, refused: map[string]string{}}
+	p.doubts = p.areasSaid(hint, forms)
 	said := p.answer(answers)
-	applied, refusals, writtenIn := said.applied, map[string]string{}, 0
+	p.applied = said.applied
+	pageNumbers, lines := p.drawnText(drawn)
+	matched, stray := matchParagraphs(page.Paragraphs, lines)
+	spelled := p.putSpelled(matched, said.paraTo)
+	undrawn, stray := p.putUndrawn(spelled, stray)
+	strayRows := rowsOf(stray)
+	for _, r := range strayRows {
+		item := &Item{Kind: Row, Box: r.box, Text: r.text, Drawn: true}
+		if p.put(item, r.box) == nil {
+			p.loose = append(p.loose, item)
+		}
+	}
+	p.putTables()
+	p.putShapes()
+	p.cut(drawn)
+	p.putLines()
+	p.takeLoose(said.looseTo)
+	p.check(answers, pageNumbers)
+	if (len(p.loose) > 0 || len(p.looseParts) > 0) && !said.looseOmitted {
+		var boxes []model.Box
+		sample := []string{}
+		for _, it := range p.loose {
+			boxes = append(boxes, it.Box)
+			if it.Kind != Table && len(sample) < 5 {
+				sample = append(sample, it.Text)
+			}
+		}
+		for _, part := range p.looseParts {
+			boxes = append(boxes, part.Box)
+		}
+		p.doubts = append(p.doubts, doubt.Doubt{ID: "loose", What: "橙の枠のものは、緑の枠のどの領域にも入っていません。どうしますか", Boxes: boxes,
+			More: pyjson.Object{{Key: "texts", Value: len(p.loose)}, {Key: "parts", Value: len(p.looseParts)}, {Key: "sample", Value: sample}}})
+	}
+	p.between("overlap", "2 つの領域に重なる所に、ものがある", p.both, true)
+	p.between("para", "1 つの段落が 2 つの領域に分かれている", p.split, false)
+	p.between("across", "線が 2 つの領域をつないでいる", p.across, false)
+	p.undrawn(said.looseOmitted)
+	return &Placement{Areas: p.areas, Doubts: p.doubts, Loose: p.loose, LooseParts: p.looseParts, LooseOmitted: said.looseOmitted, Refusals: p.refused,
+		answers: answers, applied: p.applied, matched: len(matched), undrawn: len(undrawn), strays: len(strayRows), written: p.written}
+}
 
+// seen is where a shape lies on the page, once turned.
+func seen(s *model.Shape) model.Box {
+	if s.Turned != nil {
+		return *s.Turned
+	}
+	return s.Box
+}
+
+func onPage(page *model.Page, b model.Box) bool {
+	c := b.Centre()
+	return c.X <= page.Width && c.Y <= page.Height
+}
+
+// drawnText sorts the drawn lines of text: the page numbers, and the lines to match to paragraphs. Lines off the page are
+// dropped, and so are those a table's cells account for: a table is written from the file's rows.
+func (p *placing) drawnText(drawn []draw.TextLine) (pageNumbers []model.Box, lines []line) {
+	page := p.page
 	isPageNumber := func(b draw.TextLine) bool {
 		c, text := b.Box.Centre(), pytext.Strip(b.Text)
 		if text == strconv.Itoa(page.Number) && (c.Y < page.Height*0.1 || c.Y > page.Height*0.9) || text == "‹#›" {
@@ -284,10 +349,6 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		}
 		return false
 	}
-	onPage := func(b model.Box) bool { c := b.Centre(); return c.X <= page.Width && c.Y <= page.Height }
-	var pageNumbers []model.Box
-	var lines []line
-	// a table is written from the file's rows: the drawn lines its cells account for are set aside
 	cellText := make([]map[string]bool, len(page.Tables))
 	for i, t := range page.Tables {
 		cellText[i] = map[string]bool{}
@@ -304,15 +365,14 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			pageNumbers = append(pageNumbers, b.Box)
 			continue
 		}
-		if !onPage(b.Box) {
+		if !onPage(page, b.Box) {
 			continue
 		}
 		c, ofTable := b.Box.Centre(), false
 		for i, t := range page.Tables {
 			q := t.Box
-			within := q.HoldsNear(c, 4)
 			under := q.X-16 <= c.X && c.X <= q.X+q.W+16 && c.Y >= q.Y-16 // a drawn table may run longer than the file says
-			if within || under && spelledBy(pytext.Squash(b.Text), cellText[i]) {
+			if q.HoldsNear(c, 4) || under && spelledBy(pytext.Squash(b.Text), cellText[i]) {
 				ofTable = true
 				break
 			}
@@ -321,23 +381,34 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			lines = append(lines, line{at, b})
 		}
 	}
+	return pageNumbers, lines
+}
 
-	matched, stray := matchParagraphs(page.Paragraphs, lines)
-	var loose []*Item
-	var looseParts []Loose
-	var split grouped
+// putNamed puts an item of a part an area names in that area, after the area's other parts and in the part's own
+// order; it reports whether the part was named.
+func (p *placing) putNamed(id string, item *Item, at int, boxes ...model.Box) bool {
+	n, ok := p.home[id]
+	if !ok {
+		return false
+	}
+	item.Seq = &[2]int{p.rank[id], at}
+	p.byN[n].Items, p.byN[n].Boxes = append(p.byN[n].Items, item), append(p.byN[n].Boxes, boxes...)
+	return true
+}
+
+// putSpelled puts each paragraph the drawn lines spell out where most of its lines are; a paragraph is not divided.
+// It returns the paragraphs it put, by where they stand in the file.
+func (p *placing) putSpelled(matched []spelling, paraTo map[string]int) map[int]bool {
 	spelled := map[int]bool{}
 	for _, m := range matched {
-		para := page.Paragraphs[m.para]
+		para := p.page.Paragraphs[m.para]
 		spelled[m.para] = true
 		item := &Item{Kind: Paragraph, Box: m.lines[0].Box, Text: para.Text, Level: para.Level, Marker: m.marker, Drawn: true, Source: &Source{para.Owner, m.para}}
 		var boxes []model.Box
 		for _, b := range m.lines {
 			boxes = append(boxes, b.Box)
 		}
-		if n, ok := p.home[para.Owner]; ok { // its part was named: no guessing by position
-			item.Seq = &[2]int{p.rank[para.Owner], m.para}
-			p.byN[n].Items, p.byN[n].Boxes = append(p.byN[n].Items, item), append(p.byN[n].Boxes, boxes...)
+		if p.putNamed(para.Owner, item, m.para, boxes...) {
 			continue
 		}
 		found := make([][]*Area, len(m.lines))
@@ -348,7 +419,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			}
 		}
 		if len(count) == 0 {
-			loose = append(loose, item)
+			p.loose = append(p.loose, item)
 			continue
 		}
 		var ns []int
@@ -362,10 +433,10 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 				most = n
 			}
 		}
-		if n, ok := said.paraTo[name(ns)]; ok {
+		if n, ok := paraTo[name(ns)]; ok {
 			most = n
-		} else if len(ns) > 1 { // a paragraph is not divided: it goes where most of its lines are
-			split.add(ns, boxes...)
+		} else if len(ns) > 1 {
+			p.split.add(ns, boxes...)
 		}
 		for i, f := range found {
 			if _, ok := p.prefer[name(numbers(f))]; len(f) > 1 && !ok {
@@ -374,21 +445,23 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		}
 		p.byN[most].Items, p.byN[most].Boxes = append(p.byN[most].Items, item), append(p.byN[most].Boxes, boxes...)
 	}
-	// a paragraph the picture does not spell out is still written, from the file, where its frame is
-	var undrawn []int
+	return spelled
+}
+
+// putUndrawn puts each paragraph the picture does not spell out where its frame is, from the file. Its drawn pieces
+// are not written twice: it returns those paragraphs, and the stray lines less a line by such a frame that is a piece
+// of one of them, or several run together.
+func (p *placing) putUndrawn(spelled map[int]bool, stray []line) (undrawn []int, kept []line) {
 	saidTexts := map[string]bool{}
-	for k, para := range page.Paragraphs {
+	for k, para := range p.page.Paragraphs {
 		if s := pytext.Squash(para.Text); !spelled[k] && s != "" {
 			undrawn, saidTexts[s] = append(undrawn, k), true
 		}
 	}
-	// their drawn pieces are not written twice: a line by such a frame that is a piece of one of them, or several run together
-	var kept []line
 	for _, b := range stray {
 		c, close := b.Box.Centre(), false
 		for _, k := range undrawn {
-			f := page.Paragraphs[k].Frame
-			close = close || f.HoldsNear(c, 16)
+			close = close || p.page.Paragraphs[k].Frame.HoldsNear(c, 16)
 		}
 		piece, s := false, pytext.Squash(b.Text)
 		for t := range saidTexts {
@@ -398,43 +471,31 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			kept = append(kept, b)
 		}
 	}
-	stray = kept
 	for _, k := range undrawn {
-		para := page.Paragraphs[k]
+		para := p.page.Paragraphs[k]
 		item := &Item{Kind: Paragraph, Box: para.Frame, Text: para.Text, Level: para.Level, Source: &Source{para.Owner, k}}
-		if n, ok := p.home[para.Owner]; ok {
-			item.Seq = &[2]int{p.rank[para.Owner], k}
-			p.byN[n].Items, p.byN[n].Boxes = append(p.byN[n].Items, item), append(p.byN[n].Boxes, para.Frame)
-		} else if p.put(item, para.Frame) == nil {
-			loose = append(loose, item)
+		if !p.putNamed(para.Owner, item, k, para.Frame) && p.put(item, para.Frame) == nil {
+			p.loose = append(p.loose, item)
 		}
 	}
-	strayRows := rowsOf(stray)
-	for _, r := range strayRows {
-		item := &Item{Kind: Row, Box: r.box, Text: r.text, Drawn: true}
-		if p.put(item, r.box) == nil {
-			loose = append(loose, item)
-		}
-	}
-	for _, t := range page.Tables {
+	return undrawn, kept
+}
+
+func (p *placing) putTables() {
+	for _, t := range p.page.Tables {
 		item := &Item{Kind: Table, Box: t.Box, Rows: t.Rows, Drawn: true}
-		if n, ok := p.home[t.ID]; ok {
-			item.Seq = &[2]int{p.rank[t.ID], 0}
-			p.byN[n].Items, p.byN[n].Boxes = append(p.byN[n].Items, item), append(p.byN[n].Boxes, t.Box)
-		} else if p.put(item, t.Box) == nil {
-			loose = append(loose, item)
+		if !p.putNamed(t.ID, item, 0, t.Box) && p.put(item, t.Box) == nil {
+			p.loose = append(p.loose, item)
 		}
 	}
-	seen := func(s *model.Shape) model.Box { // where it lies on the page: an area's box is what it covers
-		if s.Turned != nil {
-			return *s.Turned
-		}
-		return s.Box
-	}
-	for i := range page.Shapes {
-		s := &page.Shapes[i]
+}
+
+// putShapes puts each shape and picture on the page by where it lies.
+func (p *placing) putShapes() {
+	for i := range p.page.Shapes {
+		s := &p.page.Shapes[i]
 		box := seen(s)
-		if s.FrameOnly || box.W*box.H <= 0 || !onPage(box) {
+		if s.FrameOnly || box.Area() <= 0 || !onPage(p.page, box) {
 			continue
 		}
 		var a *Area
@@ -445,7 +506,7 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			a = p.put(nil, box)
 		}
 		if a == nil {
-			looseParts = append(looseParts, Loose{Box: s.Box, Shape: s})
+			p.looseParts = append(p.looseParts, Loose{Box: s.Box, Shape: s})
 			continue
 		}
 		a.Members = append(a.Members, s)
@@ -455,10 +516,13 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			a.Shapes++
 		}
 	}
+}
 
-	// A cut leaves out of the area's picture what lies in it: a group drawn as one, or a picture or shape on its own,
-	// painted over where the file puts it, with room for its stroke. One that holds text, that text, a line or the
-	// outline of a shape left in runs over, or that a line is tied to, stays and is asked about.
+// cut leaves out of each area's picture what lies in a cut: a group drawn as one, or a picture or shape on its own,
+// painted over where the file puts it, with room for its stroke. One that holds text, that text, a line or the
+// outline of a shape left in runs over, or that a line is tied to, stays and is asked about.
+func (p *placing) cut(drawn []draw.TextLine) {
+	page := p.page
 	tied := map[string]bool{}
 	for _, ln := range page.Lines {
 		for _, id := range ln.Connects {
@@ -538,13 +602,15 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			}
 		}
 		if len(stay) > 0 {
-			doubts = append(doubts, doubt.Doubt{ID: fmt.Sprintf("blank-%d", a.N), What: "除外の範囲にあるが、文字を持つか、文字や線にかかるので消さなかった絵がある", Areas: []int{a.N}, Boxes: stay})
+			p.doubts = append(p.doubts, doubt.Doubt{ID: fmt.Sprintf("blank-%d", a.N), What: "除外の範囲にあるが、文字を持つか、文字や線にかかるので消さなかった絵がある", Areas: []int{a.N}, Boxes: stay})
 		}
 	}
+}
 
-	var across grouped
-	for i := range page.Lines {
-		ln := &page.Lines[i]
+// putLines counts each line in the area its first end is in, and keeps the lines that join two areas.
+func (p *placing) putLines() {
+	for i := range p.page.Lines {
+		ln := &p.page.Lines[i]
 		var got []int
 		for _, pt := range ln.Ends {
 			if f := p.where(pt); len(f) > 0 {
@@ -552,34 +618,43 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			}
 		}
 		if len(got) == 0 {
-			looseParts = append(looseParts, Loose{Box: ln.Box, Line: ln})
+			p.looseParts = append(p.looseParts, Loose{Box: ln.Box, Line: ln})
 			continue
 		}
 		p.byN[got[0]].Links++
 		if len(got) == 2 && got[0] != got[1] {
-			across.add([]int{min(got[0], got[1]), max(got[0], got[1])}, ln.Box)
+			p.across.add([]int{min(got[0], got[1]), max(got[0], got[1])}, ln.Box)
 		}
 	}
+}
 
-	if a := p.byN[said.looseTo]; a != nil {
-		a.Items = append(a.Items, loose...)
-		for _, it := range loose {
-			a.Boxes = append(a.Boxes, it.Box)
-		}
-		for _, part := range looseParts {
-			a.Boxes = append(a.Boxes, part.Box)
-			switch {
-			case part.Line != nil:
-				a.Links++
-			case part.Shape.Kind == model.KindPicture:
-				a.Pictures++
-			default:
-				a.Shapes++
-			}
-		}
-		loose, looseParts = nil, nil
+// takeLoose puts what lies in no area in area n, when there is one.
+func (p *placing) takeLoose(n int) {
+	a := p.byN[n]
+	if a == nil {
+		return
 	}
+	a.Items = append(a.Items, p.loose...)
+	for _, it := range p.loose {
+		a.Boxes = append(a.Boxes, it.Box)
+	}
+	for _, part := range p.looseParts {
+		a.Boxes = append(a.Boxes, part.Box)
+		switch {
+		case part.Line != nil:
+			a.Links++
+		case part.Shape.Kind == model.KindPicture:
+			a.Pictures++
+		default:
+			a.Shapes++
+		}
+	}
+	p.loose, p.looseParts = nil, nil
+}
 
+// check settles what each area covers, reads its flow, and finds an area left empty or whose kind does not match
+// what it holds. An empty area round a page number or a layout's decoration is left out.
+func (p *placing) check(answers doubt.Answers, pageNumbers []model.Box) {
 	for _, a := range p.areas {
 		if len(a.Boxes) == 0 && a.Links == 0 {
 			leftOut := false
@@ -588,13 +663,13 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 					leftOut = leftOut || o == a
 				}
 			}
-			for _, b := range page.Backdrop {
+			for _, b := range p.page.Backdrop {
 				leftOut = leftOut || b.Meets(a.Hint)
 			}
 			if leftOut {
 				a.LeftOut = true
 			} else {
-				doubts = append(doubts, doubt.Doubt{ID: fmt.Sprintf("empty-%d", a.N), What: "領域に何も入らない", Areas: []int{a.N}, Boxes: []model.Box{a.Hint}})
+				p.doubts = append(p.doubts, doubt.Doubt{ID: fmt.Sprintf("empty-%d", a.N), What: "領域に何も入らない", Areas: []int{a.N}, Boxes: []model.Box{a.Hint}})
 			}
 			continue
 		}
@@ -616,51 +691,39 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 		case a.Kind == kinds.Image && a.Pictures == 0:
 			shows = "画像がありません"
 		case a.Kind == kinds.Flow:
-			doubts = append(doubts, p.readFlow(a, answers, applied, refusals)...)
+			p.doubts = append(p.doubts, p.readFlow(a, answers)...)
 			if a.Flow == nil {
 				shows = "図形に結ばれた線がありません"
 			} else {
-				writtenIn += a.Flow.NotInFile
+				p.written += a.Flow.NotInFile
 			}
 		}
 		if shows != "" {
-			doubts = append(doubts, doubt.Doubt{ID: fmt.Sprintf("kind-%d", a.N), What: "種類と中身が合わない", Areas: []int{a.N},
+			p.doubts = append(p.doubts, doubt.Doubt{ID: fmt.Sprintf("kind-%d", a.N), What: "種類と中身が合わない", Areas: []int{a.N},
 				More: pyjson.Object{{Key: "kind", Value: a.Kind}, {Key: "shows", Value: shows}}})
 		}
 	}
-	if (len(loose) > 0 || len(looseParts) > 0) && !said.looseOmitted {
-		var boxes []model.Box
-		sample := []string{}
-		for _, it := range loose {
-			boxes = append(boxes, it.Box)
-			if it.Kind != Table && len(sample) < 5 {
-				sample = append(sample, it.Text)
+}
+
+// between adds a doubt for each group of areas something lies between; now adds the area it went to.
+func (p *placing) between(id, what string, g grouped, now bool) {
+	for _, key := range g.keys {
+		boxes := g.boxes[name(key)]
+		more := pyjson.Object{{Key: "count", Value: len(boxes)}}
+		if now {
+			var found []*Area
+			for _, n := range key {
+				found = append(found, p.byN[n])
 			}
+			more = append(more, pyjson.Member{Key: "now", Value: smallest(found).N})
 		}
-		for _, part := range looseParts {
-			boxes = append(boxes, part.Box)
-		}
-		doubts = append(doubts, doubt.Doubt{ID: "loose", What: "橙の枠のものは、緑の枠のどの領域にも入っていません。どうしますか", Boxes: boxes,
-			More: pyjson.Object{{Key: "texts", Value: len(loose)}, {Key: "parts", Value: len(looseParts)}, {Key: "sample", Value: sample}}})
+		p.doubts = append(p.doubts, doubt.Doubt{ID: id + "-" + name(key), What: what, Areas: key, Boxes: boxes, More: more})
 	}
-	between := func(id, what string, g grouped, now bool) {
-		for _, key := range g.keys {
-			boxes := g.boxes[name(key)]
-			more := pyjson.Object{{Key: "count", Value: len(boxes)}}
-			if now {
-				var found []*Area
-				for _, n := range key {
-					found = append(found, p.byN[n])
-				}
-				more = append(more, pyjson.Member{Key: "now", Value: smallest(found).N})
-			}
-			doubts = append(doubts, doubt.Doubt{ID: id + "-" + name(key), What: what, Areas: key, Boxes: boxes, More: more})
-		}
-	}
-	between("overlap", "2 つの領域に重なる所に、ものがある", p.both, true)
-	between("para", "1 つの段落が 2 つの領域に分かれている", split, false)
-	between("across", "線が 2 つの領域をつないでいる", across, false)
-	// in a figure the paragraph is shown by the picture either way; elsewhere its place and order rest on the frame alone
+}
+
+// undrawn adds a doubt for the paragraphs placed by their frame alone, where they are written out. In a figure the
+// paragraph is shown by the picture either way.
+func (p *placing) undrawn(looseOmitted bool) {
 	var blind []*Item
 	for _, a := range p.areas {
 		if a.AsText() && !a.Omitted {
@@ -671,25 +734,24 @@ func Put(page *model.Page, drawn []draw.TextLine, hint Hint, answers doubt.Answe
 			}
 		}
 	}
-	for _, it := range loose {
-		if !it.Drawn && !said.looseOmitted {
+	for _, it := range p.loose {
+		if !it.Drawn && !looseOmitted {
 			blind = append(blind, it)
 		}
 	}
-	if len(blind) > 0 {
-		var boxes []model.Box
-		sample := []string{}
-		for i, it := range blind {
-			boxes = append(boxes, it.Box)
-			if i < 5 {
-				sample = append(sample, pytext.First(it.Text, 30))
-			}
-		}
-		doubts = append(doubts, doubt.Doubt{ID: "undrawn", What: "絵の行と合わなかった段落がある（ファイルの文字で、枠の位置に書いた）", Boxes: boxes,
-			More: pyjson.Object{{Key: "count", Value: len(blind)}, {Key: "sample", Value: sample}}})
+	if len(blind) == 0 {
+		return
 	}
-	return &Placement{Areas: p.areas, Doubts: doubts, Loose: loose, LooseParts: looseParts, LooseOmitted: said.looseOmitted, Refusals: refusals,
-		answers: answers, applied: applied, matched: len(matched), undrawn: len(undrawn), strays: len(strayRows), written: writtenIn}
+	var boxes []model.Box
+	sample := []string{}
+	for i, it := range blind {
+		boxes = append(boxes, it.Box)
+		if i < 5 {
+			sample = append(sample, pytext.First(it.Text, 30))
+		}
+	}
+	p.doubts = append(p.doubts, doubt.Doubt{ID: "undrawn", What: "絵の行と合わなかった段落がある（ファイルの文字で、枠の位置に書いた）", Boxes: boxes,
+		More: pyjson.Object{{Key: "count", Value: len(blind)}, {Key: "sample", Value: sample}}})
 }
 
 // inOrder puts an area's items in the order they are written: named parts in the order the area names them, each in
