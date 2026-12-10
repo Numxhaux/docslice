@@ -263,6 +263,15 @@ func Open(file string) (*Zip, error) {
 // Close closes the file.
 func (z *Zip) Close() error { return z.close() }
 
+// Names returns the names of the parts the file holds, in no order.
+func (z *Zip) Names() []string {
+	names := make([]string, 0, len(z.files))
+	for name := range z.files {
+		names = append(names, name)
+	}
+	return names
+}
+
 // Has reports whether the file holds the part.
 func (z *Zip) Has(part string) bool {
 	_, ok := z.files[part]

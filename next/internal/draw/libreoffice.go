@@ -64,3 +64,9 @@ func (l LibreOffice) TextLines(path string, number int) ([]TextLine, error) {
 	}
 	return pdfTextLines(pdf, number)
 }
+
+// Undrawn is always 0: LibreOffice draws a slide's charts.
+func (LibreOffice) Undrawn(string, int) (int, error) { return 0, nil }
+
+// ChartPicture is always "": a slide is never a chart and nothing else.
+func (LibreOffice) ChartPicture(string, int) (string, error) { return "", nil }
