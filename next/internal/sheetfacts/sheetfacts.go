@@ -17,9 +17,14 @@ import (
 	"github.com/marromugi/docslice/internal/pytext"
 )
 
+// A column's or a row's name is written only this far from the one before it.
+const (
+	ColGap = 30
+	RowGap = 15
+)
+
 const (
 	left, top       = 44, 22 // room for the row numbers and the column letters
-	colGap, rowGap  = 30, 15 // a name is written only this far from the one before it
 	band            = 1500   // a taller sheet is also shown in pieces of about this height
 	around          = 20     // px shown around a range that is looked at closely
 	blocksListed    = 60
@@ -79,7 +84,7 @@ func CellRange(text string) (model.Span, error) {
 	}
 	row := func(s string) (int, error) {
 		n, err := strconv.Atoi(s)
-		if err != nil {
+		if err != nil || n < 1 { // the first implementation reads row 0 as a row (docslice#9)
 			return 0, ErrRange
 		}
 		return n - 1, nil
@@ -123,7 +128,7 @@ type sheetPicture struct {
 
 func lined(pic *canvas.Canvas, cells *model.Cells) sheetPicture {
 	w, h := cells.Xs[len(cells.Xs)-1], cells.Ys[len(cells.Ys)-1]
-	p := sheetPicture{pic.Copy(), cells, Named(cells.Xs, colGap), Named(cells.Ys, rowGap), 0}
+	p := sheetPicture{pic.Copy(), cells, Named(cells.Xs, ColGap), Named(cells.Ys, RowGap), 0}
 	for _, i := range p.cols {
 		p.g.Fill(model.Box{X: cells.Xs[i], Y: 0, W: 1, H: h}, pale)
 	}
