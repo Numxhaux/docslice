@@ -202,19 +202,6 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(f.lines[:4], ["1. 受付", "2. 入力", "   - ⇢ 台帳", "     - … 検索 照会"])
         self.assertNotIn("手順につながらない線:", f.lines)
 
-    def test_a_picture_in_a_range_said_to_hold_pictures_joins_the_box_it_lies_in(self):
-        from docslice import flow
-        box = lambda i, x, y, text: Shape(id=i, box=[x, y, 200, 120], kind="shape", text=text, geometry="roundRect")
-        pic = Shape(id="9", box=[150, 150, 60, 40], kind="picture", image="people.png")
-        line = Line(id="11", box=[0, 0, 1, 1], ends=[(300, 160), (500, 160)], connects=["1", "2"], arrow=(False, True))
-        pg = page(shapes=[box("1", 100, 100, "身元確認"), box("2", 500, 100, "受付"), pic], lines=[line])
-        apart = flow.build(pg, [0, 0, 1000, 500], "mermaid", None)
-        held = flow.build(pg, [0, 0, 1000, 500], "mermaid", None, pictured=[[100, 100, 200, 120]])
-        self.assertEqual(len(apart.structure["nodes"]), 3)
-        self.assertEqual(len(held.structure["nodes"]), 2)
-        self.assertEqual(held.structure["nodes"][0]["drawn_with"]["images"][0]["name"], "people.png")
-        self.assertIn("people.png（n1）", "\n".join(held.lines))
-
     def test_the_structure_says_how_each_end_was_found_and_is_drawn_again(self):
         from docslice import redraw
         f = self.steps("steps")

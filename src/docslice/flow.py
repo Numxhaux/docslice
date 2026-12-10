@@ -338,12 +338,11 @@ def _mermaid(nodes_in_order, edges, run, has_arrow, name, lanes_of=lambda n: [])
     return out + ["```"] + (["", f"どの箱にもつながっていない線が {left_out} 本ある（図には入れていない。flow の json と描き直しの図にはある）。"] if left_out else []), unsettled
 
 
-def build(page, box, form=None, answers=None, others=frozenset(), pictured=()):
+def build(page, box, form=None, answers=None, others=frozenset()):
     """The flow inside `box`, or None when no line there is tied to a shape.
     form: "mermaid" (a flowchart, each lane a group; also when left out) or "steps" (numbered steps, each led by its lane).
     answers: {question key: "accept" or an answer for read_answer}; the key "*" answers every question.
-    others: ids of shapes another area names; one that nothing in this flow reaches is not listed as left over here.
-    pictured: boxes the agent says hold pictures of the box they lie in; a nameless box there that no line is tied to joins that box."""
+    others: ids of shapes another area names; one that nothing in this flow reaches is not listed as left over here."""
     answers = answers or {}
     asks, applied, refused, aside, counts, asked_spots = [], [], {}, [], dict(asked=0, new=0), []
 
@@ -425,17 +424,6 @@ def build(page, box, form=None, answers=None, others=frozenset(), pictured=()):
         n = Node(box=_union([m.box for m in members]), name="".join(_text(m.text) for m in words), shown=" ".join(_shown(m.text) for m in words), shape=shape, ids={m.id for m in members}, told={m.id for m in words})
         nodes.append(n)
         node_of.update({m.id: n for m in members})
-    within = lambda pt, b: b[0] <= pt[0] <= b[0] + b[2] and b[1] <= pt[1] <= b[1] + b[3]
-    for n in list(nodes):
-        c = _centre(n.box)
-        if n.name or n.ids & tied or not any(within(c, b) for b in pictured):
-            continue
-        hosts = [h for h in nodes if h is not n and h.name and within(c, h.box)]
-        if hosts:
-            host = min(hosts, key=lambda h: h.box[2] * h.box[3])
-            host.ids |= n.ids
-            node_of.update({i: host for i in n.ids})
-            nodes.remove(n)
 
     spots = []  # boxes of what could not be settled
 
