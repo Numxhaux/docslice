@@ -8,7 +8,7 @@
 
 `WORK/pN/` にある（Read で読む）。
 
-- `doubts.json`: 怪しい所の一覧（`doubts`。それぞれに `id`、`what`、取れる答え `choices`、場所の絵 `picture`）と、領域の一覧（`areas`）、文字の行き先の数（`text`）
+- `doubts.json`: 怪しい所の一覧（`doubts`。それぞれに `id`、`what`、取れる答え `choices`、場所の絵 `picture`）と、領域の一覧（`areas`）、文字の行き先の数（`text`）、areas.png の大きさ（`size`）
 - `areas.json`: 領域の決め方。書き直してよいのはこれだけ
 - `page.md`: いまの文書。`grid.png`: ページの絵。`areas.png`: 領域を描いた絵
 
