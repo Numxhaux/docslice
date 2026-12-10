@@ -26,7 +26,8 @@ def where(page, box, cols, areas):
         named = []
     else:
         cell = page.width / cols
-        sq = lambda px, py: f"{G.col_name(int(max(0, px) // cell))}{int(max(0, py) // cell) + 1}"
+        last_row = int(-(-page.height // cell)) - 1
+        sq = lambda px, py: f"{G.col_name(min(cols - 1, int(max(0, px) // cell)))}{min(last_row, int(max(0, py) // cell)) + 1}"
         a, b = sq(x, y), sq(x + w - 0.01, y + h - 0.01)
         rng = a if a == b else f"{a}:{b}"
         named = [p.n for p in parts(page) if x <= p.box[0] + p.box[2] / 2 <= x + w and y <= p.box[1] + p.box[3] / 2 <= y + h]
@@ -62,6 +63,7 @@ def html_page(pages, title):
            ".sheet img{display:block;max-width:100%;pointer-events:none}"
            ".box{position:absolute;border:5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
            ".box{pointer-events:none}.box.unsure{border-style:dashed}"
+           ".box.omit{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 35%,transparent) 0 6px,transparent 6px 12px)}"
            ".box b{position:absolute;left:0;top:0;background:var(--c);color:#fff;font-size:12px;padding:0 5px;pointer-events:auto;cursor:move}"
            ".box i.h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--c);box-sizing:border-box;pointer-events:auto}"
            ".h.nw{left:-8px;top:-8px;cursor:nwse-resize}.h.se{right:-8px;bottom:-8px;cursor:nwse-resize}"
@@ -82,7 +84,7 @@ def html_page(pages, title):
            f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
            '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
            "<p>絵の上の細い枠と番号が、いまの領域。枠の色は種類で、上のボタンの色と同じ。番号の横の ? は、怪しい所が残っている領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
-           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
+           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。文書に要らない所（ページ番号など）は「除外」で囲む。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
            "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
     for number, picture, areas in pages:
         listed = "".join(f'<li style="--c:{COLORS.get(kind, COLORS["other"])}"><b>{n}{"?" if doubtful else ""}</b> {escape(NAMES.get(kind, kind))} {escape(label)}</li>'
@@ -97,6 +99,7 @@ def html_page(pages, title):
 _SCRIPT = """
 const key = document.body.dataset.key;
 const COLORS = JSON.parse(document.body.dataset.kinds), NAMES = JSON.parse(document.body.dataset.names);
+const boxClass = k => 'box' + (k === '?' ? ' unsure' : '') + (k === 'omit' ? ' omit' : '');
 const letter = i => i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
 const CORNERS = ['nw', 'ne', 'sw', 'se'];
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -120,7 +123,7 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
     rows.textContent = '';
     st.boxes.forEach((b, i) => {
       const e = document.createElement('div');
-      e.className = 'box' + (b.kind === '?' ? ' unsure' : '');
+      e.className = boxClass(b.kind);
       e.dataset.i = i;
       e.style.setProperty('--c', COLORS[b.kind]);
       place(e, b.at);
@@ -162,7 +165,7 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
       drag = {mode: ev.target.dataset.c || 'move', from: p, el: hit, b, was: [...b.at]};
       return;
     }
-    const ghost = document.createElement('div'); ghost.className = 'box' + (kind === '?' ? ' unsure' : ''); ghost.style.setProperty('--c', COLORS[kind]);
+    const ghost = document.createElement('div'); ghost.className = boxClass(kind); ghost.style.setProperty('--c', COLORS[kind]);
     sheet.appendChild(ghost);
     drag = {mode: 'new', from: p, el: ghost};
   });

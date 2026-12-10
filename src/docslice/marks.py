@@ -1,13 +1,16 @@
 """How areas and a person's boxes are marked on a page's picture: one color for each kind, the same in areas.png,
 drawn.png and areas.html. An area is a thin frame with its number in the kind's color, and "?" after the number when a
-doubt is left on it. A person's box is a thick frame with its letter in white on the kind's color."""
+doubt is left on it. A person's box is a thick frame with its letter in white on the kind's color; a box the person left
+without a kind is dashed, and a box over what is not to be written is gray."""
 from .place import KINDS
 
 UNSURE = "?"  # a box whose kind the person left open
+OMIT = "omit"  # a box over what need not be written at all
 COLORS = dict(title="#DC2626", text="#2563EB", table="#059669", form="#0891B2", figure="#9333EA", flow="#EA580C",
               image="#DB2777", note="#CA8A04", other="#4B5563")
+COLORS[OMIT] = "#94A3B8"
 COLORS[UNSURE] = "#111827"
-NAMES = dict(KINDS, **{UNSURE: "わからない"})
+NAMES = dict(KINDS, **{OMIT: "除外", UNSURE: "わからない"})
 WHITE = (255, 255, 255)
 
 

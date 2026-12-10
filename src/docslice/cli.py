@@ -18,7 +18,8 @@
                                            (doubts.json "note"), printed for the agent, and the doubt stays open until the agent acts on it
                                            What a person wrote under a flow in flows.html ({"page": 3, "flow": 2, "said": "..."}) is kept in
                                            WORK/feedback.json and printed for the agent; it changes nothing by itself
-                                           What a person drew in areas.html ({"page": 3, "boxes": [{"kind": "flow", "at": [x, y, w, h], "said": "..."}], "said": "..."},
+                                           What a person drew in areas.html ({"page": 3, "boxes": [{"kind": "flow", "at": [x, y, w, h], "said": "..."}], "said": "..."};
+                                           kind is an area's kind, "omit" for what need not be written, or "?" when the person left it open;
                                            at in parts of the picture's width and height) is kept in WORK/area_feedback.json with each box's range,
                                            drawn on WORK/pN/drawn.png and printed for the agent; it changes nothing by itself
   docslice answer   FILE WORK PAGE DOUBT CHOICE [--area N] [--kind K]   settle one doubt and rebuild the page
