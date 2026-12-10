@@ -294,6 +294,24 @@ class FlowSteps(unittest.TestCase):
         from docslice import redraw
         self.assertIn("担当課 / 窓口", redraw.svg(f.structure, [0, 0, 1000, 500]))
 
+    def test_the_chart_holds_a_lane_within_the_lane_it_is_within_in_the_order_they_lie(self):
+        from docslice import flow
+        heads = [([0, 50, 20, 300], "担当課"), ([20, 50, 20, 150], "窓口"), ([20, 200, 20, 150], "裏方"), ([0, 0, 40, 40], "住民")]
+        chart = self.steps(backdrop_texts=heads).lines
+        self.assertEqual(chart[2:13], ['  subgraph lane1["担当課"]', '    subgraph lane2["窓口"]', '      n1["受付"]', '      n2{"可否"}', '      n4["終了"]', "    end",
+                                       '    subgraph lane3["裏方"]', '      n3["差戻し"]', '      n5["別件"]', "    end", "  end"])
+        box = lambda i, y, text: Shape(id=i, box=[100, y, 80, 40], kind="shape", text=text, geometry="roundRect")
+        up = flow.build(page(shapes=[box("1", 300, "始め"), box("2", 100, "終り")], lines=[Line(id="9", box=[0, 0, 1, 1], ends=[(140, 300), (140, 140)], connects=["1", "2"], arrow=(False, True))],
+                             backdrop_texts=[([0, 50, 40, 150], "上"), ([0, 200, 40, 150], "下")]), [0, 0, 400, 400]).lines
+        self.assertEqual(up[2:8], ['  subgraph lane1["上"]', '    n2["終り"]', "  end", '  subgraph lane2["下"]', '    n1["始め"]', "  end"])  # 下 is met first, 上 lies first
+
+    def test_a_line_with_no_end_known_is_left_out_of_the_chart_and_still_counted(self):
+        from docslice import flow
+        loose = Line(id="15", box=[0, 0, 1, 1], ends=[(950, 20), (950, 480)], connects=[None, None], arrow=(False, False))
+        f = flow.build(page(shapes=self.shapes(), lines=self.lines() + [loose]), [0, 0, 1000, 500])
+        self.assertEqual((len(f.structure["lines"]), sum(1 for l in f.lines if l.startswith("  u")), f.unsettled), (5, 2, 3))  # u1 of the dashed line; the two ends left out are unsettled too
+        self.assertIn("どの箱にもつながっていない線が 1 本ある（図には入れていない。flow の json と描き直しの図にはある）。", f.lines)
+
     def lanes_of_a_sheet(self, gap=False):
         """Columns 住民 | 窓口 headed by ruled cells in row 2, their side rules running down the sheet; a ruled title cell in row 0, apart from them, and beside them a text no rule boxes."""
         from docslice import flow

@@ -289,25 +289,42 @@ def _parts_lanes(ln, bands):
     return False
 
 
-def _mermaid(nodes_in_order, edges, run, has_arrow, name, lane=lambda n: ""):
+def _mermaid(nodes_in_order, edges, run, has_arrow, name, lanes_of=lambda n: []):
     """The same nodes and lines as a Mermaid flowchart. Marks ride in the names and labels.
 
-    The nodes of one lane are written in one subgraph, the lanes in the order they are first met; a node in no lane is in none."""
+    A lane is a subgraph that holds its nodes and the lanes within it, the lanes in the order they lie on the page; a node in no lane is in none.
+    A line with neither end known and no label is left out of the chart and counted under it: two boxes that stand for nothing say nothing.
+    Returns the lines, and how many ends marked ？ were left out with those lines."""
     quote = lambda t: '"' + t.replace('"', "”") + '"'
     wrap = {"分岐": "{%s}", "丸": "([%s])", "データ": "[(%s)]"}
     xs, ys = [_centre(n.box)[0] for n in nodes_in_order], [_centre(n.box)[1] for n in nodes_in_order]
     out = ["```mermaid", "flowchart " + ("LR" if max(xs) - min(xs) >= max(ys) - min(ys) else "TD")]
     key = {id(n): f"n{k + 1}" for k, n in enumerate(nodes_in_order)}
     said = lambda n: f"{key[id(n)]}" + wrap.get(n.shape, "[%s]") % quote(name(n))
-    groups = {}
+    top = dict(at=0, lanes={}, nodes=[])
     for n in nodes_in_order:
-        groups.setdefault(lane(n), []).append(n)
-    for k, (title, members) in enumerate((t, m) for t, m in groups.items() if t):
-        out += [f"  subgraph lane{k + 1}[{quote(title)}]"] + [f"    {said(n)}" for n in members] + ["  end"]
-    out += [f"  {said(n)}" for n in groups.get("", [])]
-    unknown = 0
+        held = top
+        for at, title in lanes_of(n):
+            held = held["lanes"].setdefault(title, dict(at=at, lanes={}, nodes=[]))
+        held["nodes"].append(n)
+    count = [0]
+
+    def write(held, pad):
+        for title, lane in sorted(held["lanes"].items(), key=lambda kv: kv[1]["at"]):
+            count[0] += 1
+            out.append(f"{pad}subgraph lane{count[0]}[{quote(title)}]")
+            write(lane, pad + "  ")
+            out.append(f"{pad}end")
+        out.extend(f"{pad}{said(n)}" for n in held["nodes"])
+
+    write(top, "  ")
+    unknown, left_out, unsettled = 0, 0, 0
     for e in edges:
         a, b, ma, mb = run(e)
+        label = e["label"] + e["label_mark"]  # an end found by position is not marked on the line: the mark says nothing the chart can use
+        if a is None and b is None and not label:
+            left_out, unsettled = left_out + 1, unsettled + (ma, mb).count("？")
+            continue
         ends = []
         for n, mark in ((a, ma), (b, mb)):
             if n is None:
@@ -317,9 +334,8 @@ def _mermaid(nodes_in_order, edges, run, has_arrow, name, lane=lambda n: ""):
             else:
                 ends.append(key[id(n)])
         arrow = {(False, True): "-->", (True, True): "-.->", (False, False): "---", (True, False): "-.-"}[(e["line"].dashed, has_arrow(e))]
-        label = e["label"] + e["label_mark"]  # an end found by position is not marked on the line: the mark says nothing the chart can use
         out.append(f"  {ends[0]} {arrow}" + (f"|{quote(label)}|" if label else "") + f" {ends[1]}")
-    return out + ["```"]
+    return out + ["```"] + (["", f"どの箱にもつながっていない線が {left_out} 本ある（図には入れていない。flow の json と描き直しの図にはある）。"] if left_out else []), unsettled
 
 
 def build(page, box, form=None, answers=None, others=frozenset()):
@@ -628,6 +644,18 @@ def build(page, box, form=None, answers=None, others=frozenset()):
         got = [next((l.name for l in inner if l.axis == want and l.start <= c[want] <= l.end), "レーンの外") for want in (0, 1) if any(l.axis == want for l in inner)]
         return f"【{'｜'.join(got)}】" if got else ""
 
+    def lanes_of(n):
+        """[(where it starts, name)] of the lanes a node is in, the outermost first. With lanes both ways, the column and the row as one lane."""
+        ways = {l.axis for l in bands}
+        if len(ways) != 1:
+            return [] if not ways or "レーンの外" in lane(n) else [(0, lane(n).strip("【】"))]
+        c = _centre(n.box)[ways.pop()]
+        held = [l for l in bands if l.start <= c <= l.end]
+        l, chain = next((l for l in held if not any(o.within is l for o in held)), None), []
+        while l is not None:
+            chain, l = [(l.start, l.name)] + chain, l.within
+        return chain
+
     def name(n, mark=""):
         if n is None:
             return "？" if mark == "？" else "（相手なし）"
@@ -687,7 +715,7 @@ def build(page, box, form=None, answers=None, others=frozenset()):
         return out
 
     def done(md, body):
-        unsettled = body.count("？")
+        unsettled = body.count("？") + left_out  # an end the chart left out is as unsettled as one it shows
         def clean(v):  # what position filled in is counted, not marked in the text
             if isinstance(v, str):
                 return v.replace("＊", "")
@@ -698,11 +726,11 @@ def build(page, box, form=None, answers=None, others=frozenset()):
                     refused=refused, other_unsettled=max(0, unsettled - counts["asked"]), not_in_file=counts["new"],
                     other_boxes=[b for b in spots if not any(b is a for a in asked_spots)])
 
-    md = []
+    md, left_out = [], 0
     if (form or "mermaid") == "mermaid":
         drawn = order + [n for n in nodes if not on_step(n) and any(n is r for r in reached)] + unlinked
-        in_lane = lambda n: "" if "レーンの外" in lane(n) else lane(n).strip("【】")
-        md += _mermaid(drawn, edges, run, has_arrow, name, in_lane)
+        chart, left_out = _mermaid(drawn, edges, run, has_arrow, name, lanes_of)
+        md += chart
         key, shown_by = {id(n): f"n{k + 1}" for k, n in enumerate(drawn)}, {}
         by_id = {s.id: s for s in page.shapes}
         for n in drawn:  # the chart keeps no symbol: say which boxes carry the same image, so that one look at the image tells them all
