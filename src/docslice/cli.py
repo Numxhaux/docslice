@@ -67,6 +67,7 @@ import sys
 
 from . import ask
 from . import boxes as B
+from . import marks
 from . import grid as G
 from . import sheet, sheetfacts
 from .draw import DRAWERS, drawer
@@ -222,7 +223,7 @@ def cmd_answer(args):
     if on_areas:
         print("drawn over the areas, for the agent to check the areas against (kept in WORK/area_feedback.json; nothing was changed):")
         for k in on_areas:
-            print(f"  p{k['page']} ({k['picture']}, areas built now in gray){': ' + json.dumps(k['said'], ensure_ascii=False) if k['said'] else ''}")
+            print(f"  p{k['page']} ({k['picture']}, areas built now in thin frames){': ' + json.dumps(k['said'], ensure_ascii=False) if k['said'] else ''}")
             for b in k["boxes"]:
                 print(f"    {b['letter']} {b['kind']} {b['range']}" + (f" parts {','.join(map(str, b['parts']))}" if b["parts"] else "")
                       + (f" over areas {','.join(map(str, b['over']))}" if b["over"] else " over no area") + (f": {json.dumps(b['said'], ensure_ascii=False)}" if b["said"] else ""))
@@ -256,7 +257,9 @@ def _keep_boxes(args, page, drawn, said):
     with open(os.path.join(out, "areas.json"), encoding="utf-8") as f:
         cols = json.load(f).get("cols") or 12
     with open(os.path.join(out, "doubts.json"), encoding="utf-8") as f:
-        areas = json.load(f)["areas"]
+        report = json.load(f)
+    doubtful = {n for dd in report["doubts"] for n in dd.get("areas", [])}
+    areas = [dict(a, doubtful=a["n"] in doubtful) for a in report["areas"]]
     if not drawn and not said:
         raise SystemExit("nothing was drawn or written")
     pg, canvas = reader(args.file).page(args.file, page), drawer(args.draw, args.file).picture(args.file, page)
@@ -521,7 +524,7 @@ def build_page(r, d, file, number, out):
     c = canvas.copy()
     for a in placed.areas:
         if a.box:
-            frame(c, a, RED if a.n in doubtful else GREEN)
+            marks.area(c, _pad(a.box, 3), a.n, a.kind, a.n in doubtful)
     c.save(os.path.join(out, "areas.png"))
 
     report = dict(text=placed.text, settled=placed.settled, answers_not_applied=placed.answers_not_applied, refusals=placed.refusals,
@@ -557,7 +560,8 @@ def cmd_document(args):
             report = json.load(f)
         left += [dict(dd, page=n, picture=f"p{n}/doubt_{dd['id']}.png") for dd in report["doubts"]]
         if os.path.exists(os.path.join(out, "areas.png")):
-            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"]) for a in report["areas"]]))
+            doubtful = {k for dd in report["doubts"] for k in dd.get("areas", [])}
+            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"], a["n"] in doubtful) for a in report["areas"]]))
         for a in report["areas"]:
             path = os.path.join(out, f"flow_{a['n']}.json")
             if os.path.exists(path):

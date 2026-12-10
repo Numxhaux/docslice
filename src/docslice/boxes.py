@@ -5,21 +5,10 @@ import json
 from html import escape
 
 from . import grid as G
+from . import marks
+from .marks import COLORS, NAMES, UNSURE
 from .parts import parts
-from .place import KINDS
 from .sheetfacts import range_name
-
-UNSURE = "?"
-COLORS = dict(title="#DC2626", text="#2563EB", table="#059669", form="#0891B2", figure="#9333EA", flow="#EA580C",
-              image="#DB2777", note="#CA8A04", other="#4B5563")
-COLORS[UNSURE] = "#111827"
-NAMES = dict(KINDS, **{UNSURE: "わからない"})
-GRAY = (156, 163, 175)
-
-
-def rgb(kind):
-    h = COLORS.get(kind, COLORS[UNSURE])
-    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 
 def letter(i):
@@ -47,22 +36,20 @@ def where(page, box, cols, areas):
 
 
 def drawn(canvas, areas, boxes):
-    """The page with the areas built now in gray, numbered, and the person's boxes over them in their kind's color, lettered."""
+    """The page with the areas built now and the person's boxes over them, marked as marks says."""
     c = canvas.copy()
     for a in areas:
         if a.get("box"):
-            c.frame(a["box"], GRAY, width=2)
-            c.text(a["box"][0] + 3, a["box"][1] + 3, str(a["n"]), GRAY, dot=2, back=(255, 255, 255))
+            marks.area(c, [a["box"][0] - 3, a["box"][1] - 3, a["box"][2] + 6, a["box"][3] + 6], a["n"], a["kind"], a["doubtful"])
     for b in boxes:
-        c.frame(b["box"], rgb(b["kind"]), width=4, dashed=b["kind"] == UNSURE)
-        c.text(b["box"][0] + 4, b["box"][1] + 4, b["letter"], rgb(b["kind"]), dot=3, back=(255, 255, 255))
+        marks.person(c, b["box"], b["letter"], b["kind"])
     return c
 
 
 def html_page(pages, title):
     """One page for a person: each page's picture with its areas, to draw boxes over, a kind and a comment for each box,
     and a comment for the page. The button copies them, for `answer --from`.
-    pages: [(page number, picture path as the page will reach it, [(area number, kind, label)])]."""
+    pages: [(page number, picture path as the page will reach it, [(area number, kind, label, a doubt is left on it)])]."""
     css = ("body{font:14px/1.6 -apple-system,'Hiragino Sans','Yu Gothic',sans-serif;margin:24px;color:#111827;background:#fff}h1{font-size:18px}"
            "h2{font-size:15px;margin:32px 0 4px}p{margin:2px 0 8px;color:#4B5563;font-size:13px}"
            "header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 -24px 8px;padding:10px 24px;background:#fff;border-bottom:1px solid #E5E7EB}"
@@ -73,13 +60,13 @@ def html_page(pages, title):
            "#kinds button[aria-pressed=true]{background:var(--c);color:#fff}"
            ".sheet{position:relative;display:inline-block;max-width:100%;user-select:none;touch-action:none;cursor:crosshair;border:1px solid #E5E7EB}"
            ".sheet img{display:block;max-width:100%;pointer-events:none}"
-           ".box{position:absolute;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
+           ".box{position:absolute;border:5px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
            ".box{pointer-events:none}.box.unsure{border-style:dashed}"
            ".box b{position:absolute;left:0;top:0;background:var(--c);color:#fff;font-size:12px;padding:0 5px;pointer-events:auto;cursor:move}"
            ".box i.h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--c);box-sizing:border-box;pointer-events:auto}"
            ".h.nw{left:-8px;top:-8px;cursor:nwse-resize}.h.se{right:-8px;bottom:-8px;cursor:nwse-resize}"
            ".h.ne{right:-8px;top:-8px;cursor:nesw-resize}.h.sw{left:-8px;bottom:-8px;cursor:nesw-resize}"
-           "ul.areas{margin:0 0 8px;padding-left:20px;font-size:12px;color:#4B5563}"
+           "ul.areas{margin:0 0 8px;padding:0;list-style:none;font-size:12px;color:#4B5563}ul.areas b{display:inline-block;min-width:22px;margin-right:4px;color:var(--c);border:2px solid var(--c);text-align:center;font-size:11px}"
            ".row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{display:inline-block;min-width:22px;text-align:center;color:#fff;background:var(--c);border-radius:4px}"
            ".row select{font:inherit}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
            ".row button{background:#fff;color:#B91C1C;border-color:#FCA5A5;padding:2px 10px}"
@@ -94,11 +81,12 @@ def html_page(pages, title):
            f'<header><h1>{escape(title)} の領域（{len(pages)} ページ）</h1><span id="count"></span><button id="save" type="button" disabled>フィードバックをコピー</button>'
            f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
            '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
-           "<p>絵の上の枠と番号が、いまの領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
+           "<p>絵の上の細い枠と番号が、いまの領域。枠の色は種類で、上のボタンの色と同じ。番号の横の ? は、怪しい所が残っている領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
            "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
            "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
     for number, picture, areas in pages:
-        listed = "".join(f"<li>{n}: {escape(NAMES.get(kind, kind))} {escape(label)}</li>" for n, kind, label in areas)
+        listed = "".join(f'<li style="--c:{COLORS.get(kind, COLORS["other"])}"><b>{n}{"?" if doubtful else ""}</b> {escape(NAMES.get(kind, kind))} {escape(label)}</li>'
+                         for n, kind, label, doubtful in areas)
         out += [f'<section data-page="{number}"><h2>ページ {number}</h2><ul class="areas">{listed}</ul>',
                 f'<div class="sheet"><img src="{escape(picture)}" alt="ページ {number} の絵と、いまの領域"></div>',
                 '<div class="rows"></div>',
