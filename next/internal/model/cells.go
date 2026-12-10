@@ -114,3 +114,72 @@ func (c *Cells) Anchor(cell Cell) (Cell, bool) {
 	a, ok := c.anchor[cell]
 	return a, ok
 }
+
+// Ruled reports whether a border line is drawn on that side of the cell, by the cell or by its neighbour.
+func (c *Cells) Ruled(cell Cell, side string) bool {
+	other, next := "", cell
+	switch side {
+	case "left":
+		other, next = "right", Cell{cell.Row, cell.Col - 1}
+	case "right":
+		other, next = "left", Cell{cell.Row, cell.Col + 1}
+	case "top":
+		other, next = "bottom", Cell{cell.Row - 1, cell.Col}
+	case "bottom":
+		other, next = "top", Cell{cell.Row + 1, cell.Col}
+	}
+	own, _ := c.Border.Get(cell)
+	theirs, _ := c.Border.Get(next)
+	return own.Of(side) != "" || theirs.Of(other) != ""
+}
+
+// Span is a block of cells, from its top left cell to its bottom right one, both included.
+type Span struct{ R1, C1, R2, C2 int }
+
+// First returns the block's top left cell.
+func (s Span) First() Cell { return Cell{s.R1, s.C1} }
+
+// Single reports whether the block is one cell.
+func (s Span) Single() bool { return s.R1 == s.R2 && s.C1 == s.C2 }
+
+// Extent returns the merged cell that holds the cell, or the cell itself.
+func (c *Cells) Extent(cell Cell) Span {
+	if a, ok := c.Anchor(cell); ok {
+		end, _ := c.Merged.Get(a)
+		return Span{a.Row, a.Col, end.Row, end.Col}
+	}
+	return Span{cell.Row, cell.Col, cell.Row, cell.Col}
+}
+
+// Boxed reports whether the cell (a merged cell as a whole) is ruled on all four sides.
+func (c *Cells) Boxed(cell Cell) bool {
+	e := c.Extent(cell)
+	for k := e.C1; k <= e.C2; k++ {
+		if !c.Ruled(Cell{e.R1, k}, "top") || !c.Ruled(Cell{e.R2, k}, "bottom") {
+			return false
+		}
+	}
+	for k := e.R1; k <= e.R2; k++ {
+		if !c.Ruled(Cell{k, e.C1}, "left") || !c.Ruled(Cell{k, e.C2}, "right") {
+			return false
+		}
+	}
+	return true
+}
+
+// Box returns the place of a block of cells on the page. A block that runs past the cells in use ends with them.
+func (c *Cells) Box(s Span) Box {
+	c2, r2 := min(s.C2, len(c.Xs)-2), min(s.R2, len(c.Ys)-2)
+	c1, r1 := min(s.C1, c2), min(s.R1, r2)
+	return Box{c.Xs[c1], c.Ys[r1], c.Xs[c2+1] - c.Xs[c1], c.Ys[r2+1] - c.Ys[r1]}
+}
+
+// InMerges returns every cell that lies in a merged cell, in no order.
+func (c *Cells) InMerges() []Cell {
+	c.Anchor(Cell{})
+	cells := make([]Cell, 0, len(c.anchor))
+	for cell := range c.anchor {
+		cells = append(cells, cell)
+	}
+	return cells
+}
