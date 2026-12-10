@@ -110,7 +110,7 @@ docslice crop FILE WORK PAGE RANGE  # その範囲だけの絵
 | `WORK/questions.html` | 怪しい所を人が答えるためのページ |
 | `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。図の下の欄に違う所を書いて、上のボタンでコピーできる。コピーしたものは `docslice answer FILE WORK --from -` で `WORK/feedback.json` に入る |
 | `WORK/pN/page.md`、`area_K.png` | ページごとの文書と、図の絵 |
-| `WORK/pN/flow_K.json`、`flow_K.svg` | フロー図の構造（レーン・箱・線と、それぞれの出どころ）と、そこから描き直した図 |
+| `WORK/pN/flow_K.json`、`flow_K.svg` | フロー図の構造（レーンとその入れ子・箱とそのレーン・線と、それぞれの出どころ）と、そこから描き直した図 |
 | `WORK/images/` | フロー図の箱に付いている絵 |
 
 ## 領域の種類と、書き方
@@ -122,7 +122,7 @@ docslice crop FILE WORK PAGE RANGE  # その範囲だけの絵
 | `title` `text` `note` | 題、文章、注記 | ファイルの段落のまま |
 | `table` `form` `other` | 表、様式、その他 | ファイルの行と列のまま |
 | `figure` `image` | 図、画像 | 絵を置く。文字に起こさない |
-| `flow` | フロー図 | 絵と、Mermaid の図（レーンは括り） |
+| `flow` | フロー図（スライドでもシートでも） | 絵と、Mermaid の図（レーンは括り） |
 
 種類ごとに、何として書くかを選べる。選んだ内容は `WORK/forms.json` に残る。
 

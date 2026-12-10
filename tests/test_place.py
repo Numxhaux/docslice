@@ -208,6 +208,19 @@ class FlowSteps(unittest.TestCase):
         self.assertIn("受付", drawn)
         self.assertEqual(drawn.count("<polyline"), len(st["lines"]))
 
+    def test_the_flow_drawn_again_shows_images_and_brackets_as_what_they_are(self):
+        from docslice import redraw
+        node = lambda i, shape, box, name="", shapes=(), images=(): dict(id=i, name=name, shape=shape, box=box, basis="file", drawn_with=dict(shapes=list(shapes), images=[dict(name=m, box=box) for m in images]))
+        st = dict(lanes=[], lane_lines=[], lines=[{"from": "n1", "to": "n2", "from_basis": "file", "to_basis": "file", "label": "", "label_basis": "", "dashed": False, "arrow": True, "points": [[50, 20], [100, 20]]},
+                                                  {"from": "n3", "to": "n5", "from_basis": "file", "to_basis": "file", "label": "", "label_basis": "", "dashed": False, "arrow": False, "points": [[20, 80], [100, 120]]}],
+                  nodes=[node("n1", "絵", [0, 0, 50, 40], "台帳", images=["a.png"]), node("n2", "図形", [100, 0, 80, 40], "受付"), node("n3", "図形", [10, 60, 10, 40], shapes=["leftBracket"]),
+                         node("n4", "絵", [104, 4, 10, 10], images=["b.png"]), node("n5", "丸", [100, 110, 20, 20])])
+        drawn = redraw.svg(st, [0, 0, 200, 150], "", {"a.png": b"a", "b.png": b"b"})
+        self.assertEqual((drawn.count("<image"), drawn.count("<rect") - 1, drawn.count("（名前なし）")), (2, 1, 0))  # one frame, 受付's: an image is its own box, a bracket and a round mark need no name
+        self.assertIn('<path d="M20.0,60.0 H10.0 V100.0 H20.0"', drawn)
+        self.assertLess(drawn.index("受付"), drawn.index('x="104.0"'))  # the mark laid on 受付 is drawn after it
+        self.assertEqual(redraw.svg(st, [0, 0, 200, 150]).count("<rect") - 1, 2)  # without the image files, the image's box is drawn as a box
+
     def test_a_kind_is_written_as_the_parts_said_for_it(self):
         from docslice.place import Area, parts_of, parts_said
         self.assertEqual(parts_said("picture,mermaid,redraw"), ["picture", "mermaid", "redraw"])
@@ -241,6 +254,66 @@ class FlowSteps(unittest.TestCase):
         heads = [([0, 50, 40, 150], "窓口"), ([0, 200, 40, 250], "裏方"), ([50, 0, 400, 40], "受付"), ([450, 0, 500, 40], "交付")]
         f = self.steps("steps", backdrop_texts=heads)
         self.assertEqual((f.lines[0], f.lines[4], f.lines[6]), ("1. 【受付｜窓口】受付", "3. 【受付｜裏方】差戻し", "4. 【交付｜窓口】終了"))
+
+    def lanes_on_the_page(self, parted=True):
+        """Columns 住民 | 市区町村 (窓口 | 審査), headed by boxes on the page and parted by lines; one step in each column."""
+        from docslice import flow
+        box = lambda i, x, y, w, h, text: Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry="rect")
+        shapes = [box("h1", 0, 0, 200, 40, "住民"), box("h2", 200, 0, 400, 20, "市区町村"), box("h3", 200, 20, 200, 20, "窓口"), box("h4", 400, 20, 200, 20, "審査"),
+                  box("1", 60, 100, 80, 40, "出す"), box("2", 260, 200, 80, 40, "受ける"), box("3", 460, 300, 80, 40, "決める")]
+        lines = [Line(id="a", box=[0, 0, 0, 0], ends=[(100, 140), (300, 200)], connects=["1", "2"], arrow=(False, True)),
+                 Line(id="b", box=[0, 0, 0, 0], ends=[(300, 240), (500, 300)], connects=["2", "3"], arrow=(False, True))]
+        if parted:
+            lines += [Line(id=f"d{x}", box=[0, 0, 0, 0], ends=[(x, 40), (x, 400)]) for x in (0, 200, 400, 600)] + [Line(id="foot", box=[0, 0, 0, 0], ends=[(0, 400), (600, 400)])]
+        return flow.build(page(shapes=shapes, lines=lines), [0, 0, 1000, 500], "steps")
+
+    def test_boxes_parted_by_lines_head_lanes_and_one_that_spans_others_holds_them(self):
+        f = self.lanes_on_the_page()
+        st = f.structure
+        self.assertEqual([(l["id"], l["name"], l["within"], l["start"], l["end"], l["runs"]) for l in st["lanes"]],
+                         [("l1", "住民", None, 0, 200, "down"), ("l2", "市区町村", None, 200, 600, "down"), ("l3", "窓口", "l2", 200, 400, "down"), ("l4", "審査", "l2", 400, 600, "down")])
+        self.assertEqual([(n["name"], n["lane"], n["lanes"]) for n in st["nodes"]], [("出す", "住民", ["l1"]), ("受ける", "窓口", ["l3"]), ("決める", "審査", ["l4"])])
+        self.assertEqual((len(st["lines"]), len(st["lane_lines"]), f.unsettled), (2, 5, 0))  # the lines that part the lanes are not lines of the flow
+        self.assertEqual(f.lines[:3], ["1. 【住民】出す", "2. 【窓口】受ける", "3. 【審査】決める"])
+
+    def test_boxes_side_by_side_that_no_line_parts_stay_boxes(self):
+        st = self.lanes_on_the_page(parted=False).structure
+        self.assertEqual((st["lanes"], len(st["nodes"]), {n["lane"] for n in st["nodes"]}), ([], 7, {""}))
+
+    def test_a_layout_header_that_spans_others_is_the_lane_they_are_within(self):
+        heads = [([0, 50, 20, 300], "担当課"), ([20, 50, 20, 150], "窓口"), ([20, 200, 20, 150], "裏方"), ([0, 0, 40, 40], "住民")]
+        f = self.steps("steps", backdrop_texts=heads)
+        self.assertEqual([(l["name"], l["within"]) for l in f.structure["lanes"]], [("住民", None), ("担当課", None), ("窓口", "l2"), ("裏方", "l2")])
+        self.assertEqual((f.lines[0], f.lines[4]), ("1. 【窓口】受付", "3. 【裏方】差戻し"))
+        from docslice import redraw
+        self.assertIn("担当課 / 窓口", redraw.svg(f.structure, [0, 0, 1000, 500]))
+
+    def lanes_of_a_sheet(self, gap=False):
+        """Columns 住民 | 窓口 headed by ruled cells in row 2, their side rules running down the sheet; a ruled title cell in row 0, apart from them, and beside them a text no rule boxes."""
+        from docslice import flow
+        from docslice.materials import Cells
+        all_round = dict(left="thin", right="thin", top="thin", bottom="thin")
+        border = {(0, 0): all_round, (2, 0): all_round, (2, 1): all_round}
+        border.update({(r, c): dict(left="thin", right="thin") for r in range(4 if gap else 3, 7) for c in (0, 1)})
+        cells = Cells(name="s", text={(0, 0): "区分", (2, 0): "住民", (2, 1): "窓口", (2, 2): "備考"}, border=border, merged={}, xs=[0, 200, 400, 600], ys=[0, 20, 40, 60, 100, 240, 340, 440])
+        shapes = [Shape(id="1", box=[60, 150, 80, 40], kind="shape", text="出す", geometry="roundRect"), Shape(id="2", box=[260, 250, 80, 40], kind="shape", text="受ける", geometry="roundRect")]
+        lines = [Line(id="a", box=[0, 0, 0, 0], ends=[(140, 170), (260, 270)], connects=["1", "2"], arrow=(False, True))]
+        return flow.build(page(shapes=shapes, lines=lines, cells=cells), [0, 0, 1000, 500], "steps")
+
+    def test_ruled_cells_of_a_sheet_head_lanes_when_their_rules_run_on_down(self):
+        f = self.lanes_of_a_sheet()
+        self.assertEqual([(l["name"], l["start"], l["end"], l["runs"]) for l in f.structure["lanes"]], [("住民", 0, 200, "down"), ("窓口", 200, 400, "down")])  # 区分 has no rule under it, 備考 is not ruled all round
+        self.assertEqual(f.lines[:2], ["1. 【住民】出す", "2. 【窓口】受ける"])
+
+    def test_cells_whose_rules_stop_short_of_the_flow_head_no_lane(self):
+        self.assertEqual(self.lanes_of_a_sheet(gap=True).structure["lanes"], [])
+
+    def test_a_text_over_a_shape_names_it_though_a_line_from_the_shape_runs_under_the_text_frame(self):
+        from docslice import flow
+        over = Shape(id="6", box=[300, 95, 80, 60], kind="shape", text="可否", frame_only=True)  # its frame reaches below the shape, over line 13
+        beside = Shape(id="9", box=[345, 142, 30, 12], kind="shape", text="いいえ", frame_only=True)  # a second text at the shape, by line 13
+        st = flow.build(page(shapes=[s for s in self.shapes() if s.id != "6"] + [over, beside], lines=self.lines()), [0, 0, 1000, 500]).structure
+        self.assertEqual((st["nodes"][1]["name"], [ln["label"] for ln in st["lines"]]), ("可否", ["", "Yes", "いいえ", ""]))
 
     def test_shapes_laid_exactly_over_each_other_are_one_step(self):
         from docslice import flow

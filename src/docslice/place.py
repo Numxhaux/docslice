@@ -89,6 +89,25 @@ CHOICES = {"overlap": ("accept", "merge", "into"), "para": ("accept", "merge", "
            "missing": ("accept",)}  # the last three are a sheet's
 
 
+def flow_of(page, n, box, form, answers, others):
+    """The flow of area n, read with the answers given to it: (the flow or None, its doubts, the answer keys used, key -> why an answer was refused)."""
+    mine = f"flow-{n}-"
+    said = lambda v: "accept" if v.get("choice") == "accept" else v.get("value", "") if v.get("choice") == "set" else ""
+    given = {k[len(mine):]: said(v) for k, v in answers.items() if k.startswith(mine) and said(v)}
+    whole = answers.get(mine[:-1], {}).get("choice")  # accept: what is left over stays as it is; all: every question of the flow too
+    used = {mine[:-1]} if whole in ("accept", "all") else set()
+    if whole == "all":
+        given["*"] = "accept"
+    flow = flows.build(page, box, form, given, others)
+    if flow is None:
+        return None, [], used, {}
+    doubts = [dict(id=mine + q["key"], what=q["question"], areas=[], within=n, boxes=[q["box"]], marks=q["marks"], texts=q["texts"], lines=q["lines"], options=q["options"], write=q["write"])
+              for q in flow.asks]
+    if flow.other_unsettled and whole not in ("accept", "all"):
+        doubts.append(dict(id=mine[:-1], what="橙の枠の所は、フロー図のどこにつながるか決めきれませんでした。どうしますか", areas=[n], boxes=flow.other_boxes, count=flow.other_unsettled))
+    return flow, doubts, used | {mine + k for k in flow.applied}, {mine + k: why for k, why in flow.refused.items()}
+
+
 def squash(text):
     """Text for comparing what is drawn with what the file says: no spaces, no private-use glyphs, compatibility forms folded."""
     return "".join(c for c in unicodedata.normalize("NFKC", text or "") if not c.isspace() and not "" <= c <= "")
@@ -412,27 +431,14 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
             elif a.kind == "image" and not a.pictures:
                 shows = "画像がありません"
             elif a.kind == "flow":
-                mine = f"flow-{a.n}-"
-                said = lambda v: "accept" if v.get("choice") == "accept" else v.get("value", "") if v.get("choice") == "set" else ""
-                given = {k[len(mine):]: said(v) for k, v in answers.items() if k.startswith(mine) and said(v)}
-                whole = answers.get(mine[:-1], {}).get("choice")  # accept: what is left over stays as it is; all: every question of the flow too
-                if whole in ("accept", "all"):
-                    applied.add(mine[:-1])
-                if whole == "all":
-                    given["*"] = "accept"
-                a.flow = flows.build(page, _union([a.hint, a.box]), a.form, given, frozenset(i for i, n in home.items() if n != a.n))
+                a.flow, asked, used, refused = flow_of(page, a.n, _union([a.hint, a.box]), a.form, answers, frozenset(i for i, n in home.items() if n != a.n))
+                applied |= used
+                refusals.update(refused)
+                doubts += asked
                 if a.flow is None:
                     shows = "図形に結ばれた線がありません"
                 else:
-                    applied |= {mine + k for k in a.flow.applied}
-                    refusals.update({mine + k: why for k, why in a.flow.refused.items()})
                     written_in += a.flow.not_in_file
-                    for q in a.flow.asks:
-                        doubts.append(dict(id=mine + q["key"], what=q["question"], areas=[], within=a.n, boxes=[q["box"]], marks=q["marks"], texts=q["texts"],
-                                           lines=q["lines"], options=q["options"], write=q["write"]))
-                    if a.flow.other_unsettled and whole not in ("accept", "all"):
-                        doubts.append(dict(id=mine[:-1], what="橙の枠の所は、フロー図のどこにつながるか決めきれませんでした。どうしますか", areas=[a.n],
-                                           boxes=a.flow.other_boxes, count=a.flow.other_unsettled))
             if shows:
                 doubts.append(dict(id=f"kind-{a.n}", what="種類と中身が合わない", areas=[a.n], boxes=[], kind=a.kind, shows=shows))
         elif any(where(_centre(b)) and a in where(_centre(b)) for b in numbers) or any(touches(a, b) for b in page.backdrop):

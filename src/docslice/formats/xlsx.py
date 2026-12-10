@@ -1,5 +1,6 @@
 """Excel: a sheet's materials, read from its XML. The cells, and the shapes, lines, pictures and charts that lie over them."""
 import datetime
+import posixpath
 import re
 import xml.etree.ElementTree as ET
 import zipfile
@@ -145,11 +146,19 @@ def _edge(cells, c, r):
     return x, y
 
 
+def image(path, name):
+    """The bytes of an image file of the workbook, by the name Shape.image gives; None when there is none."""
+    with zipfile.ZipFile(path) as z:
+        full = "xl/media/" + posixpath.basename(name)
+        return z.read(full) if full in z.namelist() else None
+
+
 def _over(z, part, pg, place):
     """The drawing of a sheet: each anchored thing, with the box its anchor gives (place(anchor) -> box or None)."""
     dr = next((t for ty, t in _rels(z, part).values() if ty == "drawing"), None)
     if not dr:
         return
+    images = {rid: posixpath.basename(target) for rid, (kind, target) in _rels(z, dr).items() if kind == "image"}
 
     def walk(el, m, top, box):
         n = _local(el)
@@ -179,7 +188,8 @@ def _over(z, part, pg, place):
             pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, geometry="chart" if el.find(".//{http://schemas.openxmlformats.org/drawingml/2006/chart}chart") is not None else None))
             return
         if n == "pic":
-            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top))
+            blip = el.find(f".//{A}blip")
+            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None))
             return
         geom = _child(sp, "prstGeom")
         geometry = geom.get("prst") if geom is not None else ("custom" if _child(sp, "custGeom") is not None else None)

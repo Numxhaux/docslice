@@ -58,6 +58,29 @@ class Reading(unittest.TestCase):
         self.assertEqual(c.ys[2] - c.ys[1], 40.0)
 
 
+    def test_a_picture_over_the_cells_names_its_image_file(self):
+        rels = lambda body: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{body}</Relationships>'
+        xdr, a = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing", "http://schemas.openxmlformats.org/drawingml/2006/main"
+        parts = {
+            "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="図" sheetId="1" r:id="rId1"/></sheets></workbook>',
+            "xl/_rels/workbook.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/>'),
+            "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>図</t></is></c></row></sheetData></worksheet>',
+            "xl/worksheets/_rels/sheet1.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/drawing" Target="../drawings/drawing1.xml"/>'),
+            "xl/drawings/_rels/drawing1.xml.rels": rels(f'<Relationship Id="rId7" Type="{REL}/image" Target="../media/image3.png"/>'),
+            "xl/drawings/drawing1.xml": f'<xdr:wsDr xmlns:xdr="{xdr}" xmlns:a="{a}" xmlns:r="{REL}"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>'
+                                        '<xdr:ext cx="95250" cy="95250"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="5" name="p"/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId7"/></xdr:blipFill><xdr:spPr/></xdr:pic></xdr:oneCellAnchor></xdr:wsDr>',
+            "xl/media/image3.png": "png",
+            "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="ＭＳ Ｐゴシック"/></font></fonts><borders><border/></borders><cellXfs><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>',
+        }
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "t.xlsx")
+            with zipfile.ZipFile(path, "w") as z:
+                for name, body in parts.items():
+                    z.writestr(name, body)
+            self.assertEqual([(p.kind, p.image) for p in xlsx.page(path, 1).shapes], [("picture", "image3.png")])
+            self.assertEqual((xlsx.image(path, "image3.png"), xlsx.image(path, "none.png")), (b"png", None))
+
+
 class Placing(unittest.TestCase):
     def test_a_ruled_block_is_a_table_and_single_cells_are_lines(self):
         c = cells({(0, 0): "題名", (2, 0): "氏名", (2, 1): "山田", (3, 0): "住所", (3, 1): "東京"}, ruled=[(2, 0), (2, 1), (3, 0), (3, 1)])
@@ -102,6 +125,35 @@ class Placing(unittest.TestCase):
         got = sheet.place(page(c, [Shape(id="2", box=[10, 30, 200, 80], kind="picture", geometry="chart")]), {"areas": [{"range": "A1:F7", "kind": "figure", "label": "推移"}]}, None, 1)
         self.assertIn("![推移](area_1.png)", got.markdown)
         self.assertEqual(([d["id"] for d in got.doubts], got.areas[0].pictured), (["charts"], True))
+
+
+    def flow_page(self):
+        """Columns 住民 | 窓口 headed by cells, a step in each tied by an arrow, and a second arrow whose far end reaches nothing."""
+        c = cells({(0, 0): "住民", (0, 1): "窓口"}, ruled=[(r, col) for r in range(6) for col in (0, 1)])
+        step = lambda i, x, y, t: Shape(id=i, box=[x, y, 40, 12], kind="shape", text=t, geometry="roundRect")
+        lines = [Line(id="8", box=[0, 0, 0, 0], ends=[(50, 50), (70, 90)], connects=["1", "2"], arrow=(False, True)),
+                 Line(id="9", box=[0, 0, 0, 0], ends=[(90, 96), (200, 110)], connects=["2", None], arrow=(False, True))]
+        return page(c, [step("1", 10, 44, "出す"), step("2", 70, 84, "受ける")], lines)
+
+    def test_a_flow_over_cells_is_read_with_the_lanes_its_cells_head(self):
+        hint = {"areas": [{"range": "A1:B6", "kind": "flow", "label": "流れ"}]}
+        got = sheet.place(self.flow_page(), hint)
+        a = got.areas[0]
+        self.assertEqual([(l["name"], l["start"], l["end"]) for l in a.flow.structure["lanes"]], [("住民", 0, 60), ("窓口", 60, 120)])
+        self.assertEqual([(n["name"], n["lane"]) for n in a.flow.structure["nodes"]], [("出す", "住民"), ("受ける", "窓口")])
+        for said in ("| 住民 | 窓口 |", "![流れ](area_1.png)", '  subgraph lane1["住民"]', '    n1["出す"]', "  n1 --> n2"):  # the cells, the picture, then the flow
+            self.assertIn(said, got.markdown)
+        self.assertEqual(([d["id"] for d in got.doubts], got.doubts[0]["choices"], got.doubts[0]["options"][0]["value"]), (["flow-1-e9b"], ["accept", "set", "all"], "A=-"))
+        answered = sheet.place(self.flow_page(), hint, {"flow-1-e9b": {"choice": "set", "value": "A=-"}})
+        self.assertEqual((answered.doubts, answered.settled, answered.answers_not_applied), ([], ["flow-1-e9b"], []))
+        drawn = sheet.place(self.flow_page(), hint, None, 0, {"flow": ["picture", "steps", "redraw"]}).markdown
+        self.assertIn("1. 【住民】出す", drawn)
+        self.assertIn("](flow_1.svg)", drawn)
+
+    def test_a_flow_with_no_tied_line_is_doubted(self):
+        c = cells({(0, 0): "住民"})
+        got = sheet.place(page(c, [Shape(id="1", box=[10, 44, 40, 12], kind="shape", text="出す")]), {"areas": [{"range": "A1:B6", "kind": "flow"}]})
+        self.assertEqual([(d["id"], d["shows"]) for d in got.doubts], [("kind-1", "図形に結ばれた線がありません")])
 
 
 class Facts(unittest.TestCase):

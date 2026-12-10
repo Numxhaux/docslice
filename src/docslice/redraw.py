@@ -8,6 +8,7 @@ from html import escape
 
 COLOR = dict(file="#111827", position="#B45309", unsettled="#DC2626")
 LANE = "#F3F4F6"
+BRACKETS = ("leftBracket", "rightBracket", "leftBrace", "rightBrace")
 
 
 def _lines_of(name, width, size):
@@ -46,15 +47,27 @@ def svg(structure, box, title="", images=None):
            '<defs>' + "".join(f'<marker id="a-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
                               f'<path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>' for k, c in COLOR.items()) + '</defs>',
            f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{h + foot:.1f}" fill="#ffffff"/>']
+    lane = {ln["id"]: ln for ln in structure["lanes"]}
+    full = lambda ln: (full(lane[ln["within"]]) + " / " if ln["within"] else "") + ln["name"]
     for ln in structure["lanes"]:
+        if any(o["within"] == ln["id"] for o in structure["lanes"]):  # drawn through the lanes within it, each named with it
+            continue
         a, b = ln["start"], ln["end"]
         if ln["runs"] == "across":
             out.append(f'<rect x="{x0 + 2:.1f}" y="{a:.1f}" width="{w - 4:.1f}" height="{b - a:.1f}" fill="{LANE}" stroke="#9CA3AF" stroke-width="0.6"/>')
-            out.append(_text(x0 + 6, a + 8, [ln["name"]], 9, "#374151", "start"))
+            out.append(_text(x0 + 6, a + 8, [full(ln)], 9, "#374151", "start"))
         else:
             out.append(f'<rect x="{a:.1f}" y="{y0 + 2:.1f}" width="{b - a:.1f}" height="{h - 4:.1f}" fill="{LANE}" stroke="#9CA3AF" stroke-width="0.6"/>')
-            out.append(_text((a + b) / 2, y0 + 9, [ln["name"]], 9, "#374151"))
+            out.append(_text((a + b) / 2, y0 + 9, [full(ln)], 9, "#374151"))
+    for (ax, ay), (bx, by) in structure["lane_lines"]:
+        out.append(f'<line x1="{ax:.1f}" y1="{ay:.1f}" x2="{bx:.1f}" y2="{by:.1f}" stroke="#9CA3AF" stroke-width="0.6"/>')
     by_id = {n["id"]: n for n in structure["nodes"]}
+
+    def picture(im):
+        kind = "jpeg" if im["name"].lower().endswith((".jpg", ".jpeg")) else im["name"].rsplit(".", 1)[-1].lower()
+        ix, iy, iw, ih = im["box"]
+        return f'<image x="{ix:.1f}" y="{iy:.1f}" width="{iw:.1f}" height="{ih:.1f}" href="data:image/{kind};base64,{base64.b64encode((images or {})[im["name"]]).decode()}"/>'
+
     tied = {i for ln in structure["lines"] for i in (ln["from"], ln["to"]) if i}
     for ln in structure["lines"]:
         pts = ln["points"]
@@ -76,16 +89,26 @@ def svg(structure, box, title="", images=None):
             wide = max(sum(7 if ord(c) > 0x2E7F else 3.9 for c in r) for r in rows)
             out.append(f'<rect x="{mx - wide / 2 - 1:.1f}" y="{my - len(rows) * 4.4:.1f}" width="{wide + 2:.1f}" height="{len(rows) * 8.8:.1f}" fill="#ffffff" fill-opacity="0.85"/>')
             out.append(_text(mx, my, rows, 7, COLOR[ln["label_basis"] or "file"]))
+    over = []  # drawn last: a mark laid on a box shows on it
     for n in structure["nodes"]:
-        if not n["name"] and n["id"] not in tied:
+        if not n["name"] and n["id"] not in tied:  # nothing says what it is: only its images are drawn, where the file has them
+            over += [picture(im) for im in n.get("drawn_with", {}).get("images", []) if (images or {}).get(im["name"])]
             continue
         bx, by, bw, bh = n["box"]
         bw, bh = max(bw, 4), max(bh, 4)
         cx, cy, color, shape = bx + bw / 2, by + bh / 2, COLOR[n["basis"]], n["shape"]
         thin = min(n["box"][2], n["box"][3]) < 6  # a bracket or a rule: only its name is drawn
         frame = f'fill="#ffffff" stroke="{COLOR["file"]}" stroke-width="0.9"'
+        with_ = n.get("drawn_with", {})
+        bracket = next((g for g in with_.get("shapes", []) if g in BRACKETS), None)
+        shown = [im for im in with_.get("images", []) if (images or {}).get(im["name"])]
         if thin:
             pass
+        elif bracket:  # open on the side it brackets
+            ax, zx = (bx + bw, bx) if bracket.startswith("left") else (bx, bx + bw)
+            out.append(f'<path d="M{ax:.1f},{by:.1f} H{zx:.1f} V{by + bh:.1f} H{ax:.1f}" fill="none" stroke="{COLOR["file"]}" stroke-width="0.9"/>')
+        elif shape == "絵" and len(shown) == len(with_.get("images", [])) and shown:
+            pass  # its images are drawn: they are the box
         elif shape == "分岐":
             out.append(f'<polygon points="{cx:.1f},{by:.1f} {bx + bw:.1f},{cy:.1f} {cx:.1f},{by + bh:.1f} {bx:.1f},{cy:.1f}" {frame}/>')
         elif shape == "丸":
@@ -96,13 +119,8 @@ def svg(structure, box, title="", images=None):
                        f'a{bw / 2:.1f},{r:.1f} 0 0 0 {bw:.1f},0" {frame}/>')
         elif shape != "文字":
             out.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="3" {frame}/>')
-        for im in n.get("drawn_with", {}).get("images", []):
-            data = (images or {}).get(im["name"])
-            if data:
-                kind = "jpeg" if im["name"].lower().endswith((".jpg", ".jpeg")) else im["name"].rsplit(".", 1)[-1].lower()
-                ix, iy, iw, ih = im["box"]
-                out.append(f'<image x="{ix:.1f}" y="{iy:.1f}" width="{iw:.1f}" height="{ih:.1f}" href="data:image/{kind};base64,{base64.b64encode(data).decode()}"/>')
-        name = n["name"] or ("" if n.get("drawn_with", {}).get("images") and images else "（名前なし）")
+        out += [picture(im) for im in shown]
+        name = n["name"] or ("" if shown or bracket or shape == "丸" else "（名前なし）")  # a round mark needs no name
         inside = shape in ("図形", "データ") and bw >= 40 and bh >= 16 and not thin or shape == "文字"
         at = n.get("name_box")
         if at and not (inside and at[0] >= bx - 2 and at[1] >= by - 2 and at[0] + at[2] <= bx + bw + 2 and at[1] + at[3] <= by + bh + 2):
@@ -112,6 +130,7 @@ def svg(structure, box, title="", images=None):
         else:  # a small mark (a start, an end, a branch, a sheet of paper): its name goes under it
             rows = _lines_of(name, 80, 7)
             out.append(_text(cx, by + bh + 6 + (len(rows) - 1) * 4.2, rows, 7, color))
+    out += over
     ly = y0 + h + foot / 2
     out.append(_text(x0 + 8, ly, [title], 8, "#374151", "start"))
     for k, (basis, says) in enumerate((("file", "ファイルに記録がある"), ("position", "位置から決めた"), ("unsettled", "決めきれていない"))):

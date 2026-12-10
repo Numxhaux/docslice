@@ -117,7 +117,7 @@ docslice arrange apply FILE WORK
 |---|---|
 | `WORK/document.md` | ページ順の文書 |
 | `WORK/arranged.md` | 順番と見出しを整えた文書。読むのはこれ |
-| `WORK/pN/flow_K.json` | フロー図の構造。レーン、箱、線と、それぞれがファイルの記録から決まったか（`file`）、位置から決めたか（`position`）、決めきれていないか（`unsettled`） |
+| `WORK/pN/flow_K.json` | フロー図の構造。レーン、箱、線と、それぞれがファイルの記録から決まったか（`file`）、位置から決めたか（`position`）、決めきれていないか（`unsettled`）。レーンの入れ子は `lanes` の `within`、箱のいるレーンは `nodes` の `lanes` |
 | `WORK/doubts.json` | 残っている怪しい所 |
 | `WORK/questions.html` | 残っている怪しい所に、人が答えるためのページ |
 | `WORK/flows.html` | フロー図ごとに、ファイルの絵と、読み取った構造から描き直した図を並べたページ。人が見比べる |

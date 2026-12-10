@@ -8,7 +8,7 @@
   docslice crop     FILE WORK PAGE RANGE  WORK/pN/crop_RANGE.png: the picture of that range alone, with the grid's names on it
   docslice build    FILE WORK [--pages] [--KIND PARTS ...]
                                            for each page with WORK/pN/areas.json: page.md, doubts.json, areas.png, area_K.png, doubt_ID.png,
-                                           and for a flow flow_K.json (what was read: lanes, boxes, lines, and how each was found)
+                                           and for a flow flow_K.json (what was read: lanes and the lane each is within, boxes and the lanes each is in, lines, and how each was found)
   docslice document FILE WORK             WORK/document.md (every page, in order), WORK/doubts.json (what is left to settle)
                                            and WORK/questions.html (the same doubts for a person: pick an answer or write freely, copy the answers)
                                            and WORK/flows.html (for a person: each flow's picture beside the flow drawn again from what was read)
@@ -43,7 +43,7 @@ areas.json is written by the agent, from the pictures and facts.json:
   {"cols": 12, "areas": [{"parts": [1, 2], "kind": "text", "label": "..."}, {"from": "B2", "to": "H5", "kind": "figure", "label": "..."}]}
   for a sheet, from grid.png, facts.md, look and find: {"areas": [{"range": "A3:N85", "kind": "table", "label": "..."}]}  (the sheet's own columns and rows)
 An area names numbered parts (parts.png, facts.json), or grid squares (grid.png; both ends included), or both.
-A named part goes to its area whole; everything else goes to the area it lies in. "omit": true on an area leaves what is in it out of the document. kind is one of title text table form figure flow image note other. flow is a figure whose lines are tied to its shapes: it is also written out as a Mermaid flowchart, each lane a group
+A named part goes to its area whole; everything else goes to the area it lies in. "omit": true on an area leaves what is in it out of the document. kind is one of title text table form figure flow image note other. flow is a figure whose lines are tied to its shapes, on a slide or over a sheet's cells: it is also written out as a Mermaid flowchart, each lane a group
 ("as": "steps" on the area writes numbered steps instead). What was read is kept as flow_K.json and drawn again as flow_K.svg.
 
 An option named after a kind says what the areas of that kind are written as, parts in the order given:

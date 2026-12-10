@@ -18,7 +18,7 @@ import html
 import re
 from dataclasses import dataclass, field
 
-from .place import PICTURE_KINDS
+from .place import PICTURE_KINDS, flow_of, parts_said
 from .sheetfacts import COL_GAP, ROW_GAP, band_end, cell_range, named, range_name
 
 LINE_KINDS = ("title", "text", "note")
@@ -39,6 +39,8 @@ class Area:
     written_as: str | None = None  # "lines" | "table"
     shown_too: bool = False  # its picture is written because the kind was said to have one, not because it holds one
     ruled: int = 0  # cells ruled on all four sides
+    flow: object = None  # for a flow: what was read from the shapes and lines over the cells, and from the cells that head its lanes
+    said_as: object = None  # what the agent said to write it as ("as")
     left_out = False
 
     @property
@@ -92,7 +94,7 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
     text = dict(s.text)
     cols, rows = named(s.xs, COL_GAP), named(s.ys, ROW_GAP)
     nc, nr = len(s.xs) - 1, len(s.ys) - 1
-    doubts, areas, applied = [], [], set()
+    doubts, areas, applied, refusals = [], [], set(), {}
     for k, a in enumerate(hint.get("areas") or []):
         said = cell_range(a.get("range", ""))
         if said is None:
@@ -104,7 +106,8 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
                                sheet=range_name(0, 0, nr - 1, nc - 1)))
             continue
         c2, r2 = min(band_end(cols, c2, nc), nc - 1), min(band_end(rows, r2, nr), nr - 1)
-        areas.append(Area(n=k + 1, kind=a.get("kind", ""), label=a.get("label", ""), said=said, rng=(min(r1, r2), min(c1, c2), r2, c2), omitted=bool(a.get("omit"))))
+        areas.append(Area(n=k + 1, kind=a.get("kind", ""), label=a.get("label", ""), said=said, rng=(min(r1, r2), min(c1, c2), r2, c2), omitted=bool(a.get("omit")),
+                          said_as=a.get("as")))
     by_n = {a.n: a for a in areas}
     for key, v in answers.items():
         a = by_n.get(int(key[5:])) if re.fullmatch(r"kind-\d+", key) else None
@@ -232,6 +235,15 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
         one_a_row = len({r for r, _ in a.cells}) == len(a.cells)
         if a.kind in PICTURE_KINDS and not a.parts:
             doubts.append(dict(id=f"kind-{a.n}", what="種類と中身が合わない", areas=[a.n], boxes=[], kind=a.kind, shows="セルの上に描かれた図形も画像もありません"))
+        elif a.kind == "flow":
+            as_said = (parts_said(a.said_as) or []) + (parts_said((forms or {}).get("flow")) or [])  # the area's own word comes first
+            a.flow, asked, used, refused = flow_of(page, a.n, a.box, next((p for p in as_said if p in ("steps", "mermaid")), None), answers,
+                                                   frozenset(p.id for b in areas if b is not a for p in b.parts))
+            applied |= used
+            refusals.update(refused)
+            doubts += asked
+            if a.flow is None:
+                doubts.append(dict(id=f"kind-{a.n}", what="種類と中身が合わない", areas=[a.n], boxes=[], kind=a.kind, shows="図形に結ばれた線がありません"))
         if a.kind == "table" and a.cells and not a.ruled and not one_a_row:
             doubts.append(dict(id=f"kind-{a.n}", what="種類と中身が合わない", areas=[a.n], boxes=[], kind=a.kind, shows=f"四方を罫線で囲まれたセルがありません（{len(a.cells)} 個中 0）"))
         if a.cells:
@@ -246,6 +258,10 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
             md.append("")
         if a.pictured:
             md.append(f"![{a.label or '領域 ' + str(a.n)}](area_{a.n}.png)\n")
+        if a.flow:
+            md += a.flow.lines + [""]
+            if "redraw" in as_said:
+                md.append(f"![{a.label or '領域 ' + str(a.n)}（読み取った構造から描いた図）](flow_{a.n}.svg)\n")
     parts += [(f"note{k + 1}", [note(p)]) for k, p in enumerate(by_place(tail))]
     md = []
     if (loose_cells or loose_parts) and not loose_omitted:
@@ -273,6 +289,7 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
         doubts.append(dict(id="missing", what="書いたはずの文字が、文書に見つからない", areas=[], boxes=[b for _, b in lost], count=len(lost), sample=[t[:30] for t, _ in lost[:5]]))
     settled = [dd["id"] for dd in doubts if answers.get(dd["id"], {}).get("choice") == "accept"]
     doubts = [dd for dd in doubts if dd["id"] not in settled]
+    settled += sorted(k for k in applied if k.startswith("flow-") and k not in settled)
     from .place import CHOICES
     for dd in doubts:
         dd["choices"] = list(CHOICES[dd["id"].split("-")[0]])
@@ -281,4 +298,4 @@ def place(page, hint, answers=None, charts_not_drawn=0, forms=None):
                  cells_not_found_in_the_document=sum(1 for v in kept if bare(v) not in flat),
                  shape_texts=len(notes), shape_texts_only_in_a_picture=len(in_pictures), shape_texts_not_found_in_the_document=len(gone),
                  shapes_in_no_area=len(loose_parts))
-    return Placement(areas=areas, doubts=doubts, markdown=doc, blocks=blocks, settled=settled, answers_not_applied=stale, text=tally)
+    return Placement(areas=areas, doubts=doubts, markdown=doc, blocks=blocks, settled=settled, answers_not_applied=stale, text=tally, refusals=refusals)

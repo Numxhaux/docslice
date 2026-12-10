@@ -1,8 +1,9 @@
 """A flow diagram as numbered steps, from what the file records: shapes, the lines tied to them, and lane headers.
 
 What the file does not record is filled in by position. Where it could not be settled the text carries ？; what one near candidate settled is counted (by_position) and not marked.
-Lanes are used when the page has them and left out when it does not.
+Lanes are used when the page has them and left out when it does not: headers in the layout, or boxes on the page (cells on a sheet) that lines part.
 """
+import bisect
 import itertools
 import math
 import types
@@ -27,6 +28,17 @@ class Node:
     shape: str = "図形"
     ids: set = field(default_factory=set)
     told: set = field(default_factory=set)  # ids of the shapes its name was read from
+
+
+@dataclass
+class Lane:
+    name: str
+    start: float
+    end: float
+    axis: int  # 1: a row, the flow runs across it; 0: a column, the flow runs down it
+    head: list  # the box of its header
+    within: object = None  # the lane whose header spans this one's
+    ids: frozenset = frozenset()  # the page's own shapes the header is made of; none for a header of the layout
 
 
 @dataclass
@@ -158,14 +170,24 @@ def _shown(s):
     return " ".join(t for t in (_text(p) for p in (s or "").split("\n")) if t)
 
 
-def _structure(bands, nodes, edges, run, lane, name, where):
-    """The flow as data. "basis" says how a name or an end was found: "file", "position" (one candidate was near) or "unsettled"."""
+def _structure(bands, parting, nodes, edges, run, lane, name, where):
+    """The flow as data. "basis" says how a name or an end was found: "file", "position" (one candidate was near) or "unsettled".
+    A lane is found by where its header is; "within" is the lane whose header spans it. "lanes" of a box are the innermost lanes its centre is in."""
     basis = lambda mark: {"＊": "position", "？": "unsettled"}.get(mark, "file")
     key = {id(n): f"n{k + 1}" for k, n in enumerate(nodes)}
     bare = lambda t: t.replace("＊", "").replace("？", "")
-    out = dict(lanes=[dict(name=t, start=round(lo, 1), end=round(hi, 1), runs="across" if axis == 1 else "down") for t, lo, hi, axis in bands], nodes=[], lines=[])
+    lid = {id(l): f"l{k + 1}" for k, l in enumerate(bands)}
+    depth = lambda l: 0 if l.within is None else 1 + depth(l.within)
+    out = dict(lanes=[dict(id=lid[id(l)], name=l.name, within=lid[id(l.within)] if l.within else None, start=round(l.start, 1), end=round(l.end, 1),
+                           runs="across" if l.axis == 1 else "down", header=[round(v, 1) for v in l.head]) for l in bands],
+               lane_lines=[[[round(x, 1), round(y, 1)] for x, y in ln.ends] for ln in parting], nodes=[], lines=[])
+
+    def lanes_of(n):
+        c = _centre(n.box)
+        at = [max((l for l in bands if l.axis == axis and l.start <= c[axis] <= l.end), key=depth, default=None) for axis in (0, 1)]
+        return [lid[id(l)] for l in at if l]
     for n in nodes:
-        out["nodes"].append(dict(id=key[id(n)], name=bare(name(n)) if n.name else "", shape=n.shape, lane=lane(n).strip("【】"),
+        out["nodes"].append(dict(id=key[id(n)], name=bare(name(n)) if n.name else "", shape=n.shape, lane=lane(n).strip("【】"), lanes=lanes_of(n),
                                  box=[round(v, 1) for v in n.box], basis=basis(n.mark)))
         mine = [where[i] for i in sorted(n.ids) if i in where]
         # what the file draws the box with: the preset shapes' names and the image files, for telling one symbol from another
@@ -187,26 +209,84 @@ def _structure(bands, nodes, edges, run, lane, name, where):
     return out
 
 
-def lanes(page, nodes):
-    """[(name, from, to, axis)] from the layout's header texts: two or more stacked beside the shapes (rows, axis 1),
-    and two or more side by side above them (columns, axis 0). A page may have either, both, or none."""
-    if not nodes or not page.backdrop_texts:
-        return []
-    left, top = min(_centre(n.box)[0] for n in nodes), min(_centre(n.box)[1] for n in nodes)
+def lanes(heads, left, top, heads_a_lane=lambda h, axis: True):
+    """Lanes from header texts [(box, text, shape ids, ...)]: two or more stacked left of `left` (rows, axis 1),
+    and two or more side by side above `top` (columns, axis 0). There may be either, both, or none.
+    A header that spans others, further from the shapes, is the lane those are within; it comes before them."""
     out, used = [], []
     for axis in (1, 0):
         edge = left if axis == 1 else top
-        heads = [(b, _text(t)) for b, t in page.backdrop_texts if b[1 - axis] + b[3 - axis] <= edge and not any(b is u for u in used)]
+        at = [h for h in heads if h[0][1 - axis] + h[0][3 - axis] <= edge and not any(h is u for u in used) and heads_a_lane(h, axis)]
         span = lambda b: (b[axis], b[axis] + b[2 + axis])
-        # a header that only groups others (it spans them, further from the shapes) is not a lane of its own
-        leaf = [(b, t) for b, t in heads if not any(o is not b and o[1 - axis] > b[1 - axis] and span(b)[0] - 1 <= span(o)[0] and span(o)[1] <= span(b)[1] + 1
-                                                    for o, _ in heads)]
-        leaf.sort(key=lambda h: span(h[0])[0])
+        spans = lambda b, o: o is not b and o[1 - axis] > b[1 - axis] and span(b)[0] - 1 <= span(o)[0] and span(o)[1] <= span(b)[1] + 1
+        leaf = sorted((h for h in at if not any(spans(h[0], o[0]) for o in at)), key=lambda h: span(h[0])[0])
         apart = all(span(p[0])[1] <= span(q[0])[0] + 1 for p, q in zip(leaf, leaf[1:]))
-        if len(leaf) >= 2 and apart:
-            out += [(t, span(b)[0], span(b)[1], axis) for b, t in leaf]
-            used += [b for b, _ in heads]
+        if len(leaf) < 2 or not apart:
+            continue
+        made = {}
+
+        def lane_of(h):
+            if id(h) not in made:
+                over = max((p for p in at if spans(p[0], h[0])), key=lambda p: p[0][1 - axis], default=None)
+                within = lane_of(over) if over else None  # made first, so that it is listed first
+                made[id(h)] = Lane(name=_text(h[1]), start=span(h[0])[0], end=span(h[0])[1], axis=axis, head=list(h[0]), within=within, ids=frozenset(h[2]))
+            return made[id(h)]
+
+        for h in leaf:
+            lane_of(h)
+        out += made.values()
+        used += at
     return out
+
+
+def _page_heads(shapes, tied):
+    """[(box, text, shape ids)] of what may head a lane on the page itself: a box with text that no line is tied to,
+    and a bare text laid over such a box that has no text of its own."""
+    loose = [s for s in shapes if s.kind == "shape" and not s.group and s.id not in tied]
+    heads = [(s.box, s.text, {s.id}) for s in loose if s.text and not s.frame_only]
+    holds = lambda b, pt: b[0] <= pt[0] <= b[0] + b[2] and b[1] <= pt[1] <= b[1] + b[3]
+    for s in loose:
+        if s.text and s.frame_only:
+            under = min((o for o in loose if not o.text and holds(o.box, _centre(s.box))), key=lambda o: o.box[2] * o.box[3], default=None)
+            if under is not None:
+                heads.append((under.box, s.text, {s.id, under.id}))
+    return heads
+
+
+def _cell_heads(cells, inside):
+    """[(box, text, (), (r1, c1, r2, c2))] of a sheet's cells that may head a lane: a cell with text, ruled on all four sides."""
+    heads = []
+    for at, text in (cells.text.items() if cells else ()):
+        r1, c1, r2, c2 = cells.extent(*at)
+        r2, c2 = min(r2, len(cells.ys) - 2), min(c2, len(cells.xs) - 2)
+        ruled = all(cells.has(r1, c, "top") and cells.has(r2, c, "bottom") for c in range(c1, c2 + 1)) and all(cells.has(r, c1, "left") and cells.has(r, c2, "right") for r in range(r1, r2 + 1))
+        if ruled and inside(_centre(cells.box(r1, c1, r2, c2))):
+            heads.append((cells.box(r1, c1, r2, c2), text, (), (r1, c1, r2, c2)))
+    return heads
+
+
+def _ruled_on(cells, extent, axis, at):
+    """Whether a rule runs on from the header cell along an edge of its lane, unbroken, as far as `at` px, among the flow's shapes."""
+    r1, c1, r2, c2 = extent
+    k = bisect.bisect_right(cells.ys if axis == 0 else cells.xs, at) - 1
+    if axis == 0:
+        return k > r2 and any(all(cells.has(r, c, side) for r in range(r2 + 1, k + 1)) for c, side in ((c1, "left"), (c2, "right")))
+    return k > c2 and any(all(cells.has(r, c, side) for c in range(c2 + 1, k + 1)) for r, side in ((r1, "top"), (r2, "bottom")))
+
+
+def _parts_lanes(ln, bands):
+    """Whether a line draws the lanes: straight, with no arrow, tied to nothing, and either along the edge of a lane or across all of them."""
+    if any(ln.arrow) or any(ln.connects) or len(ln.path or ln.ends) != 2:
+        return False
+    a, b = ln.ends
+    for axis in {l.axis for l in bands}:
+        mine = [l for l in bands if l.axis == axis]
+        if abs(a[axis] - b[axis]) <= SAME and any(abs(a[axis] - v) <= NEAR for l in mine for v in (l.start, l.end)):
+            return True
+        lo, hi = min(l.start for l in mine), max(l.end for l in mine)
+        if abs(a[1 - axis] - b[1 - axis]) <= SAME and min(a[axis], b[axis]) <= lo + NEAR and max(a[axis], b[axis]) >= hi - NEAR:
+            return True
+    return False
 
 
 def _mermaid(nodes_in_order, edges, run, has_arrow, name, lane=lambda n: ""):
@@ -272,6 +352,24 @@ def build(page, box, form=None, answers=None, others=frozenset()):
     if not tied:
         return None
     path = lambda ln: ln.path or ln.ends
+
+    # lanes drawn on the page itself: their headers are not boxes of the flow, and the lines that part them are not lines of it
+    drawn = [_centre(s.box) for s in shapes if s.id in tied]
+    past = (min(c[1] for c in drawn), min(c[0] for c in drawn)) if drawn else (0, 0)  # by axis: where the flow's own shapes begin
+
+    def parted(h, axis):
+        """A box heads a lane only when a line along an edge of the lane runs on among the flow's shapes: a line of the page, or a rule of the sheet's cells."""
+        if len(h) > 3:
+            return _ruled_on(page.cells, h[3], axis, past[axis])
+        edges = (h[0][axis], h[0][axis] + h[0][2 + axis])
+        return any(not any(ln.arrow) and not any(ln.connects) and len(path(ln)) == 2 and abs(ln.ends[0][axis] - ln.ends[1][axis]) <= SAME
+                   and min(abs(ln.ends[0][axis] - v) for v in edges) <= NEAR and max(ln.ends[0][1 - axis], ln.ends[1][1 - axis]) > past[axis] for ln in links)
+
+    own = lanes(_page_heads(shapes, tied) + _cell_heads(page.cells, inside), past[1], past[0], parted) if drawn else []
+    heading = {i for l in own for i in l.ids}
+    shapes = [s for s in shapes if s.id not in heading]
+    parting = [ln for ln in links if own and _parts_lanes(ln, own)]
+    links = [ln for ln in links if not any(ln is p for p in parting)]
 
     # a group, or a shape on its own, is one node; a bare text no line is tied to is a free text until a line end lands on it
     # a group that holds several shapes lines are tied to is a drawing of many nodes, not one node
@@ -443,7 +541,9 @@ def build(page, box, form=None, answers=None, others=frozenset()):
         near_it = [f for f in free if _between(f.box, n.box) <= TOUCH]
         over_shape = lambda fs: len(fs) == len(near_it) or all(_between(f.box, n.box) == 0 and f.box[2] * f.box[3] <= n.box[2] * n.box[3] for f in fs)
         # texts written over the shape and on no line are its name, all of them; failing that, one over it or beside it and on no line
-        written = sorted((f for f in near_it if over(f) and id(f) not in on_a_line), key=lambda f: (f.box[1], f.box[0]))
+        # (a line that ends at the shape runs under the frame of a text written over it: that text is still the shape's, not the line's)
+        leaves = lambda f: all(any(m is n for m, _ in e["ends"]) for e, d in zip(edges, off_line(f)) if d <= ON_LINE)
+        written = sorted((f for f in near_it if over(f) and (id(f) not in on_a_line or leaves(f))), key=lambda f: (f.box[1], f.box[0]))
         if written:
             n.shown = " ".join(_shown(f.text) for f in written)
             n.name, n.mark = "".join(_text(f.text) for f in written), "＊" if over_shape(written) else "？"
@@ -518,12 +618,14 @@ def build(page, box, form=None, answers=None, others=frozenset()):
     for n in sorted([n for n in steps if not any(run(e)[1] is n for e in seq)], key=pos) + sorted(steps, key=pos):
         walk(n)
     no = {id(n): k + 1 for k, n in enumerate(order)}
-    bands = lanes(page, nodes)
+    laid = [(b, t, ()) for b, t in page.backdrop_texts] if nodes else []
+    bands = lanes(laid, min((_centre(n.box)[0] for n in nodes), default=0), min((_centre(n.box)[1] for n in nodes), default=0)) + own
+    inner = [l for l in bands if not any(o.within is l for o in bands)]  # a lane that others are within is said through them
 
     def lane(n):
         """【column｜row】, each only when the page has lanes that way."""
         c = _centre(n.box)
-        got = [next((name for name, lo, hi, axis in bands if axis == want and lo <= c[axis] <= hi), "レーンの外") for want in (0, 1) if any(b[3] == want for b in bands)]
+        got = [next((l.name for l in inner if l.axis == want and l.start <= c[want] <= l.end), "レーンの外") for want in (0, 1) if any(l.axis == want for l in inner)]
         return f"【{'｜'.join(got)}】" if got else ""
 
     def name(n, mark=""):
@@ -592,7 +694,7 @@ def build(page, box, form=None, answers=None, others=frozenset()):
             if isinstance(v, dict):
                 return {k: clean(x) for k, x in v.items()}
             return [clean(x) for x in v] if isinstance(v, list) else v
-        return Flow(structure=_structure(bands, nodes, edges, run, lane, name, {s.id: s for s in page.shapes}), lines=clean(md), steps=len(order), by_position=body.count("＊"), unsettled=unsettled, boxes=spots, asks=clean(questions()), applied=applied,
+        return Flow(structure=_structure(bands, parting, nodes, edges, run, lane, name, {s.id: s for s in page.shapes}), lines=clean(md), steps=len(order), by_position=body.count("＊"), unsettled=unsettled, boxes=spots, asks=clean(questions()), applied=applied,
                     refused=refused, other_unsettled=max(0, unsettled - counts["asked"]), not_in_file=counts["new"],
                     other_boxes=[b for b in spots if not any(b is a for a in asked_spots)])
 
