@@ -594,6 +594,15 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
     for ln, k in pending:
         far = by_line[id(ln)]["ends"][1 - k][0]
         by_line[id(ln)]["ends"][k] = open_end(ln, k, far if isinstance(far, Node) else None)
+    # a text written wholly inside a named box that holds no other box is part of that box's name
+    inside = lambda b, c: c[0] <= b[0] and c[1] <= b[1] and b[0] + b[2] <= c[0] + c[2] and b[1] + b[3] <= c[1] + c[3]
+    leaves = [n for n in nodes if n.name and not any(m is not n and inside(m.box, n.box) for m in nodes)]
+    for f in list(free):
+        host = min((n for n in leaves if inside(f.box, n.box)), key=lambda n: n.box[2] * n.box[3], default=None)
+        if host:
+            host.name, host.shown = f"{host.name} {_text(f.text)}", f"{host.shown or host.name}\n{_shown(f.text)}"
+            host.told.add(f.id)
+            free.remove(f)
     for f in list(free):
         near = sorted(zip(off_line(f), range(len(edges))))
         if near and near[0][0] <= LABEL:

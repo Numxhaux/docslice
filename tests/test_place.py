@@ -241,6 +241,16 @@ class FlowSteps(unittest.TestCase):
         self.assertEqual(len(st["nodes"]), 3)  # the two small boxes go into their named boxes; the store of data stays a step
         self.assertIn(("申請者", "IDプロバイダ"), [(name[ln["from"]], name[ln["to"]]) for ln in st["lines"]])
 
+    def test_a_text_inside_a_box_with_no_box_inside_it_is_part_of_that_box_not_a_label(self):
+        from docslice import flow
+        box = lambda i, x, y, w, h, text, frame_only=False: Shape(id=i, box=[x, y, w, h], kind="shape", text=text, geometry="rect", frame_only=frame_only)
+        shapes = [box("1", 100, 100, 300, 150, "身元確認"), box("2", 200, 140, 180, 80, "属性情報で識別する", True),
+                  box("3", 100, 400, 300, 60, "受付"), box("4", 260, 300, 60, 30, "登録", True)]
+        line = Line(id="11", box=[0, 0, 1, 1], ends=[(250, 250), (250, 400)], connects=["1", "3"], arrow=(False, True))
+        st = flow.build(page(shapes=shapes, lines=[line]), [0, 0, 1000, 500], "mermaid", None).structure
+        self.assertEqual(sorted(n["name"] for n in st["nodes"]), ["受付", "身元確認 属性情報で識別する"])
+        self.assertEqual([ln["label"] for ln in st["lines"]], ["登録"])
+
     def test_the_structure_says_how_each_end_was_found_and_is_drawn_again(self):
         from docslice import redraw
         f = self.steps("steps")
