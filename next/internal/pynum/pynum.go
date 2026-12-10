@@ -56,3 +56,31 @@ func Sum(items []float64) float64 {
 func Fixed(f float64, digits int) string {
 	return strconv.FormatFloat(f, 'f', digits, 64)
 }
+
+// FloorDiv divides as Python's // does on floats: the whole number at or below the exact quotient.
+func FloorDiv(a, b float64) float64 {
+	mod := math.Mod(a, b)
+	div := (a - mod) / b
+	if mod != 0 && (b < 0) != (mod < 0) {
+		div--
+	}
+	if div == 0 {
+		return math.Copysign(0, a/b)
+	}
+	floor := math.Floor(div)
+	if div-floor > 0.5 {
+		floor++
+	}
+	return floor
+}
+
+// CeilDiv is -(-a // b): the whole number at or above the exact quotient.
+func CeilDiv(a, b float64) int {
+	return int(-FloorDiv(-a, b))
+}
+
+// Round rounds to a count of digits after the point, as Python's round does.
+func Round(f float64, digits int) float64 {
+	r, _ := strconv.ParseFloat(strconv.FormatFloat(f, 'f', digits, 64), 64)
+	return r
+}

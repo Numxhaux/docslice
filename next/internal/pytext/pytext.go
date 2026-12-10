@@ -15,3 +15,26 @@ func isSpace(r rune) bool {
 func Strip(s string) string {
 	return strings.TrimFunc(s, isSpace)
 }
+
+// Flat writes text on one line: each run of white space as one space, none at the ends, and at most n characters.
+func Flat(s string, n int) string {
+	runes := []rune(Strip(strings.Join(strings.FieldsFunc(s, isSpace), " ")))
+	if len(runes) > n {
+		runes = runes[:n]
+	}
+	return string(runes)
+}
+
+// Bare returns text without its white space.
+func Bare(s string) string {
+	return strings.Join(strings.FieldsFunc(s, isSpace), "")
+}
+
+// First returns at most the first n characters of text.
+func First(s string, n int) string {
+	runes := []rune(s)
+	if len(runes) > n {
+		runes = runes[:n]
+	}
+	return string(runes)
+}
