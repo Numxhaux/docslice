@@ -98,7 +98,7 @@ func TestPptxPage(t *testing.T) {
 			{ID: "52", Box: box(700, 600, 200, 40), Ends: [2]model.Point{pt(700, 640), pt(900, 600)}, Path: []model.Point{pt(700, 640), pt(900, 600)}},
 		},
 		PageNumberBoxes: []model.Box{box(904, 667.3333333333334, 288, 38.333333333333336), box(10, 667.3333333333334, 50, 20)},
-		Backdrop:        []model.Box{box(1, 2, 100, 30), box(0, 680, 1280, 1), box(100, 640, 200, 40)},
+		Backdrop:        []model.Box{box(1, 2, 100, 30), box(0, 680, 1280, 1), box(10, 0, 1, 10), box(100, 640, 200, 40)},
 		BackdropTexts:   []model.BoxText{{Box: box(1, 2, 100, 30), Text: "CompanyLtd"}, {Box: box(110, 640, 100, 40), Text: "Footer"}},
 	}
 	comparePages(t, pg, want)
