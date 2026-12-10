@@ -381,13 +381,14 @@ def place(page, drawn_lines, hint, answers=None, forms=None):
         elif put(item, t.box) is None:
             loose.append(item)
     for s in page.shapes:
-        if s.frame_only or s.box[2] * s.box[3] <= 0 or not on_page(s.box):
+        seen = s.turned or s.box  # where it lies on the page: an area's box is what it covers
+        if s.frame_only or seen[2] * seen[3] <= 0 or not on_page(seen):
             continue
         if s.id in home:
             a = by_n[home[s.id]]
-            a.boxes.append(s.box)
+            a.boxes.append(seen)
         else:
-            a = put(None, s.box)
+            a = put(None, seen)
         if a is None:
             loose_parts.append(s)
         elif s.kind == "picture":

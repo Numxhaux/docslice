@@ -66,6 +66,12 @@ class Place(unittest.TestCase):
         self.assertIn("![下の図](area_2.png)", md)
         self.assertNotIn("箱", md)
 
+    def test_a_turned_shape_stretches_its_area_by_what_it_covers_once_turned(self):
+        # a tall arrow turned a quarter covers 200-400 across and 380-420 down
+        pg = page(shapes=[Shape(id="1", box=[280, 300, 40, 200], turned=[200, 380, 200, 40], kind="shape", geometry="circularArrow")])
+        placed = place(pg, [], HINT)
+        self.assertEqual(placed.areas[1].box, [200, 380, 200, 40])
+
     def test_table_is_written_from_the_file_and_its_drawn_lines_are_dropped(self):
         pg = page(tables=[Table(box=[0, 0, 900, 100], rows=[["名前", "値"], ["a|b", "1"]])])
         hint = {"cols": 10, "areas": [{"from": "A1", "to": "J2", "kind": "table", "label": ""}]}

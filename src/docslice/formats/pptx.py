@@ -121,6 +121,17 @@ def _path(box, xfrm, geometry, adjust):
     return out
 
 
+def _turned(box, xfrm):
+    """The box a shape covers once turned by its rotation, about its centre; None when the turn leaves the box as it is."""
+    rad = math.radians(int(xfrm.get("rot", 0)) / 60000) if xfrm is not None else 0
+    if not rad or math.sin(rad) == 0:
+        return None
+    c, s = abs(math.cos(rad)), abs(math.sin(rad))
+    w, h = box[2] * c + box[3] * s, box[2] * s + box[3] * c
+    cx, cy = box[0] + box[2] / 2, box[1] + box[3] / 2
+    return [cx - w / 2, cy - h / 2, w, h]
+
+
 def image(path, name):
     """The bytes of an image file of the presentation, by the name Shape.image gives; None when there is none."""
     with zipfile.ZipFile(path) as z:
@@ -187,7 +198,7 @@ def page(path, number):
         geometry = geom.get("prst") if geom is not None else ("custom" if _child(sp, "custGeom") is not None else None)
         if n == "pic":
             blip = el.find(f".//{A}blip")
-            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None))
+            pg.shapes.append(Shape(id=ident, box=box, turned=_turned(box, xf), kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None))
             return
         if xf is not None and (n == "cxnSp" or geometry in LINE_GEOMETRIES):
             ln = _child(sp, "ln")
@@ -215,7 +226,7 @@ def page(path, number):
         ln = _child(sp, "ln")
         filled = paint(sp) or _child(sp, "noFill") is None and ref("fillRef")
         outlined = paint(ln) or _child(ln, "noFill") is None and ref("lnRef")
-        pg.shapes.append(Shape(id=ident, box=box, kind="shape", text=text, geometry=geometry, group=top,
+        pg.shapes.append(Shape(id=ident, box=box, turned=_turned(box, xf), kind="shape", text=text, geometry=geometry, group=top,
                                frame_only=bool(text) and (not filled and not outlined or ph is not None and geometry is None)))
         pg.paragraphs += [Paragraph(frame=box, text=t, level=lvl, owner=ident) for t, lvl, _ in paras]
 
