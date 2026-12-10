@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	"github.com/marromugi/docslice/internal/pynum"
 	"math"
 	"os"
 	"path/filepath"
@@ -72,7 +73,7 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 		}
 		fit := math.Min(1, math.Min(pageWidth/w, pageHeight/h))
 		doc := filepath.Join(folder, strconv.Itoa(k)+".fodg")
-		text := fmt.Sprintf(fodg, pyFloat(w*fit), pyFloat(h*fit), base64.StdEncoding.EncodeToString(emfs[name]))
+		text := fmt.Sprintf(fodg, pynum.Repr(w*fit), pynum.Repr(h*fit), base64.StdEncoding.EncodeToString(emfs[name]))
 		if err := os.WriteFile(doc, []byte(text), 0o644); err != nil {
 			return nil, err
 		}
@@ -98,14 +99,4 @@ func EMFPictures(emfs map[string][]byte, folder string, dpi float64) (map[string
 		os.Remove(l.doc)
 	}
 	return found, nil
-}
-
-// pyFloat writes a number as the first implementation wrote it into a drawing: the shortest digits that read back
-// the same, with ".0" after a whole number.
-func pyFloat(f float64) string {
-	s := strconv.FormatFloat(f, 'g', -1, 64)
-	if !strings.ContainsAny(s, ".eE") {
-		s += ".0"
-	}
-	return s
 }

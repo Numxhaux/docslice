@@ -5,6 +5,7 @@ import (
 
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/ooxml"
+	"github.com/marromugi/docslice/internal/pynum"
 )
 
 // noID is the id of a thing over a sheet that the file gives none.
@@ -147,23 +148,15 @@ func anchorCorner(c *model.Cells, e *ooxml.Node) (float64, float64) {
 
 // edge returns the left of column col and the top of row row, also beyond the cells in use.
 func edge(c *model.Cells, col, row int) (x, y float64) {
-	if col < len(c.Xs) {
-		x = c.Xs[col]
-	} else {
-		sum := 0.0
-		for i := len(c.Xs) - 1; i < col; i++ {
-			sum += c.WidthOf(i)
+	beyond := func(edges []float64, i int, step func(int) float64) float64 {
+		if i < len(edges) {
+			return edges[i]
 		}
-		x = c.Xs[len(c.Xs)-1] + sum
-	}
-	if row < len(c.Ys) {
-		y = c.Ys[row]
-	} else {
-		sum := 0.0
-		for i := len(c.Ys) - 1; i < row; i++ {
-			sum += c.HeightOf(i)
+		var steps []float64
+		for k := len(edges) - 1; k < i; k++ {
+			steps = append(steps, step(k))
 		}
-		y = c.Ys[len(c.Ys)-1] + sum
+		return edges[len(edges)-1] + pynum.Sum(steps)
 	}
-	return x, y
+	return beyond(c.Xs, col, c.WidthOf), beyond(c.Ys, row, c.HeightOf)
 }
