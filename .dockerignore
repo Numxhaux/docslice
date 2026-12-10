@@ -1,4 +1,7 @@
 .git
 .docslice
+.officedoc
+samples
+spike
 tests
 **/__pycache__
