@@ -97,10 +97,19 @@ class Canvas:
                 n += 16
 
     def line(self, a, b, color, width=3, dashed=False):
-        """A straight line from point a to point b (CSS pixels)."""
+        """A straight line from point a to point b (CSS pixels). Only the part on the picture is stepped along."""
         dx, dy = b[0] - a[0], b[1] - a[1]
         n = max(1, int(math.hypot(dx, dy)))
-        for k in range(n + 1):
+        lo, hi = 0.0, 1.0  # the part of the line, from a (0) to b (1), within the picture and a width around it
+        for d, p, edge in ((dx, a[0], -width), (-dx, -a[0], -(self.w / self.scale + width)), (dy, a[1], -width), (-dy, -a[1], -(self.h / self.scale + width))):
+            if d == 0:
+                if p < edge:
+                    return
+            elif d > 0:
+                lo = max(lo, (edge - p) / d)
+            else:
+                hi = min(hi, (edge - p) / d)
+        for k in range(math.floor(lo * n), math.ceil(hi * n) + 1):
             if dashed and k % 16 >= 10:
                 continue
             self.fill((a[0] + dx * k / n - width / 2, a[1] + dy * k / n - width / 2, width, width), color)

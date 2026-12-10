@@ -584,9 +584,8 @@ def cmd_document(args):
         left += [dict(dd, page=n, picture=f"p{n}/doubt_{dd['id']}.png") for dd in report["doubts"]]
         if os.path.exists(os.path.join(out, "areas.png")):
             doubtful = {k for dd in report["doubts"] for k in dd.get("areas", [])}
-            size = report.get("size")
-            at = lambda b: [round(b[0] / size[0], 4), round(b[1] / size[1], 4), round(b[2] / size[0], 4), round(b[3] / size[1], 4)] if b and size else None
-            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"], a["n"] in doubtful, at(a.get("box"))) for a in report["areas"]]))
+            drawable.append((n, f"p{n}/areas.png", [(a["n"], a["kind"], a["label"], a["n"] in doubtful, B.spot(a.get("box"), report.get("size")))
+                                                    for a in report["areas"]]))
         for a in report["areas"]:
             path = os.path.join(out, f"flow_{a['n']}.json")
             if os.path.exists(path):

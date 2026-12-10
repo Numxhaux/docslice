@@ -36,6 +36,13 @@ def where(page, box, cols, areas):
     return rng, named, over
 
 
+def spot(box, size):
+    """A box in page units as parts of the picture's width and height, or None without the box or the picture's size."""
+    if not box or not size:
+        return None
+    return [round(box[0] / size[0], 4), round(box[1] / size[1], 4), round(box[2] / size[0], 4), round(box[3] / size[1], 4)]
+
+
 RELATIONS = dict(on="付ける", refer="参照にする")  # what a box is to another box or area: a note on it; written apart, referred to from it
 
 
@@ -43,7 +50,7 @@ def relation(page, cols, areas, boxes, letter, rel, to):
     """{} for a box that says nothing of another, else {"as", "to", "to_range"}: to is a box's letter or an area's number."""
     if not rel and to is None:
         return {}
-    if rel not in RELATIONS:
+    if not isinstance(rel, str) or rel not in RELATIONS:
         raise ValueError(f"box {letter}: as is {rel!r}, not one of {', '.join(RELATIONS)}")
     if isinstance(to, str):
         there = next((b for b in boxes if b["letter"] == to and to != letter), None)
@@ -100,7 +107,7 @@ def html_page(pages, title):
            ".h.ne{right:-8px;top:-8px;cursor:nesw-resize}.h.sw{left:-8px;bottom:-8px;cursor:nesw-resize}"
            "ul.areas{margin:0 0 8px;padding:0;list-style:none;font-size:12px;color:#4B5563}ul.areas b{display:inline-block;min-width:22px;margin-right:4px;color:var(--c);border:2px solid var(--c);text-align:center;font-size:11px}"
            ".row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{display:inline-block;min-width:22px;text-align:center;color:#fff;background:var(--c);border-radius:4px}"
-           ".row select{font:inherit}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
+           ".row select{font:inherit}.row select.wanting{outline:2px solid #DC2626}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
            ".row button{background:#fff;color:#B91C1C;border-color:#FCA5A5;padding:2px 10px}.row button.move{color:#374151;border-color:#D1D5DB;padding:2px 8px}"
            ".row button:disabled{color:#D1D5DB;border-color:#E5E7EB;background:#fff}label.order{display:flex;gap:6px;align-items:center;margin:8px 0 0}"
            "label{display:block;margin:10px 0 2px;font-size:13px;color:#374151}"
@@ -150,6 +157,8 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
   const st = Object.assign({boxes: [], said: '', ordered: false, next: 0}, load(k));
   st.boxes.forEach(b => { if (b.id === undefined) b.id = ++st.next; });  // a box keeps its id when boxes are moved up or down; its letter does not
   const spots = JSON.parse(sec.dataset.areas);
+  const exists = to => to.startsWith('b:') ? st.boxes.some(o => 'b:' + o.id === to) : spots.some(a => 'a:' + a.n === to);
+  st.boxes.forEach(b => { if (b.to && !exists(b.to)) delete b.to; });  // saved before the page was built again, to what is gone
   const sheet = sec.querySelector('.sheet'), rows = sec.querySelector('.rows'), said = sec.querySelector('textarea.said');
   said.value = st.said;
   const ordered = sec.querySelector('input.ordered');
@@ -207,6 +216,7 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
       st.boxes.forEach((o, j) => { if (o !== b) to.add(new Option(`箱 ${letter(j)}`, 'b:' + o.id, false, b.to === 'b:' + o.id)); });
       spots.forEach(a => to.add(new Option(`領域 ${a.n}`, 'a:' + a.n, false, b.to === 'a:' + a.n)));
       to.disabled = !b.as;
+      if (b.as && !b.to) { to.classList.add('wanting'); to.title = '相手を選ばないと、この関係はコピーされない'; }
       rel.addEventListener('change', () => { if (rel.value) b.as = rel.value; else { delete b.as; delete b.to; } save(); draw(); });
       to.addEventListener('change', () => { if (to.value) b.to = to.value; else delete b.to; save(); draw(); });
       const swap = (j, text, name) => {
