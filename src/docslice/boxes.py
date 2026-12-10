@@ -74,7 +74,11 @@ def html_page(pages, title):
            ".sheet{position:relative;display:inline-block;max-width:100%;user-select:none;touch-action:none;cursor:crosshair;border:1px solid #E5E7EB}"
            ".sheet img{display:block;max-width:100%;pointer-events:none}"
            ".box{position:absolute;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);box-sizing:border-box}"
-           ".box.unsure{border-style:dashed}.box b{position:absolute;left:0;top:0;background:var(--c);color:#fff;font-size:12px;padding:0 5px}"
+           ".box{pointer-events:none}.box.unsure{border-style:dashed}"
+           ".box b{position:absolute;left:0;top:0;background:var(--c);color:#fff;font-size:12px;padding:0 5px;pointer-events:auto;cursor:move}"
+           ".box i.h{position:absolute;width:12px;height:12px;background:#fff;border:2px solid var(--c);box-sizing:border-box;pointer-events:auto}"
+           ".h.nw{left:-8px;top:-8px;cursor:nwse-resize}.h.se{right:-8px;bottom:-8px;cursor:nwse-resize}"
+           ".h.ne{right:-8px;top:-8px;cursor:nesw-resize}.h.sw{left:-8px;bottom:-8px;cursor:nesw-resize}"
            "ul.areas{margin:0 0 8px;padding-left:20px;font-size:12px;color:#4B5563}"
            ".row{display:flex;gap:8px;align-items:center;margin:6px 0}.row b{display:inline-block;min-width:22px;text-align:center;color:#fff;background:var(--c);border-radius:4px}"
            ".row select{font:inherit}.row input{flex:1;font:inherit;padding:4px 8px;border:1px solid #D1D5DB;border-radius:6px;min-width:0}"
@@ -91,7 +95,7 @@ def html_page(pages, title):
            f'<div id="kinds" role="group" aria-label="これから引く箱の種類">{kinds}</div></header>',
            '<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>',
            "<p>絵の上の枠と番号が、いまの領域。分け方が違う所は、上で種類を選んでから、絵の上をドラッグして箱を引く。"
-           "箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
+           "引いた箱は、左上の文字をドラッグすると動き、角をドラッグすると大きさが変わる。箱ごとに種類を変えたり、ひとことを書いたりできる。ページ全体については、下の欄に書く。"
            "書き終えたら、上のボタンでコピーして、エージェントに渡す。箱は、エージェントが絵を見て確かめる手がかりになる。</p>"]
     for number, picture, areas in pages:
         listed = "".join(f"<li>{n}: {escape(NAMES.get(kind, kind))} {escape(label)}</li>" for n, kind, label in areas)
@@ -106,6 +110,10 @@ _SCRIPT = """
 const key = document.body.dataset.key;
 const COLORS = JSON.parse(document.body.dataset.kinds), NAMES = JSON.parse(document.body.dataset.names);
 const letter = i => i < 26 ? String.fromCharCode(65 + i) : 'A' + String.fromCharCode(65 + i - 26);
+const CORNERS = ['nw', 'ne', 'sw', 'se'];
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+const round = v => Math.round(v * 10000) / 10000;
+const place = (e, s) => Object.assign(e.style, {left: s[0] * 100 + '%', top: s[1] * 100 + '%', width: s[2] * 100 + '%', height: s[3] * 100 + '%'});
 let kind = '?';
 document.querySelectorAll('#kinds button').forEach(b => b.addEventListener('click', () => {
   kind = b.dataset.kind;
@@ -125,8 +133,10 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
     st.boxes.forEach((b, i) => {
       const e = document.createElement('div');
       e.className = 'box' + (b.kind === '?' ? ' unsure' : '');
-      e.style.cssText = `--c:${COLORS[b.kind]};left:${b.at[0] * 100}%;top:${b.at[1] * 100}%;width:${b.at[2] * 100}%;height:${b.at[3] * 100}%`;
-      e.innerHTML = `<b>${letter(i)}</b>`;
+      e.dataset.i = i;
+      e.style.setProperty('--c', COLORS[b.kind]);
+      place(e, b.at);
+      e.innerHTML = `<b title="ドラッグで動かす">${letter(i)}</b>` + CORNERS.map(c => `<i class="h ${c}" data-c="${c}" title="ドラッグで大きさを変える"></i>`).join('');
       sheet.appendChild(e);
       const r = document.createElement('div');
       r.className = 'row'; r.style.setProperty('--c', COLORS[b.kind]);
@@ -143,30 +153,49 @@ const sections = [...document.querySelectorAll('section[data-page]')].map(sec =>
     });
   };
   said.addEventListener('input', () => { st.said = said.value; save(); });
-  let start = null, ghost = null;
-  const at = ev => { const r = sheet.getBoundingClientRect(); return [Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height))]; };
+  // drag: a new box (mode 'new'), a box moved by its letter ('move'), or a box resized by a corner ('nw' 'ne' 'sw' 'se')
+  let drag = null;
+  const at = ev => { const r = sheet.getBoundingClientRect(); return [clamp((ev.clientX - r.left) / r.width), clamp((ev.clientY - r.top) / r.height)]; };
   const span = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])];
+  const reshape = (was, mode, dx, dy) => {
+    if (mode === 'move') return [clamp(was[0] + dx, 0, 1 - was[2]), clamp(was[1] + dy, 0, 1 - was[3]), was[2], was[3]];
+    let [x0, y0, x1, y1] = [was[0], was[1], was[0] + was[2], was[1] + was[3]];
+    if (mode.includes('n')) y0 = clamp(y0 + dy); else y1 = clamp(y1 + dy);
+    if (mode.includes('w')) x0 = clamp(x0 + dx); else x1 = clamp(x1 + dx);
+    return span([x0, y0], [x1, y1]);
+  };
   sheet.addEventListener('pointerdown', ev => {
     if (ev.button !== 0) return;
-    start = at(ev); sheet.setPointerCapture(ev.pointerId);
-    ghost = document.createElement('div'); ghost.className = 'box' + (kind === '?' ? ' unsure' : ''); ghost.style.setProperty('--c', COLORS[kind]);
+    const p = at(ev), hit = ev.target.closest('.box[data-i]');
+    sheet.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+    if (hit) {
+      const b = st.boxes[Number(hit.dataset.i)];
+      drag = {mode: ev.target.dataset.c || 'move', from: p, el: hit, b, was: [...b.at]};
+      return;
+    }
+    const ghost = document.createElement('div'); ghost.className = 'box' + (kind === '?' ? ' unsure' : ''); ghost.style.setProperty('--c', COLORS[kind]);
     sheet.appendChild(ghost);
+    drag = {mode: 'new', from: p, el: ghost};
   });
   sheet.addEventListener('pointermove', ev => {
-    if (!start) return;
-    const s = span(start, at(ev));
-    Object.assign(ghost.style, {left: s[0] * 100 + '%', top: s[1] * 100 + '%', width: s[2] * 100 + '%', height: s[3] * 100 + '%'});
+    if (!drag) return;
+    const p = at(ev);
+    drag.now = drag.mode === 'new' ? span(drag.from, p) : reshape(drag.was, drag.mode, p[0] - drag.from[0], p[1] - drag.from[1]);
+    place(drag.el, drag.now);
   });
-  const end = ev => {
-    if (!start) return;
-    const s = span(start, at(ev)), r = sheet.getBoundingClientRect();
-    start = null; ghost.remove(); ghost = null;
-    if (s[2] * r.width < 8 || s[3] * r.height < 8) return;
-    st.boxes.push({kind, at: s.map(v => Math.round(v * 10000) / 10000), said: ''});
-    save(); draw();
-  };
-  sheet.addEventListener('pointerup', end);
-  sheet.addEventListener('pointercancel', () => { if (ghost) ghost.remove(); start = null; ghost = null; });
+  sheet.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag, r = sheet.getBoundingClientRect();
+    drag = null;
+    const big = d.now && d.now[2] * r.width >= 8 && d.now[3] * r.height >= 8;
+    if (d.mode === 'new') {
+      d.el.remove();
+      if (big) { st.boxes.push({kind, at: d.now.map(round), said: ''}); save(); }
+    } else if (big) { d.b.at = d.now.map(round); save(); }
+    draw();
+  });
+  sheet.addEventListener('pointercancel', () => { if (drag && drag.mode === 'new') drag.el.remove(); drag = null; draw(); });
   draw();
   return {page, st};
 });
