@@ -420,8 +420,9 @@ class LinkedPictures(unittest.TestCase):
     def test_an_alternate_content_gives_its_choice_else_its_fallback(self):
         mc = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
         root = ET.fromstring(f'<wsDr {mc}><a/><mc:AlternateContent><mc:Choice><b/></mc:Choice><mc:Fallback><c/></mc:Fallback></mc:AlternateContent>'
-                             '<mc:AlternateContent><mc:Choice/><mc:Fallback><d/></mc:Fallback></mc:AlternateContent><mc:AlternateContent><mc:Choice/></mc:AlternateContent></wsDr>')
-        self.assertEqual([e.tag for e in xlsx.anchors(root)], ["a", "b", "d"])
+                             '<mc:AlternateContent><mc:Choice/><mc:Fallback><d/></mc:Fallback></mc:AlternateContent><mc:AlternateContent><mc:Choice/></mc:AlternateContent>'
+                             '<mc:AlternateContent><mc:Choice><mc:AlternateContent><mc:Choice><e/></mc:Choice></mc:AlternateContent></mc:Choice></mc:AlternateContent></wsDr>')
+        self.assertEqual([e.tag for e in xlsx.anchors(root)], ["a", "b", "d", "e"])
 
     def test_a_hidden_shape_is_not_in_the_facts(self):
         with tempfile.TemporaryDirectory() as d:
@@ -452,6 +453,10 @@ class LinkedPictures(unittest.TestCase):
                     z.writestr(n, c)
             self.assertEqual(len(xlsx.page(path, 1).shapes), 1)  # the same group, shown
 
+    def test_a_range_on_no_sheet_of_the_workbook_is_named_as_the_file_writes_it(self):
+        _, page = linked("ない!$5:$5")
+        self.assertEqual(page.shapes[0].shows, "ない!$5:$5")
+
     def test_a_sheet_name_in_quotes_is_read(self):
         for ref, name in (("'素 材''s'!$5:$5", "素 材's"), ("'素!材'!$5:$5", "素!材"), ("'A&B'!$5:$5", "A&B")):
             drawing, page = linked(ref, source=name)
@@ -465,7 +470,7 @@ class LinkedPictures(unittest.TestCase):
         self.assertNotIn("品目", drawing)
 
     def test_a_range_that_names_no_sheet_here_leaves_the_frame(self):
-        for ref in ("ない!$5:$5", "[1]素材!$5:$5", "名前つき範囲", "素材!$A5:$5", "素材!A1:B2:C3", "素材!$A:$B5", "素材!", "素材!$A$1:$A$99999999999", "素材!$XFE$1"):
+        for ref in ("ない!$5:$5", "[1]素材!$5:$5", "名前つき範囲", "素材!$A5:$5", "素材!A1:B2:C3", "素材!$A:$B5", "素材!", "素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577"):
             drawing, _ = linked(ref)
             self.assertIn(f"[リンクされた図: {ref.replace('&', '&amp;')}]", drawing, ref)
 
