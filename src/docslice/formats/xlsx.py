@@ -153,8 +153,9 @@ def anchors(drawing):
     out = []
     for an in drawing:
         if _local(an) == "AlternateContent":
-            pick = next((c for c in an if _local(c) == "Choice" and len(c)), None) or next((c for c in an if _local(c) == "Fallback"), [])
-            out += anchors(pick)
+            pick = next((c for c in an if _local(c) == "Choice" and len(c)), None)
+            pick = pick if pick is not None else next((c for c in an if _local(c) == "Fallback"), None)
+            out += anchors(pick) if pick is not None else []
         else:
             out.append(an)
     return out

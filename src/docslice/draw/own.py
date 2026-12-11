@@ -33,8 +33,9 @@ def sheet_svg(path, page, metafile=None):
     return LINKED_FRAME.sub(lambda m: linked_svg(path, page, html.unescape(m[3]), float(m[1]), float(m[2]), metafile) or m[0], drawing)
 
 
-LINKED_FRAME = re.compile(r'<rect x="0\.0" y="0\.0" width="([0-9.]+)" height="([0-9.]+)" fill="#F3E8FF"[^>]*/><text[^>]*>\[' + xlsx.LINKED + r': (.*?)\]</text>')
+LINKED_FRAME = re.compile(r'<rect x="0\.0" y="0\.0" width="([0-9.]+)" height="([0-9.]+)" fill="#F3E8FF"[^>]*/><text[^>]*>\[' + xlsx.LINKED + r': ([^<]*)\]</text>')
 CELLS = re.compile(r"\$?([A-Z]*)\$?([0-9]*)")
+ROWS, COLUMNS = 1048576, 16384  # the most a sheet has
 
 
 def linked_svg(path, page, ref, w, h, metafile=None):
@@ -50,6 +51,8 @@ def linked_svg(path, page, ref, w, h, metafile=None):
     rows = sorted(int(e[2]) - 1 for e in ends) if ends[0][2] else [0, src.cells.used[0] - 1]  # a whole column runs over the rows in use
     cols = sorted(xlsx.col_index(e[1]) for e in ends) if ends[0][1] else [0, src.cells.used[1] - 1]
     r1, r2, c1, c2 = rows[0], rows[-1], cols[0], cols[-1]
+    if r2 >= ROWS or c2 >= COLUMNS:  # no sheet goes so far: only a broken file says so
+        return None
     x, y, rw, rh = xlsx.range_box(src.cells, r1, c1, r2, c2)
     if rw <= 0 or rh <= 0:
         return None
