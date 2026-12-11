@@ -135,7 +135,7 @@ func pairs(o pyjson.Object) map[string]any {
 	return out
 }
 
-// dump is the flow in the shape make_testdata.py keeps, the structure as pyjson.Dump writes it.
+// dump is the flow in the shape make_testdata.py on the python branch keeps, the structure as pyjson.Dump writes it.
 func dump(f *flow.Flow) map[string]any {
 	asks := []map[string]any{}
 	for _, q := range f.Asks {
