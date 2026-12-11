@@ -31,7 +31,7 @@ def made_up(rnd):
     area = [bx, by, num(rnd, 50, 600), num(rnd, 50, 400)]
     nodes, images = [], {}
     for k in range(rnd.randint(0, 7)):
-        box = [num(rnd, bx - 20, bx + 500), num(rnd, by - 20, by + 300), rnd.choice([num(rnd, 0, 200), 3, 50, 39.9]), rnd.choice([num(rnd, 0, 80), 5, 16, 20])]
+        box = [num(rnd, bx - 20, bx + 500), num(rnd, by - 20, by + 300), rnd.choice([num(rnd, 0, 200), 3, 6, 50, 39.9]), rnd.choice([num(rnd, 0, 80), 5, 6, 16, 20])]
         n = dict(id=f"n{k + 1}", name=rnd.choice(NAMES), shape=rnd.choice(SHAPES), box=box, basis=rnd.choice(BASES))
         if rnd.random() < 0.4:
             n["name_box"] = rnd.choice([[box[0] + 2, box[1] + 2, 20, 10], [num(rnd, 0, 500), num(rnd, 0, 300), num(rnd, 0, 100), num(rnd, 0, 30)]])
