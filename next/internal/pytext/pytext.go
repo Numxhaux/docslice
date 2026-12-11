@@ -17,13 +17,10 @@ func Strip(s string) string {
 	return strings.TrimFunc(s, isSpace)
 }
 
-// Flat writes text on one line: each run of white space as one space, none at the ends, and at most n characters.
+// Flat writes text on one line: each run of white space as one space, none at the ends, cut to n characters as Cut
+// cuts.
 func Flat(s string, n int) string {
-	runes := []rune(Strip(strings.Join(strings.FieldsFunc(s, isSpace), " ")))
-	if len(runes) > n {
-		runes = runes[:n]
-	}
-	return string(runes)
+	return Cut(strings.Join(strings.FieldsFunc(s, isSpace), " "), n)
 }
 
 // Bare returns text without its white space.

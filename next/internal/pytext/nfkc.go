@@ -83,13 +83,13 @@ func together(a, b rune) (rune, bool) {
 	return c, ok
 }
 
-// Squash returns text for comparing what is drawn with what the file says: no white space, no private-use glyphs,
-// compatibility forms folded.
+// Squash returns text for comparing what is drawn with what the file says: no marks, no white space, no private-use
+// glyphs, compatibility forms folded.
 func Squash(s string) string {
 	return strings.Map(func(r rune) rune {
 		if isSpace(r) || r >= 0xE000 && r <= 0xF8FF {
 			return -1
 		}
 		return r
-	}, NFKC(s))
+	}, NFKC(Unmarked(s)))
 }

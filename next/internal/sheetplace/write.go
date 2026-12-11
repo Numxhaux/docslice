@@ -12,8 +12,11 @@ import (
 	"github.com/marromugi/docslice/internal/pytext"
 )
 
+var escapedShift = regexp.MustCompile(`&lt;(/?su[pb])&gt;`)
+
+// escape writes text for an HTML table: every <, > and & escaped, except the raise and lower marks, which stay tags.
 func escape(s string) string {
-	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
+	return escapedShift.ReplaceAllString(strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s), "<$1>")
 }
 
 // table writes cells with the rows and columns they have in the file. With merged cells it is an HTML table, so
