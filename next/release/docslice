@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs the docslice built for this system, from the libexec folder beside bin.
+here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+case "$(uname -s)" in
+    Darwin) os=darwin ;;
+    Linux) os=linux ;;
+    MINGW* | MSYS* | CYGWIN*) os=windows ;;
+    *) echo "docslice: no build for $(uname -s)" >&2; exit 127 ;;
+esac
+case "$(uname -m)" in
+    x86_64 | amd64) arch=amd64 ;;
+    arm64 | aarch64) arch=arm64 ;;
+    *) echo "docslice: no build for $(uname -m)" >&2; exit 127 ;;
+esac
+program="$here/libexec/docslice-$os-$arch"
+[ "$os" = windows ] && program="$program.exe"
+if [ ! -x "$program" ]; then
+    echo "docslice: no build for $os $arch" >&2
+    exit 127
+fi
+exec "$program" "$@"
