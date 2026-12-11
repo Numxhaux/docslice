@@ -134,6 +134,7 @@ func (x *xlsx) cells(s sheet) *model.Cells {
 			}
 		}
 	}
+	c.Used = model.Cell{Row: lastR + 1, Col: lastC + 1}
 	c.Xs, c.Ys = runningEdges(c.WidthOf, lastC+2), runningEdges(c.HeightOf, lastR+2)
 	for _, m := range ws.Find(ooxml.X, "mergeCells").Kids() {
 		first, last, _ := strings.Cut(m.Must("ref"), ":")

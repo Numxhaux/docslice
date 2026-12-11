@@ -8,6 +8,7 @@ import (
 
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/ooxml"
+	"github.com/marromugi/docslice/internal/pynum"
 )
 
 // borderWidths are the stroke widths of the border styles, as they are written; any other style is "1".
@@ -65,7 +66,17 @@ type sheet struct {
 
 // Render draws sheet number index of a workbook, showing width by height px from its corner. Rows from maxRows and
 // columns from maxCols are not drawn. metafile gives the PNG of an EMF image by its part, or nil; it may be nil.
-func Render(z *ooxml.Zip, index int, width, height float64, maxRows, maxCols int, metafile func(part string) []byte) (svg string, err error) {
+func Render(z *ooxml.Zip, index int, width, height float64, maxRows, maxCols int, metafile func(part string) []byte) (string, error) {
+	return render(z, index, "0", "0", width, height, maxRows, maxCols, metafile)
+}
+
+// RenderArea draws sheet number index of a workbook as Render does, showing only the area.
+func RenderArea(z *ooxml.Zip, index int, area model.Box, maxRows, maxCols int, metafile func(part string) []byte) (string, error) {
+	return render(z, index, pynum.Repr(area.X), pynum.Repr(area.Y), area.W, area.H, maxRows, maxCols, metafile)
+}
+
+// render draws the sheet showing width by height px from the point x, y, written as the viewBox has them.
+func render(z *ooxml.Zip, index int, x, y string, width, height float64, maxRows, maxCols int, metafile func(part string) []byte) (svg string, err error) {
 	defer ooxml.Caught(&err)
 	wrels := z.RelsOf("xl/workbook.xml")
 	sheets := z.Tree("xl/workbook.xml").Find(ooxml.X, "sheets").Kids()
@@ -94,7 +105,7 @@ func Render(z *ooxml.Zip, index int, width, height float64, maxRows, maxCols int
 			}
 		}
 	}
-	return document(out, width, height), nil
+	return document(out, x, y, width, height), nil
 }
 
 func readSheet(z *ooxml.Zip, part, drawingPart string, maxRows, maxCols int) *sheet {
@@ -188,7 +199,7 @@ func readSheet(z *ooxml.Zip, part, drawingPart string, maxRows, maxCols int) *sh
 		}
 	}
 	if drawingPart != "" {
-		for _, an := range z.Tree(drawingPart).Children {
+		for _, an := range ooxml.Anchors(z.Tree(drawingPart)) {
 			s.anchors = append(s.anchors, an)
 			for _, tag := range []string{"from", "to"} {
 				if e := an.Child(tag); e != nil {
@@ -397,4 +408,12 @@ func (s *sheet) anchored(an *ooxml.Node) *rect {
 		return &rect{ax, ay, float64(ooxml.Int(ext.Must("cx"))) / ooxml.EMU, float64(ooxml.Int(ext.Must("cy"))) / ooxml.EMU}
 	}
 	return nil
+}
+
+// BorderWidth returns the stroke width a border style is drawn with.
+func BorderWidth(style string) float64 {
+	if w, ok := borderWidths[style]; ok {
+		return ooxml.Float(w)
+	}
+	return 1
 }

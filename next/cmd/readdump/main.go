@@ -51,7 +51,7 @@ func page(pg *model.Page) map[string]any {
 			turned = box(*s.Turned)
 		}
 		shapes = append(shapes, map[string]any{"id": absent(s.ID), "box": box(s.Box), "kind": string(s.Kind), "text": s.Text, "geometry": absent(s.Geometry),
-			"frame_only": s.FrameOnly, "group": absent(s.Group), "image": absent(s.Image), "turned": turned})
+			"frame_only": s.FrameOnly, "group": absent(s.Group), "image": absent(s.Image), "shows": absent(s.Shows), "turned": turned})
 	}
 	lines := []any{}
 	for _, l := range pg.Lines {
