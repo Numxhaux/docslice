@@ -237,30 +237,75 @@ func TestRenderPresetShapesAsTheFirstImplementation(t *testing.T) {
 	sameAs(t, svg, "presets.svg")
 }
 
-// Excel saves an elbow line going down as one going across, turned 270 degrees: the anchor holds the turned outline
-// (160,100)-(360,200), the line before turning is 100 wide and 200 high about the same center.
-func TestRenderALineTurnedAQuarterInTheOutlineItsAnchorHolds(t *testing.T) {
+// drawnAt draws a sheet of Calibri rows 15pt high whose drawing holds one anchor from (160,100) to (360,200), holding inside.
+func drawnAt(t *testing.T, inside string) string {
+	t.Helper()
 	const ns = `xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"`
-	emu := func(px int) string { return strconv.Itoa(px * 9525) }
 	at := func(col, off, row int) string {
 		return "<xdr:col>" + strconv.Itoa(col) + "</xdr:col><xdr:colOff>" + emu(off) + "</xdr:colOff><xdr:row>" + strconv.Itoa(row) + "</xdr:row><xdr:rowOff>0</xdr:rowOff>"
 	}
-	z := openSheet(t, map[string]string{
+	return render(t, openSheet(t, map[string]string{
 		"xl/worksheets/sheet1.xml": `<worksheet ` + ns + `><sheetFormatPr defaultRowHeight="15"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>図</t></is></c></row></sheetData><drawing r:id="rId1"/></worksheet>`,
 		"xl/styles.xml":            `<styleSheet ` + ns + `><fonts><font><name val="Calibri"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>`,
 		"xl/drawings/drawing1.xml": `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">` +
-			`<xdr:twoCellAnchor><xdr:from>` + at(2, 32, 5) + `</xdr:from><xdr:to>` + at(5, 40, 10) + `</xdr:to>` +
-			`<xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="4" name="c"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr>` +
-			`<xdr:spPr><a:xfrm rot="16200000" flipH="1"><a:off x="` + emu(210) + `" y="` + emu(50) + `"/><a:ext cx="` + emu(100) + `" cy="` + emu(200) + `"/></a:xfrm>` +
-			`<a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom></xdr:spPr></xdr:cxnSp><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`,
-	})
-	svg := render(t, z, nil)
+			`<xdr:twoCellAnchor><xdr:from>` + at(2, 32, 5) + `</xdr:from><xdr:to>` + at(5, 40, 10) + `</xdr:to>` + inside + `<xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>`,
+	}), nil)
+}
+
+func emu(px int) string { return strconv.Itoa(px * 9525) }
+
+// elbow is an elbow line turned rot, 100 wide and 200 high at (210,50) before turning.
+func elbow(rot string) string {
+	return `<xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="4" name="c"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr>` +
+		`<xdr:spPr><a:xfrm rot="` + rot + `" flipH="1"><a:off x="` + emu(210) + `" y="` + emu(50) + `"/><a:ext cx="` + emu(100) + `" cy="` + emu(200) + `"/></a:xfrm>` +
+		`<a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom></xdr:spPr></xdr:cxnSp>`
+}
+
+// Excel saves an elbow line going down as one going across, turned 270 degrees: the anchor holds the turned outline
+// (160,100)-(360,200), the line before turning is 100 wide and 200 high about the same center.
+func TestRenderALineTurnedAQuarterInTheOutlineItsAnchorHolds(t *testing.T) {
+	svg := drawnAt(t, elbow("16200000"))
 	for _, want := range []string{
 		`<g transform="translate(210.00 50.00) rotate(270.00 50.00 100.00)">`,
 		`d="M0,0H50.0V200.0H100.0"`,
 	} {
 		if !strings.Contains(svg, want) {
 			t.Errorf("no %s in\n%s", want, svg)
+		}
+	}
+}
+
+// Whether the anchor's outline swaps follows the turn rounded to whole degrees, half to even, taken modulo 180.
+func TestRenderSwapsTheAnchorForATurnThatRoundsToAQuarter(t *testing.T) {
+	swapped, kept := `<g transform="translate(210.00 50.00) rotate(`, `<g transform="translate(160.00 100.00) rotate(`
+	for rot, want := range map[string]string{
+		"5400000":   swapped, // 90
+		"-5400000":  swapped, // -90
+		"-16200000": swapped, // -270
+		"27000000":  swapped, // 450
+		"5370000":   swapped, // 89.5 to 90
+		"5430000":   swapped, // 90.5 to 90
+		"5310000":   kept,    // 88.5 to 88
+		"5490000":   kept,    // 91.5 to 92
+		"10800000":  kept,    // 180
+	} {
+		if svg := drawnAt(t, elbow(rot)); !strings.Contains(svg, want) {
+			t.Errorf("rot %s: no %s", rot, want)
+		}
+	}
+}
+
+// A shape a group places by its own xfrm, and the group itself, keep their outline when turned a quarter.
+func TestRenderSwapsNothingInsideAGroup(t *testing.T) {
+	group := func(rot string) string {
+		return `<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="2" name="g"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr>` +
+			`<xdr:grpSpPr><a:xfrm rot="` + rot + `"><a:off x="0" y="0"/><a:ext cx="` + emu(200) + `" cy="` + emu(100) + `"/><a:chOff x="0" y="0"/><a:chExt cx="` + emu(200) + `" cy="` + emu(100) + `"/></a:xfrm></xdr:grpSpPr>` +
+			strings.Replace(elbow("5400000"), emu(210), "0", 1) + `</xdr:grpSp>`
+	}
+	for _, rot := range []string{"0", "5400000"} {
+		svg := drawnAt(t, group(rot))
+		if want := `<g transform="translate(160.00 150.00) rotate(90.00 50.00 100.00)">`; !strings.Contains(svg, want) {
+			t.Errorf("group turned %s: no %s in\n%s", rot, want, svg)
 		}
 	}
 }
