@@ -206,6 +206,9 @@ def _over(z, part, pg, place):
 
     def walk(el, m, top, box):
         n = _local(el)
+        cnv = _child(el[0], "cNvPr") if n in ("grpSp", "sp", "cxnSp", "pic", "graphicFrame") and len(el) else None
+        if cnv is not None and cnv.get("hidden") == "1":  # not drawn either
+            return
         if n == "grpSp":
             xf = _child(_child(el, "grpSpPr"), "xfrm")
             if box is None:
@@ -218,9 +221,6 @@ def _over(z, part, pg, place):
                 walk(c, m.inside(xf, box), top or _ident(el), None)
             return
         if n not in ("sp", "cxnSp", "pic", "graphicFrame"):
-            return
-        cnv = _child(el[0], "cNvPr") if len(el) else None
-        if cnv is not None and cnv.get("hidden") == "1":  # not drawn either
             return
         ident = f"{_ident(el)}"
         sp = _child(el, "spPr")

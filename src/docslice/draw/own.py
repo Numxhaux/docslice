@@ -59,7 +59,7 @@ def linked_svg(path, page, ref, w, h, metafile=None):
     pad = _edge_rule(src.cells, r1, c1, r2, c2) / 2  # a rule on the range's edge is drawn across it: half lies outside the range
     with zipfile.ZipFile(path) as z:  # through the next row and column: a rule of theirs can lie on the range's edge
         inner = S.render_xlsx(z, number, (x - pad, y - pad, rw + 2 * pad, rh + 2 * pad), max_rows=r2 + 2, max_cols=c2 + 2, metafile=metafile)[0]
-    inner = HOLE.sub(lambda m: m[0].replace("[未対応: chart]", f"[未対応: {xlsx.LINKED}の中のグラフ]"), inner)  # a hole here is not one of this sheet's charts
+    inner = HOLE.sub(lambda m: m[0].replace("[未対応: chart]", f"[未対応: {xlsx.LINKED}の中のグラフ]"), inner)  # charts are filled by where they lie on the page, and these lie in the range
     sx, sy = w / rw, h / rh
     return re.sub(r"^<svg [^>]*?(viewBox=\"[^\"]*\")", lambda m: f'<svg x="{-pad * sx:.2f}" y="{-pad * sy:.2f}" width="{w + 2 * pad * sx:.2f}" '
                   f'height="{h + 2 * pad * sy:.2f}" preserveAspectRatio="none" {m[1]}', inner, count=1)

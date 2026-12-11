@@ -299,7 +299,7 @@ class LinkedPictures(unittest.TestCase):
 
     def test_the_facts_of_a_linked_picture_name_the_range(self):
         _, page = linked("素材!$5:$5")
-        self.assertIn("- 画像（リンクされた図: p2「素材」の $5:$5） B3:F6", sheetfacts.facts(page))
+        self.assertIn("- 画像（リンクされた図: p2「素材」の $5:$5 を映した絵。この番地はそのシートのもの） B3:F6", sheetfacts.facts(page))
 
     def test_without_a_saved_image_the_range_of_a_hidden_sheet_is_drawn_in_the_frame(self):
         drawing, _ = linked("素材!$5:$5")
@@ -433,6 +433,24 @@ class LinkedPictures(unittest.TestCase):
                 for n, c in parts.items():
                     z.writestr(n, c)
             self.assertEqual(xlsx.page(path, 1).shapes, [])
+
+    def test_the_shapes_of_a_hidden_group_are_not_in_the_facts(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            with zipfile.ZipFile(path) as z:
+                parts = {n: z.read(n) for n in z.namelist()}
+            group = (b'<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="4" name="g" hidden="1"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr>'
+                     b'<xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1" cy="1"/><a:chOff x="0" y="0"/><a:chExt cx="1" cy="1"/></a:xfrm></xdr:grpSpPr>')
+            parts["xl/drawings/drawing1.xml"] = parts["xl/drawings/drawing1.xml"].replace(b"<xdr:pic>", group + b"<xdr:pic>").replace(b"<xdr:spPr/></xdr:pic>", b'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1" cy="1"/></a:xfrm></xdr:spPr></xdr:pic></xdr:grpSp>')
+            with zipfile.ZipFile(path, "w") as z:
+                for n, c in parts.items():
+                    z.writestr(n, c)
+            self.assertEqual(xlsx.page(path, 1).shapes, [])
+            parts["xl/drawings/drawing1.xml"] = parts["xl/drawings/drawing1.xml"].replace(b' hidden="1"', b"")
+            with zipfile.ZipFile(path, "w") as z:
+                for n, c in parts.items():
+                    z.writestr(n, c)
+            self.assertEqual(len(xlsx.page(path, 1).shapes), 1)  # the same group, shown
 
     def test_a_sheet_name_in_quotes_is_read(self):
         for ref, name in (("'素 材''s'!$5:$5", "素 材's"), ("'素!材'!$5:$5", "素!材"), ("'A&B'!$5:$5", "A&B")):

@@ -85,7 +85,7 @@ def _over(page):
     cells = page.cells
     at = lambda v, edges: max(0, min(len(edges) - 2, bisect.bisect_right(edges, v) - 1))
     span = lambda b: (at(b[1] + 1, cells.ys), at(b[0] + 1, cells.xs), at(b[1] + b[3] - 1, cells.ys), at(b[0] + b[2] - 1, cells.xs))
-    out = [(THINGS["chart" if s.geometry == "chart" else s.kind] + (f"（{LINKED}: {s.shows}）" if s.shows else ""), span(s.box), s.text) for s in page.shapes]
+    out = [(THINGS["chart" if s.geometry == "chart" else s.kind] + (f"（{LINKED}: {s.shows} を映した絵。この番地はそのシートのもの）" if s.shows else ""), span(s.box), s.text) for s in page.shapes]
     return out + [(THINGS["line"], span(ln.box), "") for ln in page.lines]
 
 
