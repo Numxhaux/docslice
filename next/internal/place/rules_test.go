@@ -168,8 +168,40 @@ func TestLooseSentIntoADroppedAreaStaysLoose(t *testing.T) {
 	if len(p.Doubts) != 2 || p.Doubts[0].ID != "loose" || p.Doubts[1].ID != "undrawn" {
 		t.Errorf("doubts = %v", p.Doubts)
 	}
+	if !slices.Contains(p.AnswersNotApplied, "loose") {
+		t.Errorf("unapplied answers = %v, want loose", p.AnswersNotApplied)
+	}
 	if p.Text.InNoArea != 1 || !strings.Contains(write.Markdown(p), "どこにもない") {
 		t.Errorf("tally %+v, markdown %q", p.Text, write.Markdown(p))
+	}
+}
+
+func TestLooseAnswerUsesOnlyASurvivingArea(t *testing.T) {
+	hint := place.Hint{Cols: 12, Areas: []place.AreaHint{
+		{From: "K7", To: "K7", Ranged: true, Kind: "text"},
+		{From: "L7", To: "L7", Ranged: true, Kind: "text"},
+	}}
+	for _, tc := range []struct {
+		name, reply string
+		unapplied   bool
+	}{
+		{"survives", `{"loose": {"choice": "into", "area": 2}}`, false},
+		{"merged away", `{"loose": {"choice": "into", "area": 2}, "overlap-1-2": {"choice": "merge"}}`, true},
+		{"already gone", `{"overlap-1-2": {"choice": "merge"}, "loose": {"choice": "into", "area": 2}}`, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := place.Put(onePage(), nil, hint, answers(t, tc.reply), nil)
+			p.Close(write.NotFound(p, write.Markdown(p)))
+			if got := slices.Contains(p.AnswersNotApplied, "loose"); got != tc.unapplied {
+				t.Errorf("unapplied = %v, want loose listed: %v", p.AnswersNotApplied, tc.unapplied)
+			}
+			if got := len(p.Loose) > 0; got != tc.unapplied {
+				t.Errorf("loose = %v, want text left loose: %v", p.Loose, tc.unapplied)
+			}
+			if !strings.Contains(write.Markdown(p), "どこにもない") {
+				t.Error("paragraph was lost from the output")
+			}
+		})
 	}
 }
 
