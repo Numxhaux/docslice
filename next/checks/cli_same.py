@@ -22,7 +22,7 @@ from docslice import sheetfacts  # noqa: E402
 from docslice.formats import reader  # noqa: E402
 from draw_same import pixels  # noqa: E402
 
-FIRST = [sys.executable, "-I", os.path.join(ROOT, "bin", "docslice")]
+FIRST = [sys.executable, "-I", os.path.join(ROOT, "bin", "docslice-py")]
 
 
 def questions(path):
