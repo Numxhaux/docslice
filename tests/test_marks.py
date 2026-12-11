@@ -42,6 +42,8 @@ class Marked(unittest.TestCase):
         self.assertEqual(cut("H<sub>2</sub>O ~~消す~~", 5), "H<sub>2</sub>O ~~消~~")
         self.assertEqual(cut("~~a<sup>bc</sup>d~~", 2), "~~a<sup>b</sup>~~")
         self.assertEqual((cut("ab~~cd~~", 2), cut("plain", 3)), ("ab", "pla"))
+        self.assertEqual(cut("~~a<sup>b</sup>c~~d<sub>e</sub>f", 5), "~~a<sup>b</sup>c~~d<sub>e</sub>")
+        self.assertEqual((cut("x</sup>y" * 9, 3), cut("価格 ~~ 未定", 40)), ("x</sup>yx", "価格 ~~ 未定"))
 
     def test_unmarked_text_is_what_the_file_spells(self):
         self.assertEqual(unmarked("締切は ~~3月1日~~ x<sup>2</sup> H<sub>2</sub>O"), "締切は 3月1日 x2 H2O")
@@ -126,6 +128,8 @@ class Writing(unittest.TestCase):
         pg = Page(number=1, width=960, height=540, shapes=[Shape(id="1", box=[100, 100, 200, 40], kind="shape", text="締切は ~~3月1日~~", geometry="rect")],
                   paragraphs=[Paragraph(frame=[100, 100, 200, 40], text="締切は ~~3月1日~~", owner="1")])
         self.assertIn("締切は ~~3月1日~~", facts.find(pg, "は3月", 10))
+        pg.paragraphs[0].text = "x" * 38 + "H<sub>2</sub>O ~~消す~~"
+        self.assertIn("「" + "x" * 38 + "H<sub>2</sub>」", facts.look(pg, "A1:J10", 10))
 
 
 if __name__ == "__main__":
