@@ -9,6 +9,8 @@ from ..materials import Cells, Line, Page, Paragraph, Shape
 from .pptx import A, EMU, LINE_GEOMETRIES, R, _child, _ident, _local, _Map, _paragraphs, _path, _rels
 
 X = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+CAMERA = "{http://schemas.microsoft.com/office/drawing/2010/main}cameraTool"  # marks a linked picture: a picture of a range of cells
+LINKED = "リンクされた図"  # what Excel calls a linked picture
 PT = 96 / 72
 SIDES = ("left", "right", "top", "bottom")
 ERA_FORMATS = (27, 28, 29, 36, 50, 51, 54, 57, 58)  # built-in formats of the Japanese locale that write the era
@@ -146,6 +148,25 @@ def _edge(cells, c, r):
     return x, y
 
 
+def linked_range(pic):
+    """The range of cells a linked picture shows, as the file writes it; None for any other picture."""
+    camera = pic.find(".//" + CAMERA)
+    return camera.get("cellRange") if camera is not None else None
+
+
+def sheet_number(path, name):
+    """The number of the sheet called name, or None."""
+    with zipfile.ZipFile(path) as z:
+        return next((i for i, s in enumerate(_sheets(z), 1) if s[0] == name), None)
+
+
+def range_box(cells, r1, c1, r2, c2):
+    """[x, y, width, height] of the cells r1..r2, c1..c2, also beyond the cells in use."""
+    x0, y0 = _edge(cells, c1, r1)
+    x1, y1 = _edge(cells, c2 + 1, r2 + 1)
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
 def image(path, name):
     """The bytes of an image file of the workbook, by the name Shape.image gives; None when there is none."""
     with zipfile.ZipFile(path) as z:
@@ -189,7 +210,8 @@ def _over(z, part, pg, place):
             return
         if n == "pic":
             blip = el.find(f".//{A}blip")
-            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None))
+            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None,
+                                   shows=linked_range(el)))
             return
         geom = _child(sp, "prstGeom")
         geometry = geom.get("prst") if geom is not None else ("custom" if _child(sp, "custGeom") is not None else None)

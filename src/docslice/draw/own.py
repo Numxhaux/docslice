@@ -5,6 +5,7 @@ placed as a PNG.
 """
 import base64
 import bisect
+import html
 import html.parser
 import os
 import re
@@ -24,9 +25,48 @@ PIXELS = 30e6  # a picture is drawn with at most about this many pixels
 
 
 def sheet_svg(path, page, metafile=None):
-    """The sheet drawn in the page's own size, so the row and column names laid over the picture fall on the rows and columns drawn."""
+    """The sheet drawn in the page's own size, so the row and column names laid over the picture fall on the rows and columns drawn.
+
+    A linked picture whose saved image is not drawn shows the range it is linked to, drawn here."""
     with zipfile.ZipFile(path) as z:
-        return S.render_xlsx(z, page.number, (0, 0, page.width, page.height), max_rows=len(page.cells.ys), max_cols=len(page.cells.xs), metafile=metafile)[0]
+        drawing = S.render_xlsx(z, page.number, (0, 0, page.width, page.height), max_rows=len(page.cells.ys), max_cols=len(page.cells.xs), metafile=metafile)[0]
+    return LINKED_FRAME.sub(lambda m: linked_svg(path, page, html.unescape(m[3]), float(m[1]), float(m[2])) or m[0], drawing)
+
+
+LINKED_FRAME = re.compile(r'<rect x="0\.0" y="0\.0" width="([0-9.]+)" height="([0-9.]+)" fill="#F3E8FF"[^>]*/><text[^>]*>\[' + xlsx.LINKED + r': (.*?)\]</text>')
+CELLS = re.compile(r"\$?([A-Z]*)\$?([0-9]*)")
+
+
+def linked_svg(path, page, ref, w, h):
+    """The range ref (素材!$5:$5, 'a b'!$A$1:$C$3, $B$2) drawn over a w x h frame placed at 0, 0; None when it names no range of a sheet here."""
+    sheet, _, cells = ref.rpartition("!")
+    number = xlsx.sheet_number(path, sheet[1:-1].replace("''", "'") if sheet.startswith("'") else sheet) if sheet else page.number
+    ends = [CELLS.fullmatch(e) for e in cells.split(":")]
+    if number is None or len(ends) > 2 or not all(ends) or any(bool(e[1]) != bool(ends[0][1]) or bool(e[2]) != bool(ends[0][2]) for e in ends):
+        return None
+    src = page if number == page.number else xlsx.page(path, number)
+    if src.cells is None or not (ends[0][1] or ends[0][2]):
+        return None
+    rows = sorted(int(e[2]) - 1 for e in ends) if ends[0][2] else [0, len(src.cells.ys) - 2]  # a whole column runs over the rows in use
+    cols = sorted(xlsx.col_index(e[1]) for e in ends) if ends[0][1] else [0, len(src.cells.xs) - 2]
+    r1, r2, c1, c2 = rows[0], rows[-1], cols[0], cols[-1]
+    x, y, rw, rh = xlsx.range_box(src.cells, r1, c1, r2, c2)
+    if rw <= 0 or rh <= 0:
+        return None
+    pad = _edge_rule(src.cells, r1, c1, r2, c2) / 2  # a rule on the range's edge is drawn across it: half lies outside the range
+    with zipfile.ZipFile(path) as z:  # through the next row and column: a rule of theirs can lie on the range's edge
+        inner = S.render_xlsx(z, number, (x - pad, y - pad, rw + 2 * pad, rh + 2 * pad), max_rows=r2 + 2, max_cols=c2 + 2)[0]
+    sx, sy = w / rw, h / rh
+    return re.sub(r"^<svg [^>]*?(viewBox=\"[^\"]*\")", lambda m: f'<svg x="{-pad * sx:.2f}" y="{-pad * sy:.2f}" width="{w + 2 * pad * sx:.2f}" '
+                  f'height="{h + 2 * pad * sy:.2f}" preserveAspectRatio="none" {m[1]}', inner, count=1)
+
+
+def _edge_rule(cells, r1, c1, r2, c2):
+    """The width of the widest rule drawn along the outside of the range, 0 when none is."""
+    edge = ([((r1, c), "top", (r1 - 1, c), "bottom") for c in range(c1, c2 + 1)] + [((r2, c), "bottom", (r2 + 1, c), "top") for c in range(c1, c2 + 1)]
+            + [((r, c1), "left", (r, c1 - 1), "right") for r in range(r1, r2 + 1)] + [((r, c2), "right", (r, c2 + 1), "left") for r in range(r1, r2 + 1)])
+    styles = [cells.border.get(cell, {}).get(side) or cells.border.get(next_to, {}).get(its_side) for cell, side, next_to, its_side in edge]
+    return max((S.BORDER_W.get(s, 1) for s in styles if s), default=0)
 
 
 class _Pictures(html.parser.HTMLParser):

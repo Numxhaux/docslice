@@ -30,6 +30,7 @@ class Shape:
     frame_only: bool = False  # holds text and draws nothing of its own
     group: str | None = None  # id of the outermost group it is in
     image: str | None = None  # for a picture: the name of the image file it shows; the same name is the same image
+    shows: str | None = None  # for a linked picture: the range of cells it shows, as the file writes it (素材!$5:$5)
     turned: list | None = None  # the box it covers on the page once turned by its rotation; None when it is not turned
 
 
