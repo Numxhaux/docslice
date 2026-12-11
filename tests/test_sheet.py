@@ -136,6 +136,23 @@ class Reading(unittest.TestCase):
         self.assertIn('<g transform="translate(210.00 50.00) rotate(270.00 50.00 100.00)">', drawing)
         self.assertIn('d="M0,0H50.0V200.0H100.0"', drawing)
 
+    def test_a_turn_that_rounds_to_90_degrees_also_takes_the_outline_before_turning(self):
+        for rot in ("5400000", "5399999"):
+            with self.subTest(rot=rot):
+                self.assertIn('<g transform="translate(210.00 50.00) rotate(90.00 50.00 100.00)">', anchored_drawing(elbow(f'rot="{rot}"')))
+
+    def test_a_line_not_turned_is_drawn_in_its_anchor(self):
+        drawing = anchored_drawing(elbow(""))
+        self.assertIn('<g transform="translate(160.00 100.00)">', drawing)
+        self.assertIn('d="M0,0H100.0V100.0H200.0"', drawing)
+
+    def test_a_line_turned_in_a_group_keeps_the_outline_its_xfrm_gives(self):
+        group = ('<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="2" name="g"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr><xdr:grpSpPr><a:xfrm>'
+                 f'<a:off x="{160 * 9525}" y="{100 * 9525}"/><a:ext cx="{200 * 9525}" cy="{100 * 9525}"/>'
+                 f'<a:chOff x="{160 * 9525}" y="{100 * 9525}"/><a:chExt cx="{200 * 9525}" cy="{100 * 9525}"/></a:xfrm></xdr:grpSpPr>'
+                 + elbow('rot="5400000"') + '</xdr:grpSp>')
+        self.assertIn('<g transform="translate(210.00 50.00) rotate(90.00 50.00 100.00)">', anchored_drawing(group))
+
 
 class Placing(unittest.TestCase):
     def test_a_ruled_block_is_a_table_and_single_cells_are_lines(self):
