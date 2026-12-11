@@ -9,6 +9,8 @@ from ..materials import LOWERED, RAISED, STRUCK, Cells, Line, Page, Paragraph, S
 from .pptx import A, EMU, LINE_GEOMETRIES, R, _child, _ident, _local, _Map, _paragraphs, _path, _rels
 
 X = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+CAMERA = "{http://schemas.microsoft.com/office/drawing/2010/main}cameraTool"  # marks a linked picture: a picture of a range of cells
+LINKED = "リンクされた図"  # what Excel calls a linked picture
 PT = 96 / 72
 SIDES = ("left", "right", "top", "bottom")
 ERA_FORMATS = (27, 28, 29, 36, 50, 51, 54, 57, 58)  # built-in formats of the Japanese locale that write the era
@@ -172,6 +174,48 @@ def _edge(cells, c, r):
     return x, y
 
 
+def anchors(drawing):
+    """The anchors of a sheet's drawing, also those an mc:AlternateContent holds: its first choice that holds any, else its fallback."""
+    out = []
+    for an in drawing:
+        if _local(an) == "AlternateContent":
+            pick = next((c for c in an if _local(c) == "Choice" and len(c)), None)
+            pick = pick if pick is not None else next((c for c in an if _local(c) == "Fallback"), None)
+            out += anchors(pick) if pick is not None else []
+        else:
+            out.append(an)
+    return out
+
+
+def linked_range(pic):
+    """The range of cells a linked picture shows, as the file writes it; None for any other picture."""
+    camera = pic.find(".//" + CAMERA)
+    return camera.get("cellRange") if camera is not None else None
+
+
+def _linked_label(sheets, ref):
+    """A linked picture's range with its sheet's page number: p2「素材」の $5:$5. A sheet not in the workbook is left as the file writes it."""
+    sheet, _, cells = ref.rpartition("!")
+    if not sheet:
+        return f"このシートの {cells}"
+    name = sheet[1:-1].replace("''", "'") if sheet.startswith("'") else sheet
+    number = next((i for i, s in enumerate(sheets, 1) if s[0] == name), None)
+    return f"p{number}「{name}」の {cells}" if number else ref
+
+
+def sheet_number(path, name):
+    """The number of the sheet called name, or None."""
+    with zipfile.ZipFile(path) as z:
+        return next((i for i, s in enumerate(_sheets(z), 1) if s[0] == name), None)
+
+
+def range_box(cells, r1, c1, r2, c2):
+    """[x, y, width, height] of the cells r1..r2, c1..c2, also beyond the cells in use."""
+    x0, y0 = _edge(cells, c1, r1)
+    x1, y1 = _edge(cells, c2 + 1, r2 + 1)
+    return [x0, y0, x1 - x0, y1 - y0]
+
+
 def image(path, name):
     """The bytes of an image file of the workbook, by the name Shape.image gives; None when there is none."""
     with zipfile.ZipFile(path) as z:
@@ -188,6 +232,9 @@ def _over(z, part, pg, place):
 
     def walk(el, m, top, box):
         n = _local(el)
+        cnv = _child(el[0], "cNvPr") if n in ("grpSp", "sp", "cxnSp", "pic", "graphicFrame") and len(el) else None
+        if cnv is not None and cnv.get("hidden") == "1":  # not drawn either
+            return
         if n == "grpSp":
             xf = _child(_child(el, "grpSpPr"), "xfrm")
             if box is None:
@@ -215,7 +262,8 @@ def _over(z, part, pg, place):
             return
         if n == "pic":
             blip = el.find(f".//{A}blip")
-            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None))
+            pg.shapes.append(Shape(id=ident, box=box, kind="picture", group=top, image=images.get(blip.get(R + "embed")) if blip is not None else None,
+                                   shows=linked_range(el) and _linked_label(_sheets(z), linked_range(el))))
             return
         geom = _child(sp, "prstGeom")
         geometry = geom.get("prst") if geom is not None else ("custom" if _child(sp, "custGeom") is not None else None)
@@ -242,7 +290,7 @@ def _over(z, part, pg, place):
         pg.shapes.append(Shape(id=ident, box=box, kind="shape", text=text, geometry=geometry, group=top, frame_only=bool(text) and not filled and not outlined))
         pg.paragraphs += [Paragraph(frame=box, text=t, level=lvl, owner=ident) for t, lvl, _ in paras]
 
-    for an in ET.fromstring(z.read(dr)):
+    for an in anchors(ET.fromstring(z.read(dr))):
         box = place(an)
         if box is not None:
             for el in an:

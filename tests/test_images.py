@@ -1,20 +1,24 @@
 import base64
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 import zlib
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
+from docslice import sheetfacts
 from docslice.draw import libreoffice, own
 from docslice.draw import svg as S
 from docslice.formats import xlsx
+from docslice.materials import Cells
 
 NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -244,6 +248,231 @@ class Metafiles(unittest.TestCase):
                 drawer.pdf(path, 1)
             with mock.patch.object(drawer, "_metafile", side_effect=lambda *asked: asked):
                 self.assertEqual(raised.exception.args[0]("xl/media/image1.emf"), (path, "xl/media/image1.emf"))
+
+
+def linked_book(d, ref, saved=None, source="素材", wrapped=False):
+    """A workbook whose sheet 1 has a linked picture of ref over B3:F6, and whose hidden sheet `source` holds a ruled row 5 between rows 4 and 6.
+    `saved` is the picture's saved image (bytes of a PNG), or None for none. `wrapped` puts the anchor in an mc:AlternateContent, as the spec allows."""
+    rels = lambda inner: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{inner}</Relationships>'
+    xdr, a = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing", "http://schemas.openxmlformats.org/drawingml/2006/main"
+    cell = lambda t, c, r: f"<xdr:{t}><xdr:col>{c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{r}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:{t}>"
+    row = lambda r, s, *texts: f'<row r="{r}">' + "".join(f'<c r="{"ABCD"[i]}{r}" s="{s}" t="inlineStr"><is><t>{t}</t></is></c>' for i, t in enumerate(texts)) + "</row>"
+    parts = {
+        "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="本文" sheetId="1" r:id="rId1"/><sheet name="{source.replace("&", "&amp;")}" sheetId="2" state="hidden" r:id="rId2"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="{REL}/worksheet" Target="worksheets/sheet2.xml"/>'),
+        "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetData>{row(1, 0, "本文")}</sheetData><drawing r:id="rId1"/></worksheet>',
+        "xl/worksheets/_rels/sheet1.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/drawing" Target="../drawings/drawing1.xml"/>'),
+        "xl/drawings/_rels/drawing1.xml.rels": rels(f'<Relationship Id="rId7" Type="{REL}/image" Target="../media/image1.png"/>' if saved else ""),
+        "xl/drawings/drawing1.xml": f'<xdr:wsDr xmlns:xdr="{xdr}" xmlns:a="{a}" xmlns:r="{REL}" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">'
+                                    + ('<mc:AlternateContent><mc:Choice xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" Requires="a14">' if wrapped else "")
+                                    + f'<xdr:twoCellAnchor>{cell("from", 1, 2)}{cell("to", 6, 6)}'
+                                    '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="5" name="p"/><xdr:cNvPicPr><a:extLst><a:ext uri="{84589F7E-364E-4c9e-8A38-B11213B215E9}">'
+                                    f'<a14:cameraTool xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" cellRange="{ref.replace("&", "&amp;")}" spid="_x0000_s1025"/>'
+                                    '</a:ext></a:extLst></xdr:cNvPicPr></xdr:nvPicPr>'
+                                    f'<xdr:blipFill>{"<a:blip r:embed=\"rId7\"/>" if saved else "<a:blip/>"}</xdr:blipFill><xdr:spPr/></xdr:pic><xdr:clientData/></xdr:twoCellAnchor>'
+                                    + ('</mc:Choice><mc:Fallback/></mc:AlternateContent>' if wrapped else "") + '</xdr:wsDr>',
+        "xl/worksheets/sheet2.xml": f'<worksheet {NS}><sheetData>{row(4, 0, "上の行")}{row(5, 1, "品目", "数量", "備考")}{row(6, 0, "下の行")}</sheetData></worksheet>',
+        **({"xl/media/image1.png": saved} if saved else {}),
+        "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="ＭＳ Ｐゴシック"/></font></fonts><fills><fill/></fills>'
+                         '<borders><border/><border><left style="thick"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders>'
+                         '<cellXfs><xf numFmtId="0" borderId="0"/><xf numFmtId="0" borderId="1"/></cellXfs></styleSheet>',
+    }
+    path = os.path.join(d, "linked.xlsx")
+    with zipfile.ZipFile(path, "w") as z:
+        for part, content in parts.items():
+            z.writestr(part, content)
+    return path
+
+
+def linked(ref, saved=None, source="素材", wrapped=False):
+    """The drawing of sheet 1 of linked_book, and its page."""
+    with tempfile.TemporaryDirectory() as d:
+        path = linked_book(d, ref, saved, source, wrapped)
+        page = xlsx.page(path, 1)
+        return own.sheet_svg(path, page), page
+
+
+class LinkedPictures(unittest.TestCase):
+    def test_a_linked_picture_says_the_range_it_shows(self):
+        _, page = linked("素材!$5:$5")
+        self.assertEqual([s.shows for s in page.shapes], ["p2「素材」の $5:$5"])
+
+    def test_the_facts_of_a_linked_picture_name_the_range(self):
+        _, page = linked("素材!$5:$5")
+        self.assertIn("- 画像（リンクされた図: p2「素材」の $5:$5 を映した絵。この番地はそのシートのもの） B3:F6", sheetfacts.facts(page))
+
+    def test_without_a_saved_image_the_range_of_a_hidden_sheet_is_drawn_in_the_frame(self):
+        drawing, _ = linked("素材!$5:$5")
+        self.assertNotIn("[リンクされた図", drawing)
+        frame = re.search(r'<svg x="[^"]*" y="[^"]*" width="([^"]*)" height="([^"]*)" preserveAspectRatio="none" viewBox="([^"]*)"', drawing)
+        self.assertIsNotNone(frame)
+        inner = drawing[frame.start():]
+        for text in ("品目", "数量", "備考"):
+            self.assertIn(text, inner)
+
+    @unittest.skipUnless(own.Own().browser and shutil.which("pdftotext"), "needs a browser and poppler")
+    def test_the_drawn_page_holds_the_text_of_the_range_and_of_no_other_row(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, DOCSLICE_CACHE=os.path.join(d, "cache")):
+            path = linked_book(d, "素材!$5:$5")
+            text = " ".join(line[4] for line in own.Own().text_lines(path, 1))
+        self.assertIn("品目", text)
+        self.assertNotIn("上の行", text)
+        self.assertNotIn("下の行", text)
+
+    def test_the_frame_takes_the_range_whole_with_the_rules_on_its_edge(self):
+        drawing, _ = linked("素材!$A$5:$C$5")
+        x, y, w, h = map(float, re.search(r'preserveAspectRatio="none" viewBox="([^"]*)"', drawing)[1].split())
+        with tempfile.TemporaryDirectory() as d:
+            cells = xlsx.page(linked_book(d, "素材!$A$5:$C$5"), 2).cells
+        rx, ry, rw, rh = xlsx.range_box(cells, 4, 0, 4, 2)
+        pad = 1.5  # half the thick rule on the left of A5
+        self.assertEqual((x, y, w, h), (rx - pad, ry - pad, rw + 2 * pad, rh + 2 * pad))
+
+    def test_the_frame_holds_the_range_stretched_to_it_with_the_margin_stretched_alike(self):
+        drawing, page = linked("素材!$A$5:$C$5")
+        fx, fy, fw, fh = page.shapes[0].box
+        with tempfile.TemporaryDirectory() as d:
+            rw, rh = xlsx.range_box(xlsx.page(linked_book(d, "素材!$A$5:$C$5"), 2).cells, 4, 0, 4, 2)[2:]
+        sx, sy, pad = fw / rw, fh / rh, 1.5
+        got = re.search(r'<svg x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)" preserveAspectRatio="none"', drawing).groups()
+        self.assertEqual(got, tuple(f"{v:.2f}" for v in (-pad * sx, -pad * sy, fw + 2 * pad * sx, fh + 2 * pad * sy)))
+        self.assertIn(f'<g transform="translate({fx:.2f} {fy:.2f})">', drawing)
+
+    def test_a_reversed_range_is_the_same_range(self):
+        box = lambda ref: re.search(r'preserveAspectRatio="none" viewBox="([^"]*)"', linked(ref)[0])[1]
+        self.assertEqual(box("素材!$C$5:$A$5"), box("素材!$A$5:$C$5"))
+        self.assertEqual(box("素材!$6:$5"), box("素材!$5:$6"))
+
+    def test_a_whole_column_runs_over_the_rows_in_use_and_no_further(self):
+        drawing, _ = linked("素材!$A:$A")
+        with tempfile.TemporaryDirectory() as d:
+            cells = xlsx.page(linked_book(d, "素材!$A:$A"), 2).cells
+        x, y, w, h = map(float, re.search(r'preserveAspectRatio="none" viewBox="([^"]*)"', drawing)[1].split())
+        self.assertEqual(h - 3, xlsx.range_box(cells, 0, 0, cells.used[0] - 1, 0)[3])  # 3: the thick rule on the left of A5, half on each side
+
+    def test_a_range_of_the_sheet_the_picture_is_on_is_read_there(self):
+        drawing, page = linked("$A$1")
+        x, y, w, h = map(float, re.search(r'preserveAspectRatio="none" viewBox="([^"]*)"', drawing)[1].split())
+        self.assertEqual([x, y, w, h], xlsx.range_box(page.cells, 0, 0, 0, 0))
+        self.assertEqual(page.shapes[0].shows, "このシートの $A$1")
+
+    def test_the_range_is_drawn_through_the_row_and_column_after_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$B$5:$C$5")
+            with mock.patch.object(own.S, "render_xlsx", wraps=own.S.render_xlsx) as drawn:
+                own.sheet_svg(path, xlsx.page(path, 1))
+        self.assertEqual((drawn.call_args.kwargs["max_rows"], drawn.call_args.kwargs["max_cols"]), (6, 4))
+
+    def test_a_range_of_no_size_is_left_as_a_frame(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            with mock.patch.object(own.xlsx, "range_box", return_value=[0, 0, 0, 18]):
+                self.assertIsNone(own.linked_svg(path, xlsx.page(path, 1), "素材!$5:$5", 9, 9))
+
+    def test_each_side_takes_the_rule_of_the_cell_next_to_it(self):
+        xs, ys = [0, 10, 20, 30], [0, 10, 20, 30]
+        for border in ({(0, 1): {"bottom": "medium"}}, {(1, 0): {"right": "medium"}}, {(1, 2): {"left": "medium"}}, {(2, 1): {"top": "medium"}},
+                       {(1, 1): {"top": "medium"}}, {(1, 1): {"right": "medium"}}):
+            self.assertEqual(own._edge_rule(Cells("s", {}, border, {}, xs, ys), 1, 1, 1, 1), 2, border)
+        self.assertEqual(own._edge_rule(Cells("s", {}, {(0, 2): {"bottom": "medium"}}, {}, xs, ys), 1, 1, 1, 2), 2)  # the last column of the top row
+
+    def test_no_rule_on_the_edge_takes_nothing_around_the_range(self):
+        self.assertEqual(own._edge_rule(Cells("s", {}, {}, {}, [0, 10, 20], [0, 10, 20]), 0, 0, 1, 1), 0)
+
+    def test_a_rule_of_the_cell_next_to_the_range_counts_as_its_edge(self):
+        cells = Cells("s", {}, {(2, 0): {"top": "medium"}}, {}, [0, 10, 20], [0, 10, 20, 30])
+        self.assertEqual(own._edge_rule(cells, 0, 0, 1, 0), 2)
+
+    def test_a_range_of_cells_and_a_whole_column_are_drawn(self):
+        for ref in ("素材!$B$5:$C$5", "素材!B5", "素材!$B:$B"):
+            drawing, _ = linked(ref)
+            self.assertNotIn("[リンクされた図", drawing, ref)
+            self.assertIn("数量", drawing, ref)
+
+    def test_a_linked_picture_in_an_alternate_content_is_read_and_drawn(self):
+        drawing, page = linked("素材!$5:$5", wrapped=True)
+        self.assertEqual([s.shows for s in page.shapes], ["p2「素材」の $5:$5"])
+        self.assertIn("品目", drawing)
+
+    def test_a_whole_row_runs_over_the_columns_in_use_and_no_further(self):
+        drawing, _ = linked("素材!$5:$5")
+        with tempfile.TemporaryDirectory() as d:
+            cells = xlsx.page(linked_book(d, "素材!$5:$5"), 2).cells
+        x, y, w, h = map(float, re.search(r'preserveAspectRatio="none" viewBox="([^"]*)"', drawing)[1].split())
+        self.assertEqual(x + w - 1.5, xlsx.range_box(cells, 4, 0, 4, 2)[2])  # A..C hold text; 1.5 is half the thick rule on the left of A5
+
+    def test_the_range_is_drawn_with_the_emf_pictures_of_its_workbook(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            given = lambda part: None
+            with mock.patch.object(own.S, "render_xlsx", wraps=own.S.render_xlsx) as drawn:
+                own.sheet_svg(path, xlsx.page(path, 1), given)
+        self.assertTrue(all(c.kwargs.get("metafile") is given for c in drawn.call_args_list))
+
+    def test_a_chart_in_the_range_is_not_taken_for_a_chart_of_the_sheet(self):
+        hole = '<rect x="0.0" y="0.0" width="9.0" height="9.0" fill="#F3E8FF" stroke="#9333EA"/><text x="4" y="13">[未対応: chart]</text>'
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            with mock.patch.object(own.S, "render_xlsx", return_value=(f'<svg viewBox="0 0 9 9">{hole}</svg>', {})):
+                inner = own.linked_svg(path, xlsx.page(path, 1), "素材!$5:$5", 9, 9)
+        self.assertIsNone(own.HOLE.search(inner))
+
+    def test_an_alternate_content_gives_its_choice_else_its_fallback(self):
+        mc = 'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
+        root = ET.fromstring(f'<wsDr {mc}><a/><mc:AlternateContent><mc:Choice><b/></mc:Choice><mc:Fallback><c/></mc:Fallback></mc:AlternateContent>'
+                             '<mc:AlternateContent><mc:Choice/><mc:Fallback><d/></mc:Fallback></mc:AlternateContent><mc:AlternateContent><mc:Choice/></mc:AlternateContent>'
+                             '<mc:AlternateContent><mc:Choice><mc:AlternateContent><mc:Choice><e/></mc:Choice></mc:AlternateContent></mc:Choice></mc:AlternateContent></wsDr>')
+        self.assertEqual([e.tag for e in xlsx.anchors(root)], ["a", "b", "d", "e"])
+
+    def test_a_hidden_shape_is_not_in_the_facts(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            with zipfile.ZipFile(path) as z:
+                parts = {n: z.read(n) for n in z.namelist()}
+            parts["xl/drawings/drawing1.xml"] = parts["xl/drawings/drawing1.xml"].replace(b'name="p"/>', b'name="p" hidden="1"/>')
+            with zipfile.ZipFile(path, "w") as z:
+                for n, c in parts.items():
+                    z.writestr(n, c)
+            self.assertEqual(xlsx.page(path, 1).shapes, [])
+
+    def test_the_shapes_of_a_hidden_group_are_not_in_the_facts(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = linked_book(d, "素材!$5:$5")
+            with zipfile.ZipFile(path) as z:
+                parts = {n: z.read(n) for n in z.namelist()}
+            group = (b'<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="4" name="g" hidden="1"/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr>'
+                     b'<xdr:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1" cy="1"/><a:chOff x="0" y="0"/><a:chExt cx="1" cy="1"/></a:xfrm></xdr:grpSpPr>')
+            parts["xl/drawings/drawing1.xml"] = parts["xl/drawings/drawing1.xml"].replace(b"<xdr:pic>", group + b"<xdr:pic>").replace(b"<xdr:spPr/></xdr:pic>", b'<xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1" cy="1"/></a:xfrm></xdr:spPr></xdr:pic></xdr:grpSp>')
+            with zipfile.ZipFile(path, "w") as z:
+                for n, c in parts.items():
+                    z.writestr(n, c)
+            self.assertEqual(xlsx.page(path, 1).shapes, [])
+            parts["xl/drawings/drawing1.xml"] = parts["xl/drawings/drawing1.xml"].replace(b' hidden="1"', b"")
+            with zipfile.ZipFile(path, "w") as z:
+                for n, c in parts.items():
+                    z.writestr(n, c)
+            self.assertEqual(len(xlsx.page(path, 1).shapes), 1)  # the same group, shown
+
+    def test_a_range_on_no_sheet_of_the_workbook_is_named_as_the_file_writes_it(self):
+        _, page = linked("ない!$5:$5")
+        self.assertEqual(page.shapes[0].shows, "ない!$5:$5")
+
+    def test_a_sheet_name_in_quotes_is_read(self):
+        for ref, name in (("'素 材''s'!$5:$5", "素 材's"), ("'素!材'!$5:$5", "素!材"), ("'A&B'!$5:$5", "A&B")):
+            drawing, page = linked(ref, source=name)
+            self.assertNotIn("[リンクされた図", drawing, ref)
+            self.assertIn("品目", drawing, ref)
+            self.assertEqual(page.shapes[0].shows, f"p2「{name}」の $5:$5")
+
+    def test_a_saved_image_that_is_drawn_is_used_and_the_range_is_not(self):
+        drawing, _ = linked("素材!$5:$5", saved=PNG)
+        self.assertIn(placed(PNG), drawing)
+        self.assertNotIn("品目", drawing)
+
+    def test_a_range_that_names_no_sheet_here_leaves_the_frame(self):
+        for ref in ("ない!$5:$5", "[1]素材!$5:$5", "名前つき範囲", "素材!$A5:$5", "素材!A1:B2:C3", "素材!$A:$B5", "素材!", "素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577"):
+            drawing, _ = linked(ref)
+            self.assertIn(f"[リンクされた図: {ref.replace('&', '&amp;')}]", drawing, ref)
 
 
 class Running(unittest.TestCase):

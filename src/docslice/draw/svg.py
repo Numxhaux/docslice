@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from xml.sax.saxutils import escape
 
+from ..formats.xlsx import LINKED, anchors as drawing_anchors, linked_range
+
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -563,7 +565,8 @@ def draw_node(ctx, el, t, box=None, ph_lookup=None):
                 ctx.stats["image crop ignored"] += 1
         else:
             ctx.stats["image not drawn (emf, wmf, or no image a browser draws)"] += 1
-            placeholder(ctx, (0, 0, w, h), f"[画像: {name}]")
+            shows = linked_range(el)
+            placeholder(ctx, (0, 0, w, h), f"[{LINKED}: {shows}]" if shows else f"[画像: {name}]")
     else:
         pg = child(sp_pr, "prstGeom")
         cg = child(sp_pr, "custGeom")
@@ -776,7 +779,7 @@ def render_xlsx(z, index, area, max_rows=400, max_cols=400, metafile=None):
     drawing = next((t for ty, t in ctx.rels.values() if ty == "drawing"), None)
     anchors = []
     if drawing:
-        for an in ET.fromstring(z.read(drawing)):
+        for an in drawing_anchors(ET.fromstring(z.read(drawing))):
             anchors.append(an)
             for tag in ("from", "to"):
                 e = child(an, tag)
