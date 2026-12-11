@@ -323,7 +323,7 @@ func TestEachSideTakesTheRuleOfTheCellNextToIt(t *testing.T) {
 	xs, ys := []float64{0, 10, 20, 30}, []float64{0, 10, 20, 30}
 	for _, border := range []map[model.Cell]model.Sides{
 		{{Row: 0, Col: 1}: {Bottom: "medium"}}, {{Row: 1, Col: 0}: {Right: "medium"}}, {{Row: 1, Col: 2}: {Left: "medium"}}, {{Row: 2, Col: 1}: {Top: "medium"}},
-		{{Row: 1, Col: 1}: {Top: "medium"}}, {{Row: 1, Col: 1}: {Right: "medium"}},
+		{{Row: 1, Col: 1}: {Top: "medium"}}, {{Row: 1, Col: 1}: {Right: "medium"}}, {{Row: 1, Col: 1}: {Bottom: "medium"}}, {{Row: 1, Col: 1}: {Left: "medium"}},
 	} {
 		if got := edgeRule(cellsWith(xs, ys, border), 1, 1, 1, 1); got != 2 {
 			t.Errorf("%v: %v", border, got)
@@ -331,6 +331,9 @@ func TestEachSideTakesTheRuleOfTheCellNextToIt(t *testing.T) {
 	}
 	if got := edgeRule(cellsWith(xs, ys, map[model.Cell]model.Sides{{Row: 0, Col: 2}: {Bottom: "medium"}}), 1, 1, 1, 2); got != 2 { // the last column of the top row
 		t.Errorf("last column of the top row: %v", got)
+	}
+	if got := edgeRule(cellsWith(xs, ys, map[model.Cell]model.Sides{{Row: 1, Col: 1}: {Top: "slantDashDot"}}), 1, 1, 1, 1); got != 1 { // a style of no width of its own
+		t.Errorf("slantDashDot: %v", got)
 	}
 	if got := edgeRule(cellsWith([]float64{0, 10, 20}, []float64{0, 10, 20}, nil), 0, 0, 1, 1); got != 0 { // no rule on the edge takes nothing around the range
 		t.Errorf("no rule: %v", got)
@@ -449,7 +452,8 @@ func TestASavedImageThatIsDrawnIsUsedAndTheRangeIsNot(t *testing.T) {
 
 func TestARangeThatNamesNoSheetHereLeavesTheFrame(t *testing.T) {
 	for _, ref := range []string{"ない!$5:$5", "[1]素材!$5:$5", "名前つき範囲", "素材!$A5:$5", "素材!A1:B2:C3", "素材!$A:$B5", "素材!",
-		"素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577", "素材!$A$0", "'!$A$1", "素材!$0:$0"} {
+		"素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577", "素材!$A$0", "'!$A$1", "素材!$0:$0",
+		"素材!x$A$5", "素材!$A$5x", "素材!$5:$A$5"} {
 		drawing, _ := linkedOf(t, ref)
 		if want := "[リンクされた図: " + strings.ReplaceAll(ref, "&", "&amp;") + "]"; !strings.Contains(drawing, want) {
 			t.Errorf("%s: no %s", ref, want)
@@ -463,5 +467,50 @@ func TestARangeFromRowZeroRunsFromTheBottomOfTheRowsInUse(t *testing.T) { // as 
 	top, bottom := cells.Ys[len(cells.Ys)-1], read.RangeBox(cells, 0, 0, 7, 0).Bottom()
 	if got, want := viewBox(t, drawing), (model.Box{X: -1.5, Y: top - 1.5, W: read.RangeBox(cells, 0, 0, 0, 0).W + 3, H: bottom - top + 3}); got != want {
 		t.Errorf("viewBox %v, want %v", got, want)
+	}
+}
+
+func TestARangeAtTheLastRowOrColumnIsDrawn(t *testing.T) {
+	for _, ref := range []string{"素材!$A$1048576", "素材!$XFD$1"} {
+		if drawing, _ := linkedOf(t, ref); strings.Contains(drawing, "[リンクされた図") {
+			t.Errorf("%s is left as a frame", ref)
+		}
+	}
+}
+
+func TestARangeWithNoSheetBeforeTheMarkIsOfThisSheet(t *testing.T) {
+	drawing, page := linkedOf(t, "!$A$1")
+	if page.Shapes[0].Shows != "このシートの $A$1" || viewBox(t, drawing) != read.RangeBox(page.Cells, 0, 0, 0, 0) {
+		t.Errorf("shows %q", page.Shapes[0].Shows)
+	}
+}
+
+func TestARangeOfASheetOfAChartAloneIsLeftAsAFrame(t *testing.T) {
+	drawing, _ := linkedBook{ref: "素材!$5:$5", change: func(parts map[string]string) {
+		parts["xl/_rels/workbook.xml.rels"] = strings.Replace(parts["xl/_rels/workbook.xml.rels"], `/worksheet" Target="worksheets/sheet2.xml"`, `/chartsheet" Target="chartsheets/sheet2.xml"`, 1)
+		parts["xl/chartsheets/sheet2.xml"] = `<chartsheet ` + sheetNS + `/>`
+	}}.drawn(t, nil)
+	if !strings.Contains(drawing, "[リンクされた図: 素材!$5:$5]") {
+		t.Error("a sheet with no cells is drawn")
+	}
+}
+
+// brokenTable is a table with no grid: the drawing fails on it, and the reading does not read tables over cells.
+const brokenTable = `<xdr:graphicFrame><xdr:nvGraphicFramePr><xdr:cNvPr id="3" name="t"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm/>` +
+	`<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl/></a:graphicData></a:graphic></xdr:graphicFrame>`
+
+func TestASheetThatCannotBeDrawnIsAnError(t *testing.T) {
+	inRange := linkedBook{ref: "素材!$5:$5", change: withPicture(brokenTable, "", nil)}.write(t)
+	onPage := linkedBook{ref: "素材!$5:$5", change: func(parts map[string]string) {
+		parts["xl/drawings/drawing1.xml"] = strings.Replace(parts["xl/drawings/drawing1.xml"], "<xdr:twoCellAnchor>",
+			`<xdr:twoCellAnchor>`+anchorCell("from", 0, 0)+anchorCell("to", 1, 1)+brokenTable+`<xdr:clientData/></xdr:twoCellAnchor><xdr:twoCellAnchor>`, 1)
+	}}.write(t)
+	unread := linkedBook{ref: "素材!$5:$5", change: func(parts map[string]string) {
+		parts["xl/worksheets/sheet2.xml"] = `<worksheet ` + sheetNS + `/>`
+	}}.write(t)
+	for name, path := range map[string]string{"in the range": inRange, "on the page": onPage, "a source sheet not read": unread} {
+		if _, err := SheetSVG(path, pageOf(t, path, 1), nil); err == nil {
+			t.Errorf("%s: no error", name)
+		}
 	}
 }
