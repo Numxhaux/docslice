@@ -449,10 +449,19 @@ func TestASavedImageThatIsDrawnIsUsedAndTheRangeIsNot(t *testing.T) {
 
 func TestARangeThatNamesNoSheetHereLeavesTheFrame(t *testing.T) {
 	for _, ref := range []string{"ない!$5:$5", "[1]素材!$5:$5", "名前つき範囲", "素材!$A5:$5", "素材!A1:B2:C3", "素材!$A:$B5", "素材!",
-		"素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577", "素材!$A$0", "'!$A$1"} {
+		"素材!$A$1:$A$99999999999", "素材!$XFE$1", "素材!$A$1048577", "素材!$A$0", "'!$A$1", "素材!$0:$0"} {
 		drawing, _ := linkedOf(t, ref)
 		if want := "[リンクされた図: " + strings.ReplaceAll(ref, "&", "&amp;") + "]"; !strings.Contains(drawing, want) {
 			t.Errorf("%s: no %s", ref, want)
 		}
+	}
+}
+
+func TestARangeFromRowZeroRunsFromTheBottomOfTheRowsInUse(t *testing.T) { // as the Python version draws it (#31)
+	drawing, _ := linkedOf(t, "素材!$A$0:$A$8")
+	cells := sourceCells(t, "素材!$A$0:$A$8")
+	top, bottom := cells.Ys[len(cells.Ys)-1], read.RangeBox(cells, 0, 0, 7, 0).Bottom()
+	if got, want := viewBox(t, drawing), (model.Box{X: -1.5, Y: top - 1.5, W: read.RangeBox(cells, 0, 0, 0, 0).W + 3, H: bottom - top + 3}); got != want {
+		t.Errorf("viewBox %v, want %v", got, want)
 	}
 }

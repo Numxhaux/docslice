@@ -102,10 +102,14 @@ func linkedSVG(path string, page *model.Page, ref string, w, h float64, metafile
 	}
 	r1, r2 := min(rows[0], rows[len(rows)-1]), max(rows[0], rows[len(rows)-1])
 	c1, c2 := min(cols[0], cols[len(cols)-1]), max(cols[0], cols[len(cols)-1])
-	if r1 < 0 || r2 >= sheetRows || c1 < 0 || c2 >= sheetColumns { // no sheet goes so far: only a broken file says so
+	if r2 >= sheetRows || c2 >= sheetColumns { // no sheet goes so far: only a broken file says so
 		return "", nil
 	}
-	box := read.RangeBox(src.Cells, r1, c1, r2, c2)
+	box := read.RangeBox(src.Cells, max(r1, 0), c1, r2, c2)
+	if r1 < 0 { // row 0, which no sheet has: its top is the bottom of the rows in use, as the Python version takes it (#31)
+		top := src.Cells.Ys[len(src.Cells.Ys)-1]
+		box.Y, box.H = top, box.Bottom()-top
+	}
 	if box.W <= 0 || box.H <= 0 {
 		return "", nil
 	}
