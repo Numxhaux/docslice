@@ -1,0 +1,906 @@
+[
+ {
+  "name": "every piece in order under headings",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"手引き\",\n   \"level\": 1\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"表\",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 3 | omitted 0 | not in the outline 0 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# 手引き\n\n<!-- p1-1 -->\n# 申請の手引き\n\n## 表\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 3,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "levels that jump, are missing or are not numbers",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"a\",\n   \"level\": 3\n  },\n  {\n   \"heading\": \"b\"\n  },\n  {\n   \"heading\": \"c\",\n   \"level\": \"2\"\n  },\n  {\n   \"heading\": \"d\",\n   \"level\": 2.0\n  },\n  {\n   \"heading\": \"e\",\n   \"level\": 0\n  },\n  {\n   \"heading\": \"f\",\n   \"level\": 7\n  },\n  {\n   \"heading\": \"h\",\n   \"level\": 2\n  },\n  {\n   \"heading\": \"i\",\n   \"level\": 4\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 0 | not in the outline 3 | headings added 8 | headings from pieces 0 | pieces changed 0 | problems 7 | moved 0\n  entry 1: level 3 follows level 0\n  entry 2: a heading needs a level from 1 to 6\n  entry 3: a heading needs a level from 1 to 6\n  entry 4: a heading needs a level from 1 to 6\n  entry 5: a heading needs a level from 1 to 6\n  entry 6: a heading needs a level from 1 to 6\n  entry 8: level 4 follows level 2\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "### a\n\n### b\n\n### c\n\n### d\n\n### e\n\n### f\n\n## h\n\n#### i\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 8,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 3 follows level 0\",\n  \"entry 2: a heading needs a level from 1 to 6\",\n  \"entry 3: a heading needs a level from 1 to 6\",\n  \"entry 4: a heading needs a level from 1 to 6\",\n  \"entry 5: a heading needs a level from 1 to 6\",\n  \"entry 6: a heading needs a level from 1 to 6\",\n  \"entry 8: level 4 follows level 2\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "a level written true",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"g\",\n   \"level\": true\n  },\n  {\n   \"heading\": \"h\",\n   \"level\": 2\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 0 | not in the outline 3 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# g\n\n## h\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "a title placed as it is resets the level",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"x\",\n   \"level\": 1\n  },\n  {\n   \"heading\": \"y\",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"z\",\n   \"level\": 3\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 0 | not in the outline 2 | headings added 3 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 4: level 3 follows level 1\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# x\n\n## y\n\n<!-- p1-1 -->\n# 申請の手引き\n\n### z\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 3,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 4: level 3 follows level 1\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "pieces made headings",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p2-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p3-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 3 | omitted 0 | not in the outline 0 | headings added 0 | headings from pieces 3 | pieces changed 0 | problems 1 | moved 0\n  entry 3: p3-1 is not one line of text; it is written as it is\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 概要\n\n<!-- p2-1 -->\n## 本文の一行\n\n<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 3,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 3,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 3: p3-1 is not one line of text; it is written as it is\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "a piece of more than one line made a heading",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p2-1\",\n   \"as\": \"heading\"\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 2 | pieces changed 0 | problems 3 | moved 2\n  entry 1: p3-1 is not one line of text; it is written as it is\n  entry 2: a heading needs a level from 1 to 6\n  entry 2: p2-1 is not one line of text; it is written as it is\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 2,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: p3-1 is not one line of text; it is written as it is\",\n  \"entry 2: a heading needs a level from 1 to 6\",\n  \"entry 2: p2-1 is not one line of text; it is written as it is\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "placed twice, placed and omitted, no such piece",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p9-1\"\n  },\n  {\n   \"block\": null\n  },\n  {\n   \"block\": 3\n  },\n  {}\n ],\n \"omit\": [\n  \"p2-1\",\n  \"p9-9\",\n  \"p3-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 2 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 6 | moved 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: p2-1 is placed twice, or placed and omitted\n  entry 4: no piece 'p9-1'\n  entry 5: no piece None\n  entry 6: no piece 3\n  entry 7: no piece None\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: p2-1 is placed twice, or placed and omitted\",\n  \"entry 4: no piece 'p9-1'\",\n  \"entry 5: no piece None\",\n  \"entry 6: no piece 3\",\n  \"entry 7: no piece None\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "nothing said: every piece is left at the end",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 0 | not in the outline 3 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "out of order",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 3 | omitted 0 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 3\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 3,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 3\n}"
+  }
+ },
+ {
+  "name": "hidden sheets skipped",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 1: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "a heading that is a number or nothing",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": 5,\n   \"level\": 1\n  },\n  {\n   \"heading\": null,\n   \"level\": 1\n  },\n  {\n   \"heading\": 2.5,\n   \"level\": 1\n  }\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 0 | not in the outline 3 | headings added 3 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# 5\n\n# None\n\n# 2.5\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 3,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "a page with no page.md",
+  "file": "book.xlsx",
+  "files": {
+   "p2/page.md": "only\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  }\n ]\n}"
+  },
+  "printed": "pieces 1 on 1 pages -> WORK/blocks.md\npieces 1 | placed 1 | omitted 0 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（1 個）\n\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「only」\n",
+   "arranged.md": "<!-- p2-1 -->\nonly\n",
+   "arranged.json": "{\n \"pieces\": 1,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 0",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"Plan\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 4\n  }\n ],\n \"omit\": [\n  \"p1-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 1 | not in the outline 2 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 2 | moved 0\n  entry 1: level 3 follows level 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "### Plan\n\n#### Plan\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 3 follows level 0\",\n  \"entry 2: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 1",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 0 | not in the outline 2 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 2",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 3\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 2 | omitted 0 | not in the outline 0 | headings added 1 | headings from pieces 0 | pieces changed 0 | problems 3 | moved 2\n  entry 1: no piece 'p2-1'\n  entry 3: no piece 'p2-1'\n  entry 5: level 3 follows level 1\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- p1-1 -->\n# 申請の手引き\n\n### 前後\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 1,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: no piece 'p2-1'\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 5: level 3 follows level 1\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 3",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 0 | not in the outline 2 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n\n<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 4",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": [\n  \"p2-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 1 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [\n  \"p2-1\"\n ],\n \"not_in_the_outline\": [\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 5",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"Plan\",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p2-1\"\n  }\n ],\n \"omit\": [\n  \"p7-1\",\n  \"p2-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 1 | not in the outline 2 | headings added 1 | headings from pieces 0 | pieces changed 0 | problems 2 | moved 0\n  entry 1: level 2 follows level 0\n  entry 2: p2-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "## Plan\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p2-1\"\n ],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 1,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 2 follows level 0\",\n  \"entry 2: p2-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 6",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": []\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 3 | omitted 0 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 2\n  entry 4: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n<!-- p2-1 -->\n本文の一行\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 3,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 4: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 7",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p1-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 1 | not in the outline 0 | headings added 0 | headings from pieces 1 | pieces changed 0 | problems 7 | moved 2\n  entry 3: p2-1 is placed twice, or placed and omitted\n  entry 4: level 2 follows level 0\n  entry 4: p3-1 is placed twice, or placed and omitted\n  entry 5: p3-1 is placed twice, or placed and omitted\n  entry 6: p3-1 is placed twice, or placed and omitted\n  entry 7: p2-1 is placed twice, or placed and omitted\n  entry 8: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 3: p2-1 is placed twice, or placed and omitted\",\n  \"entry 4: level 2 follows level 0\",\n  \"entry 4: p3-1 is placed twice, or placed and omitted\",\n  \"entry 5: p3-1 is placed twice, or placed and omitted\",\n  \"entry 6: p3-1 is placed twice, or placed and omitted\",\n  \"entry 7: p2-1 is placed twice, or placed and omitted\",\n  \"entry 8: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 8",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 7\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 3\n  }\n ],\n \"omit\": [\n  \"p1-1\",\n  \"p2-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 4 | moved 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: a heading needs a level from 1 to 6\n  entry 4: p1-1 is placed twice, or placed and omitted\n  entry 5: level 3 follows level 1\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n# Plan\n\n### 前後\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: a heading needs a level from 1 to 6\",\n  \"entry 4: p1-1 is placed twice, or placed and omitted\",\n  \"entry 5: level 3 follows level 1\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 9",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": []\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 2\n  entry 2: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 10",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 11",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 0\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 7\n  }\n ],\n \"omit\": [\n  \"p7-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 3 | moved 0\n  entry 2: a heading needs a level from 1 to 6\n  entry 3: p1-1 is placed twice, or placed and omitted\n  entry 5: a heading needs a level from 1 to 6\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n\n# 前後\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n# はじめに\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: a heading needs a level from 1 to 6\",\n  \"entry 3: p1-1 is placed twice, or placed and omitted\",\n  \"entry 5: a heading needs a level from 1 to 6\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 12",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 2\n  }\n ],\n \"omit\": []\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 1 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 2\n  entry 3: level 2 follows level 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p2-1 -->\n本文の一行\n\n<!-- p1-1 -->\n## 概要  \n\n## はじめに\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p3-1\"\n ],\n \"headings_added\": 1,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 3: level 2 follows level 0\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 13",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p1-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 14",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p3-1\",\n   \"level\": 3,\n   \"as\": \"heading\"\n  }\n ],\n \"omit\": [\n  \"p3-1\",\n  \"p2-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 2 | not in the outline 0 | headings added 0 | headings from pieces 1 | pieces changed 0 | problems 3 | moved 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: level 3 follows level 1\n  entry 3: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [\n  \"p3-1\",\n  \"p2-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: level 3 follows level 1\",\n  \"entry 3: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 15",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-2\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\",\n  \"p1-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 2 | not in the outline 1 | headings added 0 | headings from pieces 1 | pieces changed 0 | problems 6 | moved 0\n  entry 1: level 2 follows level 0\n  entry 1: p3-1 is placed twice, or placed and omitted\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: no piece 'p1-2'\n  entry 4: p3-1 is placed twice, or placed and omitted\n  entry 5: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n本文の一行\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p3-1\",\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 2 follows level 0\",\n  \"entry 1: p3-1 is placed twice, or placed and omitted\",\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: no piece 'p1-2'\",\n  \"entry 4: p3-1 is placed twice, or placed and omitted\",\n  \"entry 5: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 16",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 2 | moved 0\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 3: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 3: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 17",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p9-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 7\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 4\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 7\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 4\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\",\n  \"p7-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 1 | not in the outline 1 | headings added 4 | headings from pieces 0 | pieces changed 0 | problems 5 | moved 0\n  entry 1: p3-1 is placed twice, or placed and omitted\n  entry 2: no piece 'p9-1'\n  entry 3: a heading needs a level from 1 to 6\n  entry 4: level 4 follows level 1\n  entry 5: a heading needs a level from 1 to 6\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# はじめに\n\n#### はじめに\n\n#### はじめに\n\n#### 前後\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 4,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: p3-1 is placed twice, or placed and omitted\",\n  \"entry 2: no piece 'p9-1'\",\n  \"entry 3: a heading needs a level from 1 to 6\",\n  \"entry 4: level 4 follows level 1\",\n  \"entry 5: a heading needs a level from 1 to 6\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 18",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 3\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 4\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  }\n ],\n \"omit\": [\n  \"p2-1\",\n  \"p7-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 2 | omitted 0 | not in the outline 0 | headings added 3 | headings from pieces 1 | pieces changed 0 | problems 4 | moved 2\n  entry 1: no piece 'p2-1'\n  entry 3: level 3 follows level 0\n  entry 5: p3-1 is placed twice, or placed and omitted\n  entry 6: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n### 前後\n\n#### 前後\n\n### 前後\n\n<!-- p1-1 -->\n# 概要\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 3,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: no piece 'p2-1'\",\n  \"entry 3: level 3 follows level 0\",\n  \"entry 5: p3-1 is placed twice, or placed and omitted\",\n  \"entry 6: no piece 'p2-1'\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 19",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p2-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 1 | headings from pieces 1 | pieces changed 0 | problems 3 | moved 0\n  entry 1: level 3 follows level 0\n  entry 3: no piece 'p2-1'\n  entry 4: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "### はじめに\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 1,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 3 follows level 0\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 4: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 20",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p7-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 0 | not in the outline 2 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 2 | moved 0\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 3: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n\n<!-- p2-1 -->\n本文の一行\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p2-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 3: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 21",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 1: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p1-1 -->\n## 概要  \n\n<!-- 並べ方に無かったもの -->\n\n<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 22",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": [\n  \"p1-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 1 | not in the outline 2 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 23",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 3,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\",\n  \"p1-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 2 | not in the outline 0 | headings added 0 | headings from pieces 1 | pieces changed 0 | problems 5 | moved 0\n  entry 1: no piece 'p2-1'\n  entry 2: level 3 follows level 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: no piece 'p2-1'\n  entry 4: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [\n  \"p3-1\",\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 0,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: no piece 'p2-1'\",\n  \"entry 2: level 3 follows level 0\",\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 4: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 24",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p1-2\"\n  },\n  {\n   \"block\": \"p2-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  }\n ],\n \"omit\": [\n  \"p2-1\",\n  \"p1-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 1 | headings from pieces 1 | pieces changed 0 | problems 4 | moved 0\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 3: level 2 follows level 0\n  entry 4: no piece 'p1-2'\n  entry 5: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n## 前後\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 1,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 3: level 2 follows level 0\",\n  \"entry 4: no piece 'p1-2'\",\n  \"entry 5: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 25",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 4\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 0\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 3,\n   \"as\": \"heading\"\n  }\n ],\n \"omit\": [\n  \"p7-1\",\n  \"p2-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 2 | omitted 0 | not in the outline 0 | headings added 2 | headings from pieces 1 | pieces changed 0 | problems 5 | moved 2\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 3: level 4 follows level 0\n  entry 4: no piece 'p2-1'\n  entry 5: a heading needs a level from 1 to 6\n  entry 6: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n#### 前後\n\n#### Plan\n\n<!-- p1-1 -->\n### 概要\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 2,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 3: level 4 follows level 0\",\n  \"entry 4: no piece 'p2-1'\",\n  \"entry 5: a heading needs a level from 1 to 6\",\n  \"entry 6: no piece 'p2-1'\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 26",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 2\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 2 | headings from pieces 2 | pieces changed 0 | problems 4 | moved 0\n  entry 2: p1-1 is placed twice, or placed and omitted\n  entry 3: no piece 'p2-1'\n  entry 4: level 3 follows level 1\n  entry 5: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- p1-1 -->\n# 申請の手引き\n\n### Plan\n\n## 前後\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p3-1\"\n ],\n \"headings_added\": 2,\n \"headings_from_pieces\": 2,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p1-1 is placed twice, or placed and omitted\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 4: level 3 follows level 1\",\n  \"entry 5: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 27",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": [\n  \"p1-1\",\n  \"p3-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 2 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n本文の一行\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p1-1\",\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 28",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 1\n  },\n  {\n   \"block\": \"p3-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 3\n  }\n ],\n \"omit\": [\n  \"p7-1\",\n  \"p3-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 1 | not in the outline 1 | headings added 3 | headings from pieces 1 | pieces changed 0 | problems 6 | moved 0\n  entry 1: level 3 follows level 0\n  entry 2: no piece 'p2-1'\n  entry 3: no piece 'p2-1'\n  entry 4: no piece 'p2-1'\n  entry 6: p3-1 is placed twice, or placed and omitted\n  entry 7: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "### はじめに\n\n# はじめに\n\n### はじめに\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 3,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 3 follows level 0\",\n  \"entry 2: no piece 'p2-1'\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 4: no piece 'p2-1'\",\n  \"entry 6: p3-1 is placed twice, or placed and omitted\",\n  \"entry 7: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 29",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": [\n  \"p2-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 0 | omitted 1 | not in the outline 2 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 3 行 | Secret（非表示） | 「| a | b |」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 0,\n \"omitted\": [\n  \"p2-1\"\n ],\n \"not_in_the_outline\": [\n  \"p1-1\",\n  \"p3-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 30",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": [\n  \"p3-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 1 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 31",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 2\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 4\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 4\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  }\n ],\n \"omit\": [\n  \"p1-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 1 | not in the outline 0 | headings added 4 | headings from pieces 0 | pieces changed 0 | problems 5 | moved 0\n  entry 2: level 2 follows level 0\n  entry 3: level 4 follows level 2\n  entry 5: p1-1 is placed twice, or placed and omitted\n  entry 7: no piece 'p2-1'\n  entry 8: no piece 'p2-1'\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n## はじめに\n\n#### 前後\n\n#### 前後\n\n### はじめに\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 4,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: level 2 follows level 0\",\n  \"entry 3: level 4 follows level 2\",\n  \"entry 5: p1-1 is placed twice, or placed and omitted\",\n  \"entry 7: no piece 'p2-1'\",\n  \"entry 8: no piece 'p2-1'\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 32",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [],\n \"omit\": [\n  \"p3-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 0 | omitted 1 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 0,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 33",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "# 申請の手引き\n",
+   "p2/page.md": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+   "p3/page.md": "\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \"Plan\",\n   \"level\": 7\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 0\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p2-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 0\n  },\n  {\n   \"heading\": \"Plan\",\n   \"level\": 7\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 5 | headings from pieces 1 | pieces changed 0 | problems 6 | moved 0\n  entry 1: a heading needs a level from 1 to 6\n  entry 2: a heading needs a level from 1 to 6\n  entry 4: no piece 'p2-1'\n  entry 5: no piece 'p2-1'\n  entry 6: a heading needs a level from 1 to 6\n  entry 7: a heading needs a level from 1 to 6\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「# 申請の手引き」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 4 行 | Chart1 | 「手順は次の通り。 」\n",
+   "arranged.md": "# Plan\n\n# Plan\n\n## 前後\n\n## Plan\n\n## Plan\n\n<!-- p3-1 -->\n手順は次の通り。  \n二行目\n\n![図](area_1.png)\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n# 申請の手引き\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 5,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: a heading needs a level from 1 to 6\",\n  \"entry 2: a heading needs a level from 1 to 6\",\n  \"entry 4: no piece 'p2-1'\",\n  \"entry 5: no piece 'p2-1'\",\n  \"entry 6: a heading needs a level from 1 to 6\",\n  \"entry 7: a heading needs a level from 1 to 6\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 34",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 2\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 2\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p7-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 2 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 1: level 2 follows level 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "## 前後\n\n## 前後\n\n<!-- p2-1 -->\n本文の一行\n\n<!-- p3-1 -->\n![グラフ](chart.png)\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 2,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 1: level 2 follows level 0\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 35",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\",\n   \"level\": 1,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": []\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 0 | not in the outline 1 | headings added 0 | headings from pieces 1 | pieces changed 0 | problems 3 | moved 2\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 4: p3-1 is placed twice, or placed and omitted\n  entry 5: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n<!-- p2-1 -->\n本文の一行\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 4: p3-1 is placed twice, or placed and omitted\",\n  \"entry 5: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 2\n}"
+  }
+ },
+ {
+  "name": "made up 36",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \" 前後 \",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": [\n  \"p7-1\",\n  \"p2-1\"\n ]\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 2 | omitted 0 | not in the outline 0 | headings added 1 | headings from pieces 0 | pieces changed 0 | problems 1 | moved 0\n  entry 2: level 3 follows level 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p1-1 -->\n## 概要  \n\n### 前後\n\n<!-- p3-1 -->\n![グラフ](chart.png)\n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 2,\n \"omitted\": [],\n \"not_in_the_outline\": [],\n \"headings_added\": 1,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: level 3 follows level 0\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 37",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": [\n  \"p3-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 1 | omitted 1 | not in the outline 1 | headings added 0 | headings from pieces 0 | pieces changed 0 | problems 0 | moved 0\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p1-1 -->\n## 概要  \n\n<!-- 並べ方に無かったもの -->\n\n<!-- p2-1 -->\n本文の一行\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 1,\n \"omitted\": [\n  \"p3-1\"\n ],\n \"not_in_the_outline\": [\n  \"p2-1\"\n ],\n \"headings_added\": 0,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 38",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 0\n  },\n  {\n   \"block\": \"p3-1\"\n  }\n ],\n \"omit\": []\n}",
+   "hidden.json": "{\n \"hidden\": \"skip\"\n}"
+  },
+  "printed": "pieces 2 on 2 pages -> WORK/blocks.md\npieces 2 | placed 1 | omitted 0 | not in the outline 1 | headings added 1 | headings from pieces 0 | pieces changed 0 | problems 4 | moved 0\n  entry 2: p3-1 is placed twice, or placed and omitted\n  entry 3: no piece 'p2-1'\n  entry 4: a heading needs a level from 1 to 6\n  entry 5: p3-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（2 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n# はじめに\n\n<!-- 並べ方に無かったもの -->\n\n<!-- p1-1 -->\n## 概要  \n",
+   "arranged.json": "{\n \"pieces\": 2,\n \"placed\": 1,\n \"omitted\": [],\n \"not_in_the_outline\": [\n  \"p1-1\"\n ],\n \"headings_added\": 1,\n \"headings_from_pieces\": 0,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 2: p3-1 is placed twice, or placed and omitted\",\n  \"entry 3: no piece 'p2-1'\",\n  \"entry 4: a heading needs a level from 1 to 6\",\n  \"entry 5: p3-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 0\n}"
+  }
+ },
+ {
+  "name": "made up 39",
+  "file": "book.xlsx",
+  "files": {
+   "p1/page.md": "## 概要  \n",
+   "p2/page.md": "本文の一行\n",
+   "p3/page.md": "![グラフ](chart.png)\n",
+   "outline.json": "{\n \"outline\": [\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 1\n  },\n  {\n   \"block\": \"p3-1\"\n  },\n  {\n   \"block\": \"p2-1\"\n  },\n  {\n   \"block\": \"p1-1\"\n  },\n  {\n   \"heading\": \"はじめに\",\n   \"level\": 3\n  },\n  {\n   \"block\": \"p1-1\",\n   \"level\": 2,\n   \"as\": \"heading\"\n  },\n  {\n   \"block\": \"p1-1\"\n  }\n ],\n \"omit\": [\n  \"p1-1\"\n ]\n}"
+  },
+  "printed": "pieces 3 on 3 pages -> WORK/blocks.md\npieces 3 | placed 2 | omitted 1 | not in the outline 0 | headings added 2 | headings from pieces 1 | pieces changed 0 | problems 5 | moved 2\n  entry 3: p3-1 is placed twice, or placed and omitted\n  entry 5: p1-1 is placed twice, or placed and omitted\n  entry 6: level 3 follows level 1\n  entry 7: p1-1 is placed twice, or placed and omitted\n  entry 8: p1-1 is placed twice, or placed and omitted\n",
+  "refused": null,
+  "written": {
+   "blocks.md": "# book.xlsx のかたまり（3 個）\n\n\n## ページ 1（シートの名前: Data）\n- p1-1 | figure | 1 行 | Data | 「## 概要 」\n\n## ページ 2（シートの名前: Secret（非表示））\n- p2-1 | figure | 1 行 | Secret（非表示） | 「本文の一行」\n\n## ページ 3（シートの名前: Chart1）\n- p3-1 | figure | 1 行 | Chart1 | 「![グラフ](chart.png)」\n",
+   "arranged.md": "<!-- p3-1 -->\n![グラフ](chart.png)\n\n# はじめに\n\n<!-- p2-1 -->\n本文の一行\n\n### はじめに\n",
+   "arranged.json": "{\n \"pieces\": 3,\n \"placed\": 2,\n \"omitted\": [\n  \"p1-1\"\n ],\n \"not_in_the_outline\": [],\n \"headings_added\": 2,\n \"headings_from_pieces\": 1,\n \"pieces_changed\": [],\n \"problems\": [\n  \"entry 3: p3-1 is placed twice, or placed and omitted\",\n  \"entry 5: p1-1 is placed twice, or placed and omitted\",\n  \"entry 6: level 3 follows level 1\",\n  \"entry 7: p1-1 is placed twice, or placed and omitted\",\n  \"entry 8: p1-1 is placed twice, or placed and omitted\"\n ],\n \"moved\": 2\n}"
+  }
+ }
+]

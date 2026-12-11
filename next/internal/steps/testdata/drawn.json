@@ -1,0 +1,251 @@
+{
+ "file": "book.xlsx",
+ "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"text\",\n   \"label\": \"見出し\"\n  }\n ]\n}",
+ "steps": [
+  {
+   "step": "build",
+   "printed": "p1 areas 1 doubts charts loose\n",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\"\n  },\n  {\n   \"id\": \"loose\",\n   \"what\": \"橙の枠のものは、緑の枠のどの領域にも入っていません。どうしますか\",\n   \"areas\": [],\n   \"cells\": [\n    \"D1\",\n    \"E1\",\n    \"F1\",\n    \"G1\",\n    \"H1\",\n    \"I1\",\n    \"J1\",\n    \"E2\",\n    \"F2\",\n    \"G2\",\n    \"B4\",\n    \"C4\"\n   ],\n   \"count\": 17,\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"picture\": \"doubt_loose.png\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.5,
+      0.5
+     ],
+     "kind": "table",
+     "said": " 表 "
+    },
+    {
+     "at": [
+      0.1,
+      0.1,
+      0.2,
+      0.2
+     ],
+     "kind": "zzz",
+     "as": "on",
+     "to": "A"
+    },
+    {
+     "at": [
+      0.5,
+      0.5,
+      0.4,
+      0.4
+     ],
+     "as": "refer",
+     "to": 1
+    },
+    {
+     "at": [
+      0.9,
+      0.9,
+      0.3,
+      0.3
+     ],
+     "kind": "omit",
+     "said": 3
+    }
+   ],
+   "said": "ページ全体  ",
+   "printed": "",
+   "refused": null,
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"ページ全体  \",\n  \"ordered\": true,\n  \"boxes\": [\n   {\n    \"letter\": \"A\",\n    \"kind\": \"table\",\n    \"said\": \"表\",\n    \"box\": [\n     0.0,\n     0.0,\n     318.8,\n     205.5\n    ],\n    \"range\": \"A1:I11\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ]\n   },\n   {\n    \"letter\": \"B\",\n    \"kind\": \"?\",\n    \"said\": \"\",\n    \"box\": [\n     63.8,\n     41.1,\n     127.5,\n     82.2\n    ],\n    \"range\": \"A2:G7\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ],\n    \"as\": \"on\",\n    \"to\": \"A\",\n    \"to_range\": \"A1:I11\"\n   },\n   {\n    \"letter\": \"C\",\n    \"kind\": \"?\",\n    \"said\": \"\",\n    \"box\": [\n     318.8,\n     205.5,\n     255.0,\n     164.4\n    ],\n    \"range\": \"I11:M19\",\n    \"parts\": [],\n    \"over\": [],\n    \"as\": \"refer\",\n    \"to\": 1,\n    \"to_range\": \"A1:A2\"\n   },\n   {\n    \"letter\": \"D\",\n    \"kind\": \"omit\",\n    \"said\": \"3\",\n    \"box\": [\n     573.8,\n     369.9,\n     191.2,\n     123.3\n    ],\n    \"range\": \"M19:M21\",\n    \"parts\": [],\n    \"over\": []\n   }\n  ],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [
+    {
+     "at": [
+      0.0,
+      0.0,
+      0.5,
+      0.5
+     ],
+     "kind": "table",
+     "said": " 表 "
+    }
+   ],
+   "said": "",
+   "printed": "",
+   "refused": null,
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"\",\n  \"ordered\": false,\n  \"boxes\": [\n   {\n    \"letter\": \"A\",\n    \"kind\": \"table\",\n    \"said\": \"表\",\n    \"box\": [\n     0.0,\n     0.0,\n     318.8,\n     205.5\n    ],\n    \"range\": \"A1:I11\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ]\n   }\n  ],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [
+    {
+     "at": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "as": "bad"
+    }
+   ],
+   "said": "",
+   "printed": "",
+   "refused": "box A: as is 'bad', not one of on, refer",
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"\",\n  \"ordered\": false,\n  \"boxes\": [\n   {\n    \"letter\": \"A\",\n    \"kind\": \"table\",\n    \"said\": \"表\",\n    \"box\": [\n     0.0,\n     0.0,\n     318.8,\n     205.5\n    ],\n    \"range\": \"A1:I11\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ]\n   }\n  ],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [
+    {
+     "at": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "said": "",
+   "printed": "",
+   "refused": "not enough values to unpack (expected 4, got 3)",
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"\",\n  \"ordered\": false,\n  \"boxes\": [\n   {\n    \"letter\": \"A\",\n    \"kind\": \"table\",\n    \"said\": \"表\",\n    \"box\": [\n     0.0,\n     0.0,\n     318.8,\n     205.5\n    ],\n    \"range\": \"A1:I11\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ]\n   }\n  ],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [
+    {
+     "at": [
+      0,
+      0,
+      1,
+      1
+     ],
+     "to": 7,
+     "as": "on"
+    }
+   ],
+   "said": "",
+   "printed": "",
+   "refused": "box A: no area 7 on this page",
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"\",\n  \"ordered\": false,\n  \"boxes\": [\n   {\n    \"letter\": \"A\",\n    \"kind\": \"table\",\n    \"said\": \"表\",\n    \"box\": [\n     0.0,\n     0.0,\n     318.8,\n     205.5\n    ],\n    \"range\": \"A1:I11\",\n    \"parts\": [],\n    \"over\": [\n     1\n    ]\n   }\n  ],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [],
+   "said": "書いただけ",
+   "printed": "",
+   "refused": null,
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"書いただけ\",\n  \"ordered\": true,\n  \"boxes\": [],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "boxes",
+   "boxes": [],
+   "said": "",
+   "printed": "",
+   "refused": "nothing was drawn or written",
+   "written": {
+    "area_feedback.json": "[\n {\n  \"page\": 1,\n  \"said\": \"書いただけ\",\n  \"ordered\": true,\n  \"boxes\": [],\n  \"picture\": \"p1/drawn.png\"\n }\n]"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "loose",
+   "said": "into=9",
+   "printed": "",
+   "refused": "loose: the answer did not fit (is the area one of the doubt's areas?)",
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\"\n  },\n  {\n   \"id\": \"loose\",\n   \"what\": \"橙の枠のものは、緑の枠のどの領域にも入っていません。どうしますか\",\n   \"areas\": [],\n   \"cells\": [\n    \"D1\",\n    \"E1\",\n    \"F1\",\n    \"G1\",\n    \"H1\",\n    \"I1\",\n    \"J1\",\n    \"E2\",\n    \"F2\",\n    \"G2\",\n    \"B4\",\n    \"C4\"\n   ],\n   \"count\": 17,\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"picture\": \"doubt_loose.png\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {},\n \"notes\": {}\n}"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "loose",
+   "said": "drop",
+   "printed": "",
+   "refused": "p1 loose: 'drop' is not an answer it takes. It takes: accept, into, omit",
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\"\n  },\n  {\n   \"id\": \"loose\",\n   \"what\": \"橙の枠のものは、緑の枠のどの領域にも入っていません。どうしますか\",\n   \"areas\": [],\n   \"cells\": [\n    \"D1\",\n    \"E1\",\n    \"F1\",\n    \"G1\",\n    \"H1\",\n    \"I1\",\n    \"J1\",\n    \"E2\",\n    \"F2\",\n    \"G2\",\n    \"B4\",\n    \"C4\"\n   ],\n   \"count\": 17,\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"picture\": \"doubt_loose.png\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {},\n \"notes\": {}\n}"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "loose",
+   "said": "omit",
+   "printed": "p1 doubts charts | settled 0\n",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 0,\n  \"omitted\": 12,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {\n  \"loose\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {}\n}"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "loose",
+   "said": "accept",
+   "printed": "p1 doubts charts | settled loose\n",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [\n  \"loose\"\n ],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {\n  \"loose\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {}\n}"
+   }
+  },
+  {
+   "step": "said",
+   "doubt": "charts",
+   "said": "グラフは要らない",
+   "printed": "",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [\n  \"loose\"\n ],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [\n  {\n   \"id\": \"charts\",\n   \"what\": \"グラフを絵にできなかった\",\n   \"areas\": [],\n   \"count\": 1,\n   \"choices\": [\n    \"accept\"\n   ],\n   \"picture\": \"doubt_charts.png\",\n   \"note\": \"グラフは要らない\"\n  }\n ],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {\n  \"loose\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {\n  \"charts\": \"グラフは要らない\"\n }\n}"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "charts",
+   "said": "accept",
+   "printed": "p1 doubts 0 | settled charts loose\n",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 6,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 12,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 0,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 5\n },\n \"settled\": [\n  \"charts\",\n  \"loose\"\n ],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    70.0,\n    60.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:C3\",\n    \"cells\": 6,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 1,\n    \"pictures\": 0,\n    \"lines\": 0\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28  \nRich text | padded & spaced  \n7  \n\n[^1-1]: Yes\n\n> Step 1  \n> detail\n\n> Side\n\n<!-- どの領域にも入らなかったもの -->\n|  |  | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1[^1-1] | #DIV/0! |\n|---|---|---|---|---|---|---|---|---|\n|  |  |  | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日 |  |  |  |\n| -0.1 | 0.125 |  |  |  |  |  |  |  |\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {\n  \"loose\": {\n   \"choice\": \"accept\"\n  },\n  \"charts\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {}\n}"
+   }
+  },
+  {
+   "step": "answer",
+   "doubt": "loose",
+   "said": "into=1",
+   "printed": "p1 doubts 0 | settled charts\n",
+   "refused": null,
+   "written": {
+    "p1/doubts.json": "{\n \"text\": {\n  \"cells\": 18,\n  \"written\": 18,\n  \"hidden_under_a_merged_cell\": 0,\n  \"in_no_area\": 0,\n  \"omitted\": 0,\n  \"cells_not_found_in_the_document\": 0,\n  \"shape_texts\": 3,\n  \"shape_texts_only_in_a_picture\": 3,\n  \"shape_texts_not_found_in_the_document\": 0,\n  \"shapes_in_no_area\": 0\n },\n \"settled\": [\n  \"charts\"\n ],\n \"answers_not_applied\": [],\n \"refusals\": {},\n \"doubts\": [],\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"text\",\n   \"label\": \"見出し\",\n   \"box\": [\n    0.0,\n    0.0,\n    445.0,\n    70.0\n   ],\n   \"left_out\": false,\n   \"omitted\": false,\n   \"facts\": {\n    \"range\": \"A1:J4\",\n    \"cells\": 18,\n    \"written_as\": \"lines\",\n    \"ruled_cells\": 0,\n    \"shapes\": 4,\n    \"pictures\": 2,\n    \"lines\": 2\n   }\n  }\n ],\n \"size\": [\n  637.5,\n  411.0\n ]\n}",
+    "p1/page.md": "見出し | inline | 2.28 | 2023-03-15 | 令和5年3月15日 | 昭和62年8月11日 | 5 | formula text | 1 | #DIV/0!  \nRich text | padded & spaced | 昭和62年8月11日 | 1927-05-18 | 平成29年9月22日  \n7  \n-0.1 | 0.125  \n\n![見出し](area_1.png)\n",
+    "p1/answers.json": "{\n \"areas\": \"868351d0e4426cd210e0958231836cdc793f5fe93a87c5323519ade81ca19467\",\n \"answers\": {\n  \"charts\": {\n   \"choice\": \"accept\"\n  },\n  \"loose\": {\n   \"choice\": \"into\",\n   \"area\": 1\n  }\n },\n \"notes\": {}\n}"
+   }
+  }
+ ]
+}

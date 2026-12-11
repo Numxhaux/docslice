@@ -1,0 +1,2202 @@
+{
+ "pages": [
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "set",
+      "kind": "図",
+      "value": "x"
+     }
+    ],
+    [
+     "para-12",
+     {
+      "choice": "drop"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "grid-1",
+     "x\ny\tz"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"93f1c1b29a745834d5510b5e9117d31c42c372f6098c533198e9407c35b18dfb\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"set\",\n   \"kind\": \"図\",\n   \"value\": \"x\"\n  },\n  \"para-12\": {\n   \"choice\": \"drop\"\n  }\n },\n \"notes\": {\n  \"grid-1\": \"x\\ny\\tz\"\n }\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "set",
+       "kind": "図",
+       "value": "x"
+      }
+     ],
+     [
+      "para-12",
+      {
+       "choice": "drop"
+      }
+     ]
+    ],
+    [
+     [
+      "grid-1",
+      "x\ny\tz"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "para-12",
+     {
+      "choice": "kind",
+      "area": 5,
+      "value": "a=b"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "into",
+      "area": 10,
+      "kind": "figure"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "empty-5",
+     "ﾃｽﾄ"
+    ],
+    [
+     "flow-4",
+     "a \"quoted\" \\ word"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {\n  \"para-12\": {\n   \"choice\": \"kind\",\n   \"area\": 5,\n   \"value\": \"a=b\"\n  },\n  \"empty-5\": {\n   \"choice\": \"into\",\n   \"area\": 10,\n   \"kind\": \"figure\"\n  }\n },\n \"notes\": {\n  \"empty-5\": \"ﾃｽﾄ\",\n  \"flow-4\": \"a \\\"quoted\\\" \\\\ word\"\n }\n}",
+   "read": [
+    [
+     [
+      "para-12",
+      {
+       "choice": "kind",
+       "area": 5,
+       "value": "a=b"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "into",
+       "area": 10,
+       "kind": "figure"
+      }
+     ]
+    ],
+    [
+     [
+      "empty-5",
+      "ﾃｽﾄ"
+     ],
+     [
+      "flow-4",
+      "a \"quoted\" \\ word"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 24}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "drop",
+      "value": "1=into 2"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "drop",
+      "area": 10
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "set"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "drop"
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"e3b9cb8d6a83949f5904563cb106ca7131b1c1a0f488727cb226ea225e003603\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"drop\",\n   \"value\": \"1=into 2\"\n  },\n  \"empty-5\": {\n   \"choice\": \"drop\",\n   \"area\": 10\n  },\n  \"flow-4\": {\n   \"choice\": \"set\"\n  },\n  \"kind-2\": {\n   \"choice\": \"drop\"\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "drop",
+       "value": "1=into 2"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "drop",
+       "area": 10
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "set"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "drop"
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "drop",
+      "value": "a=b"
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "accept",
+      "value": "a=b"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "empty-5",
+     "a \"quoted\" \\ word"
+    ],
+    [
+     "flow-4-q1",
+     "a \"quoted\" \\ word"
+    ],
+    [
+     "grid-1",
+     "😀"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"drop\",\n   \"value\": \"a=b\"\n  },\n  \"flow-4\": {\n   \"choice\": \"accept\",\n   \"value\": \"a=b\"\n  }\n },\n \"notes\": {\n  \"empty-5\": \"a \\\"quoted\\\" \\\\ word\",\n  \"flow-4-q1\": \"a \\\"quoted\\\" \\\\ word\",\n  \"grid-1\": \"😀\"\n }\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "drop",
+       "value": "a=b"
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "accept",
+       "value": "a=b"
+      }
+     ]
+    ],
+    [
+     [
+      "empty-5",
+      "a \"quoted\" \\ word"
+     ],
+     [
+      "flow-4-q1",
+      "a \"quoted\" \\ word"
+     ],
+     [
+      "grid-1",
+      "😀"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "omit"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "omit"
+     }
+    ],
+    [
+     "grid-1",
+     {
+      "choice": "kind",
+      "area": 1
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "set"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "kind-2",
+     "</script>"
+    ],
+    [
+     "grid-1",
+     "😀"
+    ],
+    [
+     "flow-4",
+     "😀"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"93f1c1b29a745834d5510b5e9117d31c42c372f6098c533198e9407c35b18dfb\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"omit\"\n  },\n  \"kind-2\": {\n   \"choice\": \"omit\"\n  },\n  \"grid-1\": {\n   \"choice\": \"kind\",\n   \"area\": 1\n  },\n  \"overlap-1\": {\n   \"choice\": \"set\"\n  }\n },\n \"notes\": {\n  \"kind-2\": \"</script>\",\n  \"grid-1\": \"😀\",\n  \"flow-4\": \"😀\"\n }\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "omit"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "omit"
+      }
+     ],
+     [
+      "grid-1",
+      {
+       "choice": "kind",
+       "area": 1
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "set"
+      }
+     ]
+    ],
+    [
+     [
+      "kind-2",
+      "</script>"
+     ],
+     [
+      "grid-1",
+      "😀"
+     ],
+     [
+      "flow-4",
+      "😀"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 24}",
+   "answers": [
+    [
+     "flow-4",
+     {
+      "choice": "accept",
+      "kind": "図",
+      "value": "x"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4-q1",
+     "😀"
+    ],
+    [
+     "overlap-1",
+     "表にする"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"e3b9cb8d6a83949f5904563cb106ca7131b1c1a0f488727cb226ea225e003603\",\n \"answers\": {\n  \"flow-4\": {\n   \"choice\": \"accept\",\n   \"kind\": \"図\",\n   \"value\": \"x\"\n  }\n },\n \"notes\": {\n  \"flow-4-q1\": \"😀\",\n  \"overlap-1\": \"表にする\"\n }\n}",
+   "read": [
+    [
+     [
+      "flow-4",
+      {
+       "choice": "accept",
+       "kind": "図",
+       "value": "x"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4-q1",
+      "😀"
+     ],
+     [
+      "overlap-1",
+      "表にする"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "grid-1",
+     {
+      "choice": "omit"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "merge",
+      "area": 10
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "set",
+      "value": "a=b"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4",
+     "😀"
+    ],
+    [
+     "flow-4-q1",
+     "x\ny\tz"
+    ],
+    [
+     "loose-3",
+     "a \"quoted\" \\ word"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {\n  \"grid-1\": {\n   \"choice\": \"omit\"\n  },\n  \"kind-2\": {\n   \"choice\": \"merge\",\n   \"area\": 10\n  },\n  \"empty-5\": {\n   \"choice\": \"set\",\n   \"value\": \"a=b\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\"\n  }\n },\n \"notes\": {\n  \"flow-4\": \"😀\",\n  \"flow-4-q1\": \"x\\ny\\tz\",\n  \"loose-3\": \"a \\\"quoted\\\" \\\\ word\"\n }\n}",
+   "read": [
+    [
+     [
+      "grid-1",
+      {
+       "choice": "omit"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "merge",
+       "area": 10
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "set",
+       "value": "a=b"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4",
+      "😀"
+     ],
+     [
+      "flow-4-q1",
+      "x\ny\tz"
+     ],
+     [
+      "loose-3",
+      "a \"quoted\" \\ word"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "empty-5",
+     {
+      "choice": "merge"
+     }
+    ],
+    [
+     "grid-1",
+     {
+      "choice": "into",
+      "kind": "figure"
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "merge",
+      "kind": "table"
+     }
+    ],
+    [
+     "para-12",
+     {
+      "choice": "all",
+      "value": "1=into 2"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4",
+     "a \"quoted\" \\ word"
+    ],
+    [
+     "overlap-1",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"93f1c1b29a745834d5510b5e9117d31c42c372f6098c533198e9407c35b18dfb\",\n \"answers\": {\n  \"empty-5\": {\n   \"choice\": \"merge\"\n  },\n  \"grid-1\": {\n   \"choice\": \"into\",\n   \"kind\": \"figure\"\n  },\n  \"flow-4\": {\n   \"choice\": \"merge\",\n   \"kind\": \"table\"\n  },\n  \"para-12\": {\n   \"choice\": \"all\",\n   \"value\": \"1=into 2\"\n  }\n },\n \"notes\": {\n  \"flow-4\": \"a \\\"quoted\\\" \\\\ word\",\n  \"overlap-1\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [
+     [
+      "empty-5",
+      {
+       "choice": "merge"
+      }
+     ],
+     [
+      "grid-1",
+      {
+       "choice": "into",
+       "kind": "figure"
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "merge",
+       "kind": "table"
+      }
+     ],
+     [
+      "para-12",
+      {
+       "choice": "all",
+       "value": "1=into 2"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4",
+      "a \"quoted\" \\ word"
+     ],
+     [
+      "overlap-1",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "empty-5",
+     {
+      "choice": "accept"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop"
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"empty-5\": {\n   \"choice\": \"accept\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\"\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "empty-5",
+      {
+       "choice": "accept"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop"
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "grid-1",
+     {
+      "choice": "merge"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "accept"
+     }
+    ],
+    [
+     "loose-3",
+     {
+      "choice": "set"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop",
+      "area": 7,
+      "value": "a=b"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4",
+     "a \"quoted\" \\ word"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"0484435e022a59789ddf409c2d0b508967e525ad552b3138fbdace065f0b83ee\",\n \"answers\": {\n  \"grid-1\": {\n   \"choice\": \"merge\"\n  },\n  \"kind-2\": {\n   \"choice\": \"accept\"\n  },\n  \"loose-3\": {\n   \"choice\": \"set\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\",\n   \"area\": 7,\n   \"value\": \"a=b\"\n  }\n },\n \"notes\": {\n  \"flow-4\": \"a \\\"quoted\\\" \\\\ word\"\n }\n}",
+   "read": [
+    [
+     [
+      "grid-1",
+      {
+       "choice": "merge"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "accept"
+      }
+     ],
+     [
+      "loose-3",
+      {
+       "choice": "set"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop",
+       "area": 7,
+       "value": "a=b"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4",
+      "a \"quoted\" \\ word"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "grid-1",
+     {
+      "choice": "kind",
+      "area": 8,
+      "kind": "図",
+      "value": "x"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop",
+      "area": 4
+     }
+    ],
+    [
+     "flow-4-q1",
+     {
+      "choice": "kind",
+      "kind": "table",
+      "value": "x"
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "merge",
+      "kind": "図"
+     }
+    ],
+    [
+     "para-12",
+     {
+      "choice": "omit",
+      "kind": "figure",
+      "value": "x"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4-q1",
+     "😀"
+    ],
+    [
+     "para-12",
+     "ﾃｽﾄ"
+    ],
+    [
+     "loose-3",
+     "表にする"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"grid-1\": {\n   \"choice\": \"kind\",\n   \"area\": 8,\n   \"kind\": \"図\",\n   \"value\": \"x\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\",\n   \"area\": 4\n  },\n  \"flow-4-q1\": {\n   \"choice\": \"kind\",\n   \"kind\": \"table\",\n   \"value\": \"x\"\n  },\n  \"flow-4\": {\n   \"choice\": \"merge\",\n   \"kind\": \"図\"\n  },\n  \"para-12\": {\n   \"choice\": \"omit\",\n   \"kind\": \"figure\",\n   \"value\": \"x\"\n  }\n },\n \"notes\": {\n  \"flow-4-q1\": \"😀\",\n  \"para-12\": \"ﾃｽﾄ\",\n  \"loose-3\": \"表にする\"\n }\n}",
+   "read": [
+    [
+     [
+      "grid-1",
+      {
+       "choice": "kind",
+       "area": 8,
+       "kind": "図",
+       "value": "x"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop",
+       "area": 4
+      }
+     ],
+     [
+      "flow-4-q1",
+      {
+       "choice": "kind",
+       "kind": "table",
+       "value": "x"
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "merge",
+       "kind": "図"
+      }
+     ],
+     [
+      "para-12",
+      {
+       "choice": "omit",
+       "kind": "figure",
+       "value": "x"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4-q1",
+      "😀"
+     ],
+     [
+      "para-12",
+      "ﾃｽﾄ"
+     ],
+     [
+      "loose-3",
+      "表にする"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "grid-1",
+     {
+      "choice": "drop",
+      "area": 1
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "into"
+     }
+    ],
+    [
+     "flow-4-q1",
+     {
+      "choice": "into"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "all",
+      "kind": "figure"
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"0484435e022a59789ddf409c2d0b508967e525ad552b3138fbdace065f0b83ee\",\n \"answers\": {\n  \"grid-1\": {\n   \"choice\": \"drop\",\n   \"area\": 1\n  },\n  \"overlap-1\": {\n   \"choice\": \"into\"\n  },\n  \"flow-4-q1\": {\n   \"choice\": \"into\"\n  },\n  \"empty-5\": {\n   \"choice\": \"all\",\n   \"kind\": \"figure\"\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "grid-1",
+      {
+       "choice": "drop",
+       "area": 1
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "into"
+      }
+     ],
+     [
+      "flow-4-q1",
+      {
+       "choice": "into"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "all",
+       "kind": "figure"
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 24}",
+   "answers": [
+    [
+     "overlap-1",
+     {
+      "choice": "set",
+      "area": 2
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "loose-3",
+     "a \"quoted\" \\ word"
+    ],
+    [
+     "overlap-1",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"e3b9cb8d6a83949f5904563cb106ca7131b1c1a0f488727cb226ea225e003603\",\n \"answers\": {\n  \"overlap-1\": {\n   \"choice\": \"set\",\n   \"area\": 2\n  }\n },\n \"notes\": {\n  \"loose-3\": \"a \\\"quoted\\\" \\\\ word\",\n  \"overlap-1\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [
+     [
+      "overlap-1",
+      {
+       "choice": "set",
+       "area": 2
+      }
+     ]
+    ],
+    [
+     [
+      "loose-3",
+      "a \"quoted\" \\ word"
+     ],
+     [
+      "overlap-1",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "kind",
+      "kind": "figure"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "merge",
+      "area": 3
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"kind\",\n   \"kind\": \"figure\"\n  },\n  \"empty-5\": {\n   \"choice\": \"merge\",\n   \"area\": 3\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "kind",
+       "kind": "figure"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "merge",
+       "area": 3
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "loose-3",
+     {
+      "choice": "into",
+      "area": 2,
+      "kind": "table"
+     }
+    ],
+    [
+     "grid-1",
+     {
+      "choice": "omit"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "merge",
+      "area": 11,
+      "kind": "図",
+      "value": "a=b"
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "accept"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "all",
+      "area": 9
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"loose-3\": {\n   \"choice\": \"into\",\n   \"area\": 2,\n   \"kind\": \"table\"\n  },\n  \"grid-1\": {\n   \"choice\": \"omit\"\n  },\n  \"kind-2\": {\n   \"choice\": \"merge\",\n   \"area\": 11,\n   \"kind\": \"図\",\n   \"value\": \"a=b\"\n  },\n  \"flow-4\": {\n   \"choice\": \"accept\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"all\",\n   \"area\": 9\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "loose-3",
+      {
+       "choice": "into",
+       "area": 2,
+       "kind": "table"
+      }
+     ],
+     [
+      "grid-1",
+      {
+       "choice": "omit"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "merge",
+       "area": 11,
+       "kind": "図",
+       "value": "a=b"
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "accept"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "all",
+       "area": 9
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 24\n}",
+   "answers": [],
+   "notes": [
+    [
+     "flow-4",
+     "😀"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"c687c42dac7f0413990d3c00364092f51ba43c71b3e6bf9f942142116b2d38e6\",\n \"answers\": {},\n \"notes\": {\n  \"flow-4\": \"😀\"\n }\n}",
+   "read": [
+    [],
+    [
+     [
+      "flow-4",
+      "😀"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "flow-4-q1",
+     {
+      "choice": "merge",
+      "area": 10,
+      "kind": "table"
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"flow-4-q1\": {\n   \"choice\": \"merge\",\n   \"area\": 10,\n   \"kind\": \"table\"\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "flow-4-q1",
+      {
+       "choice": "merge",
+       "area": 10,
+       "kind": "table"
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 24\n}",
+   "answers": [
+    [
+     "para-12",
+     {
+      "choice": "merge"
+     }
+    ],
+    [
+     "flow-4-q1",
+     {
+      "choice": "omit"
+     }
+    ],
+    [
+     "grid-1",
+     {
+      "choice": "kind"
+     }
+    ],
+    [
+     "flow-4",
+     {
+      "choice": "all",
+      "area": 7
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "loose-3",
+     "ﾃｽﾄ"
+    ],
+    [
+     "kind-2",
+     "a \"quoted\" \\ word"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"bdc3c48e109c8912e84884e3d6c895fc2e14e7de8430f6d40793f67db1e60c17\",\n \"answers\": {\n  \"para-12\": {\n   \"choice\": \"merge\"\n  },\n  \"flow-4-q1\": {\n   \"choice\": \"omit\"\n  },\n  \"grid-1\": {\n   \"choice\": \"kind\"\n  },\n  \"flow-4\": {\n   \"choice\": \"all\",\n   \"area\": 7\n  }\n },\n \"notes\": {\n  \"loose-3\": \"ﾃｽﾄ\",\n  \"kind-2\": \"a \\\"quoted\\\" \\\\ word\"\n }\n}",
+   "read": [
+    [
+     [
+      "para-12",
+      {
+       "choice": "merge"
+      }
+     ],
+     [
+      "flow-4-q1",
+      {
+       "choice": "omit"
+      }
+     ],
+     [
+      "grid-1",
+      {
+       "choice": "kind"
+      }
+     ],
+     [
+      "flow-4",
+      {
+       "choice": "all",
+       "area": 7
+      }
+     ]
+    ],
+    [
+     [
+      "loose-3",
+      "ﾃｽﾄ"
+     ],
+     [
+      "kind-2",
+      "a \"quoted\" \\ word"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "overlap-1",
+     {
+      "choice": "set",
+      "value": "x"
+     }
+    ]
+   ],
+   "notes": [],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {\n  \"overlap-1\": {\n   \"choice\": \"set\",\n   \"value\": \"x\"\n  }\n },\n \"notes\": {}\n}",
+   "read": [
+    [
+     [
+      "overlap-1",
+      {
+       "choice": "set",
+       "value": "x"
+      }
+     ]
+    ],
+    []
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 24}",
+   "answers": [
+    [
+     "kind-2",
+     {
+      "choice": "accept",
+      "area": 10,
+      "kind": "figure",
+      "value": "1=into 2"
+     }
+    ],
+    [
+     "loose-3",
+     {
+      "choice": "omit",
+      "value": "a=b"
+     }
+    ],
+    [
+     "para-12",
+     {
+      "choice": "merge",
+      "kind": "figure"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "all",
+      "area": 9,
+      "kind": "table"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "grid-1",
+     "😀"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"21b6e6a5d0da8ae12a549084ce63b3177700b604b383d443e17cb95f497426e9\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"accept\",\n   \"area\": 10,\n   \"kind\": \"figure\",\n   \"value\": \"1=into 2\"\n  },\n  \"loose-3\": {\n   \"choice\": \"omit\",\n   \"value\": \"a=b\"\n  },\n  \"para-12\": {\n   \"choice\": \"merge\",\n   \"kind\": \"figure\"\n  },\n  \"empty-5\": {\n   \"choice\": \"all\",\n   \"area\": 9,\n   \"kind\": \"table\"\n  }\n },\n \"notes\": {\n  \"grid-1\": \"😀\"\n }\n}",
+   "read": [
+    [
+     [
+      "kind-2",
+      {
+       "choice": "accept",
+       "area": 10,
+       "kind": "figure",
+       "value": "1=into 2"
+      }
+     ],
+     [
+      "loose-3",
+      {
+       "choice": "omit",
+       "value": "a=b"
+      }
+     ],
+     [
+      "para-12",
+      {
+       "choice": "merge",
+       "kind": "figure"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "all",
+       "area": 9,
+       "kind": "table"
+      }
+     ]
+    ],
+    [
+     [
+      "grid-1",
+      "😀"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 24\n}",
+   "answers": [
+    [
+     "loose-3",
+     {
+      "choice": "into",
+      "area": 2
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "into",
+      "kind": "figure"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4-q1",
+     "x\ny\tz"
+    ],
+    [
+     "flow-4",
+     "a \"quoted\" \\ word"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"c687c42dac7f0413990d3c00364092f51ba43c71b3e6bf9f942142116b2d38e6\",\n \"answers\": {\n  \"loose-3\": {\n   \"choice\": \"into\",\n   \"area\": 2\n  },\n  \"empty-5\": {\n   \"choice\": \"into\",\n   \"kind\": \"figure\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\"\n  }\n },\n \"notes\": {\n  \"flow-4-q1\": \"x\\ny\\tz\",\n  \"flow-4\": \"a \\\"quoted\\\" \\\\ word\"\n }\n}",
+   "read": [
+    [
+     [
+      "loose-3",
+      {
+       "choice": "into",
+       "area": 2
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "into",
+       "kind": "figure"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4-q1",
+      "x\ny\tz"
+     ],
+     [
+      "flow-4",
+      "a \"quoted\" \\ word"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 24}",
+   "answers": [],
+   "notes": [
+    [
+     "flow-4",
+     "表にする"
+    ],
+    [
+     "empty-5",
+     "ﾃｽﾄ"
+    ],
+    [
+     "kind-2",
+     "x\ny\tz"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"21b6e6a5d0da8ae12a549084ce63b3177700b604b383d443e17cb95f497426e9\",\n \"answers\": {},\n \"notes\": {\n  \"flow-4\": \"表にする\",\n  \"empty-5\": \"ﾃｽﾄ\",\n  \"kind-2\": \"x\\ny\\tz\"\n }\n}",
+   "read": [
+    [],
+    [
+     [
+      "flow-4",
+      "表にする"
+     ],
+     [
+      "empty-5",
+      "ﾃｽﾄ"
+     ],
+     [
+      "kind-2",
+      "x\ny\tz"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [],
+   "notes": [
+    [
+     "overlap-1",
+     "x\ny\tz"
+    ],
+    [
+     "para-12",
+     "😀"
+    ],
+    [
+     "kind-2",
+     "x\ny\tz"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {},\n \"notes\": {\n  \"overlap-1\": \"x\\ny\\tz\",\n  \"para-12\": \"😀\",\n  \"kind-2\": \"x\\ny\\tz\"\n }\n}",
+   "read": [
+    [],
+    [
+     [
+      "overlap-1",
+      "x\ny\tz"
+     ],
+     [
+      "para-12",
+      "😀"
+     ],
+     [
+      "kind-2",
+      "x\ny\tz"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"A1:C3\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [],
+   "notes": [
+    [
+     "flow-4",
+     "ﾃｽﾄ"
+    ],
+    [
+     "overlap-1",
+     "</script>"
+    ],
+    [
+     "kind-2",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"674aa944efe38176ac70ad1e58b3ce387039e2b8749ca3e801a324403322e9d0\",\n \"answers\": {},\n \"notes\": {\n  \"flow-4\": \"ﾃｽﾄ\",\n  \"overlap-1\": \"</script>\",\n  \"kind-2\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [],
+    [
+     [
+      "flow-4",
+      "ﾃｽﾄ"
+     ],
+     [
+      "overlap-1",
+      "</script>"
+     ],
+     [
+      "kind-2",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 24\n}",
+   "answers": [
+    [
+     "loose-3",
+     {
+      "choice": "omit",
+      "area": 4
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "drop",
+      "area": 8
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "into",
+      "kind": "figure"
+     }
+    ],
+    [
+     "overlap-1",
+     {
+      "choice": "drop",
+      "area": 12,
+      "value": "1=into 2"
+     }
+    ],
+    [
+     "grid-1",
+     {
+      "choice": "omit",
+      "value": "1=into 2"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4-q1",
+     "x\ny\tz"
+    ],
+    [
+     "flow-4",
+     "表にする"
+    ],
+    [
+     "kind-2",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"c687c42dac7f0413990d3c00364092f51ba43c71b3e6bf9f942142116b2d38e6\",\n \"answers\": {\n  \"loose-3\": {\n   \"choice\": \"omit\",\n   \"area\": 4\n  },\n  \"kind-2\": {\n   \"choice\": \"drop\",\n   \"area\": 8\n  },\n  \"empty-5\": {\n   \"choice\": \"into\",\n   \"kind\": \"figure\"\n  },\n  \"overlap-1\": {\n   \"choice\": \"drop\",\n   \"area\": 12,\n   \"value\": \"1=into 2\"\n  },\n  \"grid-1\": {\n   \"choice\": \"omit\",\n   \"value\": \"1=into 2\"\n  }\n },\n \"notes\": {\n  \"flow-4-q1\": \"x\\ny\\tz\",\n  \"flow-4\": \"表にする\",\n  \"kind-2\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [
+     [
+      "loose-3",
+      {
+       "choice": "omit",
+       "area": 4
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "drop",
+       "area": 8
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "into",
+       "kind": "figure"
+      }
+     ],
+     [
+      "overlap-1",
+      {
+       "choice": "drop",
+       "area": 12,
+       "value": "1=into 2"
+      }
+     ],
+     [
+      "grid-1",
+      {
+       "choice": "omit",
+       "value": "1=into 2"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4-q1",
+      "x\ny\tz"
+     ],
+     [
+      "flow-4",
+      "表にする"
+     ],
+     [
+      "kind-2",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "flow-4",
+     {
+      "choice": "accept",
+      "value": "a=b"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "merge",
+      "area": 3
+     }
+    ],
+    [
+     "para-12",
+     {
+      "choice": "set",
+      "kind": "figure"
+     }
+    ],
+    [
+     "loose-3",
+     {
+      "choice": "kind",
+      "area": 6
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "grid-1",
+     "</script>"
+    ],
+    [
+     "kind-2",
+     "</script>"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"flow-4\": {\n   \"choice\": \"accept\",\n   \"value\": \"a=b\"\n  },\n  \"empty-5\": {\n   \"choice\": \"merge\",\n   \"area\": 3\n  },\n  \"para-12\": {\n   \"choice\": \"set\",\n   \"kind\": \"figure\"\n  },\n  \"loose-3\": {\n   \"choice\": \"kind\",\n   \"area\": 6\n  }\n },\n \"notes\": {\n  \"grid-1\": \"</script>\",\n  \"kind-2\": \"</script>\"\n }\n}",
+   "read": [
+    [
+     [
+      "flow-4",
+      {
+       "choice": "accept",
+       "value": "a=b"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "merge",
+       "area": 3
+      }
+     ],
+     [
+      "para-12",
+      {
+       "choice": "set",
+       "kind": "figure"
+      }
+     ],
+     [
+      "loose-3",
+      {
+       "choice": "kind",
+       "area": 6
+      }
+     ]
+    ],
+    [
+     [
+      "grid-1",
+      "</script>"
+     ],
+     [
+      "kind-2",
+      "</script>"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\n \"areas\": [\n  {\n   \"range\": \"B2\",\n   \"kind\": \"table\"\n  }\n ],\n \"cols\": 12\n}",
+   "answers": [
+    [
+     "para-12",
+     {
+      "choice": "into"
+     }
+    ],
+    [
+     "loose-3",
+     {
+      "choice": "into",
+      "area": 3,
+      "kind": "table"
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "kind",
+      "value": "a=b"
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "into"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "overlap-1",
+     "</script>"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"729466bbe19b7171113f7f948f0bd67550983fa550198c6377e1b259e78d6c81\",\n \"answers\": {\n  \"para-12\": {\n   \"choice\": \"into\"\n  },\n  \"loose-3\": {\n   \"choice\": \"into\",\n   \"area\": 3,\n   \"kind\": \"table\"\n  },\n  \"empty-5\": {\n   \"choice\": \"kind\",\n   \"value\": \"a=b\"\n  },\n  \"kind-2\": {\n   \"choice\": \"into\"\n  }\n },\n \"notes\": {\n  \"overlap-1\": \"</script>\"\n }\n}",
+   "read": [
+    [
+     [
+      "para-12",
+      {
+       "choice": "into"
+      }
+     ],
+     [
+      "loose-3",
+      {
+       "choice": "into",
+       "area": 3,
+       "kind": "table"
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "kind",
+       "value": "a=b"
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "into"
+      }
+     ]
+    ],
+    [
+     [
+      "overlap-1",
+      "</script>"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"B2\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "grid-1",
+     {
+      "choice": "drop"
+     }
+    ],
+    [
+     "flow-4-q1",
+     {
+      "choice": "merge",
+      "area": 12
+     }
+    ],
+    [
+     "kind-2",
+     {
+      "choice": "merge",
+      "area": 4,
+      "value": "1=into 2"
+     }
+    ],
+    [
+     "loose-3",
+     {
+      "choice": "merge",
+      "area": 4
+     }
+    ],
+    [
+     "empty-5",
+     {
+      "choice": "omit"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "para-12",
+     "x\ny\tz"
+    ],
+    [
+     "grid-1",
+     "😀"
+    ],
+    [
+     "loose-3",
+     "😀"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"93f1c1b29a745834d5510b5e9117d31c42c372f6098c533198e9407c35b18dfb\",\n \"answers\": {\n  \"grid-1\": {\n   \"choice\": \"drop\"\n  },\n  \"flow-4-q1\": {\n   \"choice\": \"merge\",\n   \"area\": 12\n  },\n  \"kind-2\": {\n   \"choice\": \"merge\",\n   \"area\": 4,\n   \"value\": \"1=into 2\"\n  },\n  \"loose-3\": {\n   \"choice\": \"merge\",\n   \"area\": 4\n  },\n  \"empty-5\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {\n  \"para-12\": \"x\\ny\\tz\",\n  \"grid-1\": \"😀\",\n  \"loose-3\": \"😀\"\n }\n}",
+   "read": [
+    [
+     [
+      "grid-1",
+      {
+       "choice": "drop"
+      }
+     ],
+     [
+      "flow-4-q1",
+      {
+       "choice": "merge",
+       "area": 12
+      }
+     ],
+     [
+      "kind-2",
+      {
+       "choice": "merge",
+       "area": 4,
+       "value": "1=into 2"
+      }
+     ],
+     [
+      "loose-3",
+      {
+       "choice": "merge",
+       "area": 4
+      }
+     ],
+     [
+      "empty-5",
+      {
+       "choice": "omit"
+      }
+     ]
+    ],
+    [
+     [
+      "para-12",
+      "x\ny\tz"
+     ],
+     [
+      "grid-1",
+      "😀"
+     ],
+     [
+      "loose-3",
+      "😀"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [
+    [
+     "para-12",
+     {
+      "choice": "drop",
+      "value": "1=into 2"
+     }
+    ]
+   ],
+   "notes": [
+    [
+     "flow-4-q1",
+     "x\ny\tz"
+    ],
+    [
+     "para-12",
+     "x\ny\tz"
+    ],
+    [
+     "overlap-1",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"0484435e022a59789ddf409c2d0b508967e525ad552b3138fbdace065f0b83ee\",\n \"answers\": {\n  \"para-12\": {\n   \"choice\": \"drop\",\n   \"value\": \"1=into 2\"\n  }\n },\n \"notes\": {\n  \"flow-4-q1\": \"x\\ny\\tz\",\n  \"para-12\": \"x\\ny\\tz\",\n  \"overlap-1\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [
+     [
+      "para-12",
+      {
+       "choice": "drop",
+       "value": "1=into 2"
+      }
+     ]
+    ],
+    [
+     [
+      "flow-4-q1",
+      "x\ny\tz"
+     ],
+     [
+      "para-12",
+      "x\ny\tz"
+     ],
+     [
+      "overlap-1",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  },
+  {
+   "areas": "{\"areas\": [{\"range\": \"A1:C3\", \"kind\": \"table\"}], \"cols\": 12}",
+   "answers": [],
+   "notes": [
+    [
+     "overlap-1",
+     "</script>"
+    ],
+    [
+     "grid-1",
+     "ﾃｽﾄ"
+    ]
+   ],
+   "kept": "{\n \"areas\": \"0484435e022a59789ddf409c2d0b508967e525ad552b3138fbdace065f0b83ee\",\n \"answers\": {},\n \"notes\": {\n  \"overlap-1\": \"</script>\",\n  \"grid-1\": \"ﾃｽﾄ\"\n }\n}",
+   "read": [
+    [],
+    [
+     [
+      "overlap-1",
+      "</script>"
+     ],
+     [
+      "grid-1",
+      "ﾃｽﾄ"
+     ]
+    ]
+   ],
+   "after": [
+    [],
+    []
+   ]
+  }
+ ],
+ "forms": [
+  {
+   "forms": [],
+   "kept": "{}",
+   "read": []
+  },
+  {
+   "forms": [
+    [
+     "flow",
+     [
+      "mermaid",
+      "redraw"
+     ]
+    ],
+    [
+     "表",
+     [
+      "redraw",
+      "picture",
+      "words"
+     ]
+    ]
+   ],
+   "kept": "{\n \"flow\": [\n  \"mermaid\",\n  \"redraw\"\n ],\n \"表\": [\n  \"redraw\",\n  \"picture\",\n  \"words\"\n ]\n}",
+   "read": [
+    [
+     "flow",
+     [
+      "mermaid",
+      "redraw"
+     ]
+    ],
+    [
+     "表",
+     [
+      "redraw",
+      "picture",
+      "words"
+     ]
+    ]
+   ]
+  },
+  {
+   "forms": [
+    [
+     "figure",
+     [
+      "picture"
+     ]
+    ]
+   ],
+   "kept": "{\n \"figure\": [\n  \"picture\"\n ]\n}",
+   "read": [
+    [
+     "figure",
+     [
+      "picture"
+     ]
+    ]
+   ]
+  },
+  {
+   "forms": [],
+   "kept": "{}",
+   "read": []
+  },
+  {
+   "forms": [],
+   "kept": "{}",
+   "read": []
+  },
+  {
+   "forms": [
+    [
+     "flow",
+     [
+      "picture",
+      "mermaid",
+      "redraw"
+     ]
+    ]
+   ],
+   "kept": "{\n \"flow\": [\n  \"picture\",\n  \"mermaid\",\n  \"redraw\"\n ]\n}",
+   "read": [
+    [
+     "flow",
+     [
+      "picture",
+      "mermaid",
+      "redraw"
+     ]
+    ]
+   ]
+  },
+  {
+   "forms": [
+    [
+     "表",
+     [
+      "redraw",
+      "picture"
+     ]
+    ],
+    [
+     "table",
+     [
+      "mermaid",
+      "words"
+     ]
+    ]
+   ],
+   "kept": "{\n \"表\": [\n  \"redraw\",\n  \"picture\"\n ],\n \"table\": [\n  \"mermaid\",\n  \"words\"\n ]\n}",
+   "read": [
+    [
+     "表",
+     [
+      "redraw",
+      "picture"
+     ]
+    ],
+    [
+     "table",
+     [
+      "mermaid",
+      "words"
+     ]
+    ]
+   ]
+  },
+  {
+   "forms": [
+    [
+     "figure",
+     [
+      "steps",
+      "redraw",
+      "picture"
+     ]
+    ],
+    [
+     "flow",
+     [
+      "words",
+      "redraw"
+     ]
+    ]
+   ],
+   "kept": "{\n \"figure\": [\n  \"steps\",\n  \"redraw\",\n  \"picture\"\n ],\n \"flow\": [\n  \"words\",\n  \"redraw\"\n ]\n}",
+   "read": [
+    [
+     "figure",
+     [
+      "steps",
+      "redraw",
+      "picture"
+     ]
+    ],
+    [
+     "flow",
+     [
+      "words",
+      "redraw"
+     ]
+    ]
+   ]
+  },
+  {
+   "forms": [],
+   "kept": "{}",
+   "read": []
+  },
+  {
+   "forms": [],
+   "kept": "{}",
+   "read": []
+  }
+ ],
+ "hidden": [
+  {
+   "said": "include",
+   "kept": "{\n \"hidden\": \"include\"\n}",
+   "read": "include"
+  },
+  {
+   "said": "skip",
+   "kept": "{\n \"hidden\": \"skip\"\n}",
+   "read": "skip"
+  }
+ ],
+ "unsaid": "include",
+ "none": [
+  [],
+  [],
+  []
+ ]
+}

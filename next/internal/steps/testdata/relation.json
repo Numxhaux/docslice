@@ -1,0 +1,656 @@
+{
+ "areas": [
+  {
+   "n": 1,
+   "box": [
+    10,
+    10,
+    100,
+    50
+   ]
+  },
+  {
+   "n": 2,
+   "box": null
+  },
+  {
+   "n": 3,
+   "box": [
+    200,
+    100,
+    10,
+    10
+   ]
+  }
+ ],
+ "boxes": [
+  {
+   "letter": "A",
+   "range": "B2"
+  },
+  {
+   "letter": "B",
+   "range": "A1:C3"
+  },
+  {
+   "letter": "C",
+   "range": "D4"
+  }
+ ],
+ "cases": [
+  {
+   "rel": null,
+   "to": null,
+   "made": {}
+  },
+  {
+   "rel": null,
+   "to": "A",
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": "B",
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": "Z",
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": 1,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": 2,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": 3,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": 4,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": 1.0,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": true,
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": null,
+   "to": "",
+   "refused": "box B: as is None, not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": null,
+   "made": {}
+  },
+  {
+   "rel": "",
+   "to": "A",
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": "B",
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": "Z",
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": 1,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": 2,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": 3,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": 4,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": 1.0,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": true,
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": "",
+   "to": "",
+   "refused": "box B: as is '', not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": null,
+   "made": {}
+  },
+  {
+   "rel": false,
+   "to": "A",
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": "B",
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": "Z",
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": 1,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": 2,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": 3,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": 4,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": 1.0,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": true,
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": false,
+   "to": "",
+   "refused": "box B: as is False, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": null,
+   "made": {}
+  },
+  {
+   "rel": 0,
+   "to": "A",
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": "B",
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": "Z",
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": 1,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": 2,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": 3,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": 4,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": 1.0,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": true,
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": 0,
+   "to": "",
+   "refused": "box B: as is 0, not one of on, refer"
+  },
+  {
+   "rel": "on",
+   "to": null,
+   "refused": "box B: no area None on this page"
+  },
+  {
+   "rel": "on",
+   "to": "A",
+   "made": {
+    "as": "on",
+    "to": "A",
+    "to_range": "B2"
+   }
+  },
+  {
+   "rel": "on",
+   "to": "B",
+   "refused": "box B: no other box 'B' on this page"
+  },
+  {
+   "rel": "on",
+   "to": "Z",
+   "refused": "box B: no other box 'Z' on this page"
+  },
+  {
+   "rel": "on",
+   "to": 1,
+   "made": {
+    "as": "on",
+    "to": 1,
+    "to_range": "A1:B1"
+   }
+  },
+  {
+   "rel": "on",
+   "to": 2,
+   "made": {
+    "as": "on",
+    "to": 2,
+    "to_range": null
+   }
+  },
+  {
+   "rel": "on",
+   "to": 3,
+   "made": {
+    "as": "on",
+    "to": 3,
+    "to_range": "B1:B2"
+   }
+  },
+  {
+   "rel": "on",
+   "to": 4,
+   "refused": "box B: no area 4 on this page"
+  },
+  {
+   "rel": "on",
+   "to": 1.0,
+   "refused": "box B: no area 1.0 on this page"
+  },
+  {
+   "rel": "on",
+   "to": true,
+   "refused": "box B: no area True on this page"
+  },
+  {
+   "rel": "on",
+   "to": [
+    "A"
+   ],
+   "refused": "box B: no area ['A'] on this page"
+  },
+  {
+   "rel": "on",
+   "to": "",
+   "refused": "box B: no other box '' on this page"
+  },
+  {
+   "rel": "refer",
+   "to": null,
+   "refused": "box B: no area None on this page"
+  },
+  {
+   "rel": "refer",
+   "to": "A",
+   "made": {
+    "as": "refer",
+    "to": "A",
+    "to_range": "B2"
+   }
+  },
+  {
+   "rel": "refer",
+   "to": "B",
+   "refused": "box B: no other box 'B' on this page"
+  },
+  {
+   "rel": "refer",
+   "to": "Z",
+   "refused": "box B: no other box 'Z' on this page"
+  },
+  {
+   "rel": "refer",
+   "to": 1,
+   "made": {
+    "as": "refer",
+    "to": 1,
+    "to_range": "A1:B1"
+   }
+  },
+  {
+   "rel": "refer",
+   "to": 2,
+   "made": {
+    "as": "refer",
+    "to": 2,
+    "to_range": null
+   }
+  },
+  {
+   "rel": "refer",
+   "to": 3,
+   "made": {
+    "as": "refer",
+    "to": 3,
+    "to_range": "B1:B2"
+   }
+  },
+  {
+   "rel": "refer",
+   "to": 4,
+   "refused": "box B: no area 4 on this page"
+  },
+  {
+   "rel": "refer",
+   "to": 1.0,
+   "refused": "box B: no area 1.0 on this page"
+  },
+  {
+   "rel": "refer",
+   "to": true,
+   "refused": "box B: no area True on this page"
+  },
+  {
+   "rel": "refer",
+   "to": [
+    "A"
+   ],
+   "refused": "box B: no area ['A'] on this page"
+  },
+  {
+   "rel": "refer",
+   "to": "",
+   "refused": "box B: no other box '' on this page"
+  },
+  {
+   "rel": "note",
+   "to": null,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": "A",
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": "B",
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": "Z",
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": 1,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": 2,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": 3,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": 4,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": 1.0,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": true,
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": "note",
+   "to": "",
+   "refused": "box B: as is 'note', not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": null,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": "A",
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": "B",
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": "Z",
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": 1,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": 2,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": 3,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": 4,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": 1.0,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": true,
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": 1,
+   "to": "",
+   "refused": "box B: as is 1, not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": null,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": "A",
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": "B",
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": "Z",
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": 1,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": 2,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": 3,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": 4,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": 1.0,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": true,
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": [
+    "A"
+   ],
+   "refused": "box B: as is ['on'], not one of on, refer"
+  },
+  {
+   "rel": [
+    "on"
+   ],
+   "to": "",
+   "refused": "box B: as is ['on'], not one of on, refer"
+  }
+ ]
+}

@@ -7,7 +7,11 @@
   "plugins": [
     {
       "name": "docslice",
-      "source": "./",
+      "source": {
+        "source": "github",
+        "repo": "marromugi/docslice",
+        "ref": "release"
+      },
       "description": "Excel・PowerPoint の資料を、エージェントが読める Markdown と構造のデータに変える"
     }
   ]

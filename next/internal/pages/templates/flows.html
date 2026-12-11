@@ -1,0 +1,28 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>@@TITLE@@ のフロー図</title><style>body{font:14px/1.6 -apple-system,'Hiragino Sans','Yu Gothic',sans-serif;margin:24px;color:#111827}h1{font-size:18px}h2{font-size:15px;margin:28px 0 4px}p{margin:2px 0 8px;color:#4B5563;font-size:13px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{font-size:12px;color:#6B7280}img{width:100%;border:1px solid #E5E7EB;background:#fff}b.p{color:#B45309}b.u{color:#DC2626}header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -24px 8px;padding:10px 24px;background:#fff;border-bottom:1px solid #E5E7EB}header h1{margin:0;flex:1}#count{font-size:13px;color:#6B7280}button{font:inherit;padding:6px 14px;border:1px solid #1D4ED8;border-radius:6px;background:#1D4ED8;color:#fff;cursor:pointer}button:disabled{border-color:#D1D5DB;background:#F3F4F6;color:#9CA3AF;cursor:default}label{display:block;margin:10px 0 2px;font-size:13px;color:#374151}textarea{box-sizing:border-box;width:100%;font:inherit;padding:8px;border:1px solid #D1D5DB;border-radius:6px}textarea.said{min-height:64px;resize:vertical}#copied{height:120px;margin-bottom:8px}</style><body data-key="@@TITLE@@">
+<header><h1>@@TITLE@@ のフロー図（@@COUNT@@ 枚）</h1><span id="count"></span><button id="save" type="button" disabled>フィードバックをコピー</button></header>
+<textarea id="copied" hidden readonly aria-label="コピーした内容"></textarea>
+<p>左はファイルを描いた絵、右は読み取った箱と線だけで描き直した図。黒はファイルに記録があるもの、<b class="p">橙は位置から決めたもの</b>、<b class="u">赤は決めきれていないもの</b>。左右で違う所が、読み違えた所。違う所を見つけたら、その図の下の欄に書き、上のボタンでコピーして、エージェントに渡す。</p>@@BODY@@
+<script>
+const key = document.body.dataset.key;
+const boxes = [...document.querySelectorAll('textarea.said')];
+const count = () => {
+  const n = boxes.filter(b => b.value.trim()).length;
+  document.getElementById('count').textContent = n ? `書いたもの ${n} 件` : 'まだ何も書かれていない';
+  document.getElementById('save').disabled = !n;
+};
+boxes.forEach(b => {
+  const k = `${key}|${b.dataset.page}|${b.dataset.flow}`;
+  try { b.value = localStorage.getItem(k) || ''; } catch (e) {}
+  b.addEventListener('input', () => { try { localStorage.setItem(k, b.value); } catch (e) {} document.getElementById('save').textContent = 'フィードバックをコピー'; count(); });
+});
+document.getElementById('save').addEventListener('click', () => {
+  const replies = boxes.filter(b => b.value.trim()).map(b => ({page: Number(b.dataset.page), flow: Number(b.dataset.flow), said: b.value.trim()}));
+  const text = JSON.stringify(replies, null, 1);
+  const box = document.getElementById('copied');
+  box.value = text; box.hidden = false; box.select();
+  const said = ok => { document.getElementById('save').textContent = ok ? 'コピーした' : '上の枠を選んでコピー'; if (!ok) window.scrollTo(0, 0); };
+  (navigator.clipboard ? navigator.clipboard.writeText(text).then(() => said(true), () => said(document.execCommand('copy'))) : Promise.resolve(said(document.execCommand('copy'))));
+});
+count();
+</script>
+</body></html>
