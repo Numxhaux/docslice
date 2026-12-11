@@ -3,7 +3,7 @@ name: slice
 description: Excel（.xlsx）や PowerPoint（.pptx）の資料を、Markdown の文書と構造のデータ（フロー図のレーン・箱・線など）に変える。
 disable-model-invocation: true
 argument-hint: FILE [WORK]
-allowed-tools: Bash(python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/docslice" *)
+allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/bin/docslice" *)
 ---
 
 # 資料を文書に変える
@@ -13,7 +13,7 @@ docslice は、資料から読み取れる事実と絵を出す CLI。何がひ�
 コマンドは次の形で呼ぶ。以下では `docslice` と書く。
 
 ```bash
-python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/docslice" ...
+"${CLAUDE_PLUGIN_ROOT}/bin/docslice" ...
 ```
 
 - FILE: 資料のファイル。絶対パスで渡す。

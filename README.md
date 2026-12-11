@@ -6,13 +6,15 @@ CLI は言語モデルを呼ばない。ファイルから読み取れる事実�
 
 ## 入れ方
 
+[Releases](https://github.com/marromugi/docslice/releases) から、使う機械に合う `docslice-OS-ARCH` を取ってきて、`docslice` という名前で `PATH` の通った所に置く。macOS と Linux は `chmod +x` も要る。ファイルが壊れていないかは、同じ所の `checksums.txt` で確かめられる。
+
+Go 1.27 があれば、ソースから作ってもよい。
+
 ```bash
 git clone https://github.com/marromugi/docslice.git
-cd docslice
-pipx install .
+cd docslice/next
+go build -o ~/.local/bin/docslice ./cmd/docslice
 ```
-
-`uv tool install .` や `pip install -e .` でもよい。入れずに使うなら `python3 -I bin/docslice ...`。Python 3.11 以上。Python のライブラリはほかに要らない。
 
 絵を作るのに、次の外のプログラムを使う。
 
@@ -39,25 +41,23 @@ export DOCSLICE_IMAGE=docslice
 
 ### 新しくする
 
-clone したフォルダで、新しい中身を取ってきて、入れ直す。
-
-```bash
-git pull
-pipx install --force .
-```
-
-`uv tool install .` で入れた時は `uv tool install --force .`。`pip install -e .` や `python3 -I bin/docslice` で使っている時は、`git pull` だけで足りる。入っている版は `pipx list` で分かる。
+Releases から新しい版を取ってきて、置き換える。ソースから作った時は、`git pull` のあと同じ `go build` を打つ。
 
 ## Claude Code のプラグインとして使う
 
-このリポジトリは、そのまま Claude Code のプラグインになっている。入れると、CLI も一緒に入る（外のプログラムは別に要る）。
+プラグインは、リリースごとに `release` ブランチに作られる。入れると、CLI も一緒に入る（外のプログラムは別に要る）。
 
 ```bash
 claude plugin marketplace add marromugi/docslice
 claude plugin install docslice@docslice
 ```
 
-Claude Code の中では `/plugin install docslice --marketplace marromugi/docslice`。手元の clone を試すなら `claude --plugin-dir .`。
+Claude Code の中では `/plugin install docslice --marketplace marromugi/docslice`。手元の clone を試すなら、リリースと同じ形に組み立ててから読み込む。
+
+```bash
+next/release/assemble.sh /tmp/docslice-release
+claude --plugin-dir /tmp/docslice-release/plugin
+```
 
 新しくする時は、次の 2 つを順に打ち、Claude Code を開き直す（または `/reload-plugins`）。プラグインの中の CLI も一緒に新しくなる。
 
@@ -191,9 +191,8 @@ docslice build FILE WORK --flow picture,mermaid,redraw --table picture,words
 ## テスト
 
 ```bash
-python3 -I tests/test_place.py
-python3 -I tests/test_sheet.py
-python3 -I tests/test_rules.py
+cd next
+go test ./...
 ```
 
 ## ライセンス

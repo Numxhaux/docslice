@@ -10,8 +10,6 @@ set -eu
 out=$1
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 systems="darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64"
-called='python3 -I "${CLAUDE_PLUGIN_ROOT}/bin/docslice"'
-calls='"${CLAUDE_PLUGIN_ROOT}/bin/docslice"'
 
 rm -rf "$out"
 mkdir -p "$out/plugin/bin" "$out/plugin/libexec" "$out/plugin/.claude-plugin" "$out/assets"
@@ -24,15 +22,11 @@ for system in $systems; do
 done
 (cd "$out/assets" && shasum -a 256 docslice-* > checksums.txt)
 
-cp "$root/next/release/docslice" "$out/plugin/bin/docslice"
+cp "$root/bin/docslice" "$out/plugin/bin/docslice"
 chmod +x "$out/plugin/bin/docslice"
 cp "$root/.claude-plugin/plugin.json" "$out/plugin/.claude-plugin/plugin.json"
 cp "$root/LICENSE" "$root/README.md" "$out/plugin/"
 cp -R "$root/skills" "$root/agents" "$out/plugin/"
-# the skills call the program by its place in the plugin, not the Python one
-grep -rlF "$called" "$out/plugin/skills" "$out/plugin/agents" | while read -r file; do
-    sed "s|$called|$calls|g" "$file" > "$file.new" && mv "$file.new" "$file"
-done
 if grep -rn 'python3' "$out/plugin/skills" "$out/plugin/agents"; then
     echo "assemble: the plugin still calls python3" >&2
     exit 1
