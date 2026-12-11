@@ -1,0 +1,14 @@
+id: cut-to-first
+language: Go
+rule:
+  pattern: $F($S, $N)
+constraints:
+  F:
+    regex: ^(pytext\.)?Cut$
+transform:
+  G:
+    replace:
+      source: $F
+      replace: Cut
+      by: First
+fix: $G($S, $N)

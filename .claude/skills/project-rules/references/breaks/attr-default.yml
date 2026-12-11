@@ -1,0 +1,5 @@
+id: attr-default
+language: Go
+rule:
+  pattern: $N.AttrOr($K, "0")
+fix: $N.AttrOr($K, "1")
