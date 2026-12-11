@@ -382,6 +382,14 @@ def group_T(xfrm, box):
     return T(sx, sy, x - int(cho.get("x")) * sx, y - int(cho.get("y")) * sy)
 
 
+def unturned(xfrm, box):
+    """The box an anchor gives, as the outline before turning: for a turn near 90 or 270 degrees the anchor holds the turned outline."""
+    if box is None or xfrm is None or round(int(xfrm.get("rot", 0)) / 60000) % 180 != 90:
+        return box
+    x, y, w, h = box
+    return (x + w / 2 - h / 2, y + h / 2 - w / 2, h, w)
+
+
 def line_style(ctx, sp_pr, style, default=None):
     ln = child(sp_pr, "ln")
     width, col, dash, ends = 0.75, default, "", ""
@@ -549,6 +557,8 @@ def draw_node(ctx, el, t, box=None, ph_lookup=None):
             ctx.stats["shape without position skipped"] += 1
             return
         box = t.rect(xf)
+    else:
+        box = unturned(xf, box)
     x, y, w, h = box
     rot = int(xf.get("rot", 0)) / 60000 if xf is not None else 0
     BOXES.append((n, x, y, w, h))
