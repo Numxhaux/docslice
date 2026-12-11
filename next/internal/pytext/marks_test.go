@@ -24,6 +24,8 @@ func TestMarked(t *testing.T) {
 		{[]pytext.Run{{"取り消し", struck}, {"2", pytext.Marks{Struck: true, Raised: true}}, {" 残る", plain}}, "~~取り消し<sup>2</sup>~~ 残る"},
 		{[]pytext.Run{{"H", plain}, {"2", lowered}, {"O", plain}}, "H<sub>2</sub>O"},
 		{[]pytext.Run{{"x", plain}, {"2", raised}}, "x<sup>2</sup>"},
+		{[]pytext.Run{{"x", plain}, {" 2 ", raised}}, "x <sup>2</sup> "},
+		{[]pytext.Run{{"a", plain}, {" b", struck}}, "a ~~b~~"},
 		// a mark closes at a line break
 		{[]pytext.Run{{"a", struck}, {"\n", plain}, {"b", struck}}, "~~a~~\n~~b~~"},
 		{[]pytext.Run{{"a\n", struck}}, "~~a~~\n"},
@@ -52,6 +54,13 @@ func TestCutCountsNoMarkAndClosesTheMarksItLeavesOpen(t *testing.T) {
 		{strings.Repeat("x</sup>y", 9), 3, "x</sup>yx"},
 		{"価格 ~~ 未定", 40, "価格 ~~ 未定"},
 		{"日本語の文", 2, "日本"},
+		// a text that fits is left as it is, even with marks that do not pair up
+		{"a~~b", 3, "a~~b"},
+		{"a~~b", 2, "a~~b"},
+		// a mark closes only the same mark open last; an opening tag opens another
+		{"<sup>a<sup>bc", 2, "<sup>a<sup>b</sup></sup>"},
+		{"a<sup>b</sub>cd", 3, "a<sup>b</sub>c</sup>"},
+		{"~~a<sup>b~~cd", 3, "~~a<sup>b~~c~~</sup>~~"},
 	} {
 		if got := pytext.Cut(c.text, c.n); got != c.want {
 			t.Errorf("Cut(%q, %d) = %q, want %q", c.text, c.n, got, c.want)

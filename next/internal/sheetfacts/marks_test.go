@@ -16,6 +16,9 @@ func TestFindReadsThroughTheMarks(t *testing.T) {
 	if got := sheetfacts.Find(pg, "は3月"); got != "- セル A1 「締切は ~~3月1日~~」\n" {
 		t.Errorf("Find(は3月) = %q", got)
 	}
+	if got := sheetfacts.Find(pg, "は~~3月"); got != "- セル A1 「締切は ~~3月1日~~」\n" {
+		t.Errorf("Find(は~~3月) = %q", got)
+	}
 	if got := sheetfacts.Find(pg, "H2O"); !strings.Contains(got, "H<sub>2</sub>O") {
 		t.Errorf("Find(H2O) = %q", got)
 	}
