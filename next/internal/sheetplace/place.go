@@ -368,7 +368,7 @@ func (p *placing) footnotes(notes, byPlace []*model.Shape) map[*model.Shape]stri
 		target, ok := p.cellAt(ln.Ends[k])
 		if !ok {
 			p.doubts = append(p.doubts, doubt.Doubt{ID: "pointer-" + ln.ID, What: "注記の線の先に文字のあるセルがない", Boxes: []model.Box{ln.Box, note.Box},
-				More: pyjson.Object{{Key: "note", Value: pytext.Flat(note.Text, 30)}}})
+				More: pyjson.Object{{Key: "note", Value: pytext.First(pytext.Strip(pytext.Spaced(note.Text)), 30)}}})
 			continue
 		}
 		if _, known := points[note]; !known {

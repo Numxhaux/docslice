@@ -245,7 +245,7 @@ func (b *building) leftOver(aside []string) []string {
 	}
 	texts := append([]string(nil), aside...)
 	for _, f := range b.free {
-		texts = append(texts, pytext.First(pytext.Bare(f.Text), 40))
+		texts = append(texts, pytext.Cut(pytext.Bare(f.Text), 40))
 	}
 	return []string{"", strings.Join(texts, "  \n")}
 }

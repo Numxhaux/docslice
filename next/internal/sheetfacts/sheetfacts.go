@@ -481,17 +481,17 @@ func Look(page *model.Page, where string) (string, error) {
 // Find writes where a text is: the cells and the things over the cells that hold it.
 func Find(page *model.Page, word string) string {
 	s := page.Cells
-	word = pytext.Bare(word)
+	word = pytext.Bare(pytext.Unmarked(word))
 	keys := append([]model.Cell(nil), s.Text.Keys()...)
 	sort.Slice(keys, func(i, j int) bool { return lessCell(keys[i], keys[j]) })
 	var hits []string
 	for _, k := range keys {
-		if v, _ := s.Text.Get(k); strings.Contains(pytext.Bare(v), word) {
+		if v, _ := s.Text.Get(k); strings.Contains(pytext.Bare(pytext.Unmarked(v)), word) {
 			hits = append(hits, "- セル "+RangeName(s.Extent(k))+" 「"+pytext.Flat(v, textLookedAt)+"」")
 		}
 	}
 	for _, t := range over(page) {
-		if pytext.Strip(t.text) != "" && strings.Contains(pytext.Bare(t.text), word) {
+		if pytext.Strip(t.text) != "" && strings.Contains(pytext.Bare(pytext.Unmarked(t.text)), word) {
 			hits = append(hits, "- "+t.what+" "+RangeName(t.span)+" 「"+pytext.Flat(t.text, textLookedAt)+"」")
 		}
 	}

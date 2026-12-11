@@ -1,0 +1,10 @@
+id: drop-unmarked
+language: Go
+rule:
+  kind: call_expression
+  regex: ^(pytext\.)?Unmarked\(
+  has:
+    field: arguments
+    has:
+      pattern: $S
+fix: $S

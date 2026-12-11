@@ -113,7 +113,7 @@ func ListPieces(file string, folder work.Folder) (*Listing, error) {
 				break
 			}
 		}
-		md = append(md, fmt.Sprintf("- %s | %s | %d 行 | %s | 「%s」", b.ID, b.Kind, len(lines), b.Label, pytext.First(pytext.Spaced(first), 40)))
+		md = append(md, fmt.Sprintf("- %s | %s | %d 行 | %s | 「%s」", b.ID, b.Kind, len(lines), b.Label, pytext.Cut(pytext.Spaced(first), 40)))
 	}
 	path := filepath.Join(string(folder), "blocks.md")
 	return &Listing{len(found), pages, path}, os.WriteFile(path, []byte(strings.Join(md, "\n")+"\n"), 0o644)

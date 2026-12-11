@@ -12,8 +12,11 @@ import (
 	"github.com/marromugi/docslice/internal/pytext"
 )
 
+var escapedShift = regexp.MustCompile(`&lt;(/?su[pb])&gt;`)
+
+// escape writes text for an HTML table: every <, > and & escaped, except the raise and lower marks, which stay tags.
 func escape(s string) string {
-	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s)
+	return escapedShift.ReplaceAllString(strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(s), "<$1>")
 }
 
 // table writes cells with the rows and columns they have in the file. With merged cells it is an HTML table, so
@@ -111,10 +114,10 @@ func named(a *Area) string {
 	return "領域 " + strconv.Itoa(a.N)
 }
 
-var marks = regexp.MustCompile(`<br>|\\|\[\^[0-9-]+\]:?`)
+var notLookedFor = regexp.MustCompile(`<br>|\\|\[\^[0-9-]+\]:?`)
 
 // bare is a text as it is looked for in the document: no white space, line breaks, escapes or footnote marks.
-func bare(t string) string { return pytext.Bare(marks.ReplaceAllString(t, "")) }
+func bare(t string) string { return pytext.Bare(notLookedFor.ReplaceAllString(t, "")) }
 
 // asLines writes an area's cells a row to a line; a title's first row is a heading.
 func asLines(a *Area, cells []model.Cell) []string {

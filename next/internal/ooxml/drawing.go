@@ -2,6 +2,7 @@ package ooxml
 
 import (
 	"math"
+	"strconv"
 	"strings"
 
 	"github.com/marromugi/docslice/internal/model"
@@ -62,32 +63,53 @@ type Para struct {
 	PageNumber bool // it holds the page-number field
 }
 
-// Paragraphs returns the paragraphs of a text body that have text.
+// Paragraphs returns the paragraphs of a text body that have text. The text carries the marks of pytext.Marked: a
+// run's own strike and baseline, over those of its level in the body's list style.
 func Paragraphs(tx *Node) []Para {
 	var out []Para
+	styles := tx.Child("lstStyle")
 	for _, p := range tx.FindAll(A, "p") {
-		var text strings.Builder
+		var runs []pytext.Run
 		number := false
+		level := 0
+		if ppr := p.Child("pPr"); ppr != nil {
+			level = Int(ppr.AttrOr("lvl", "0"))
+		}
+		base := runMarks(styles.Child("lvl"+strconv.Itoa(level+1)+"pPr").Child("defRPr"), pytext.Marks{})
 		for _, r := range p.Children {
 			switch r.Local {
 			case "r", "fld":
+				text := ""
 				if t := r.Child("t"); t != nil {
-					text.WriteString(t.Text)
+					text = t.Text
 				}
+				runs = append(runs, pytext.Run{Text: text, Marks: runMarks(r.Child("rPr"), base)})
 				if kind, _ := r.Attr("type"); r.Local == "fld" && kind == "slidenum" {
 					number = true
 				}
 			case "br":
-				text.WriteString("\n")
+				runs = append(runs, pytext.Run{Text: "\n"})
 			}
 		}
-		if s := pytext.Strip(text.String()); s != "" {
-			level := 0
-			if ppr := p.Child("pPr"); ppr != nil {
-				level = Int(ppr.AttrOr("lvl", "0"))
-			}
+		if s := pytext.Strip(pytext.Marked(runs)); s != "" {
 			out = append(out, Para{Text: s, Level: level, PageNumber: number})
 		}
+	}
+	return out
+}
+
+// runMarks returns the marks a run's properties set, over those it inherits.
+func runMarks(rpr *Node, base pytext.Marks) pytext.Marks {
+	if rpr == nil {
+		return base
+	}
+	out := base
+	if strike, ok := rpr.Attr("strike"); ok {
+		out.Struck = strike != "noStrike"
+	}
+	if shift, ok := rpr.Attr("baseline"); ok {
+		n := Int(shift)
+		out.Raised, out.Lowered = n > 0, n < 0
 	}
 	return out
 }

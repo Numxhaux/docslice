@@ -61,10 +61,11 @@ func date(serial string, format int, code string, coded bool, base time.Time) (s
 // book is what the cells of every sheet are read with.
 type book struct {
 	borders, xfs []*ooxml.Node
+	fonts        []pytext.Marks // the marks each of the workbook's fonts sets
 	formats      map[int]string // the number formats the workbook defines, by id
 	digitWidth   float64
 	epoch        time.Time
-	shared       []string
+	shared       [][]run
 }
 
 func (x *xlsx) book() *book {
@@ -85,30 +86,74 @@ func (x *xlsx) book() *book {
 	if v, _ := x.z.Tree("xl/workbook.xml").Find(ooxml.X, "workbookPr").Attr("date1904"); v == "1" {
 		b.epoch = time.Date(1904, 1, 1, 0, 0, 0, 0, time.UTC)
 	}
+	for _, f := range fonts {
+		b.fonts = append(b.fonts, fontMarks(f))
+	}
 	b.shared = sharedStrings(x.z)
 	return b
 }
 
-func sharedStrings(z *ooxml.Zip) []string {
+// run is a piece of a string item and its run properties, nil for none of its own.
+type run struct {
+	text string
+	rPr  *ooxml.Node
+}
+
+func sharedStrings(z *ooxml.Zip) [][]run {
 	if !z.Has("xl/sharedStrings.xml") {
 		return nil
 	}
-	var out []string
+	var out [][]run
 	for _, si := range z.Tree("xl/sharedStrings.xml").Children {
-		var b strings.Builder
-		for _, r := range si.Children {
-			switch r.Local {
-			case "t":
-				b.WriteString(r.Text)
-			case "r":
-				for _, t := range r.FindAll(ooxml.X, "t") {
-					b.WriteString(t.Text)
-				}
-			}
-		}
-		out = append(out, b.String())
+		out = append(out, runs(si))
 	}
 	return out
+}
+
+// runs returns the pieces of a string item: its own text, or its runs.
+func runs(si *ooxml.Node) []run {
+	var out []run
+	for _, r := range si.Kids() {
+		switch r.Local {
+		case "t":
+			out = append(out, run{text: r.Text})
+		case "r":
+			var b strings.Builder
+			for _, t := range r.FindAll(ooxml.X, "t") {
+				b.WriteString(t.Text)
+			}
+			out = append(out, run{text: b.String(), rPr: r.Child("rPr")})
+		}
+	}
+	return out
+}
+
+// fontMarks returns the marks a font sets: a run's rPr, or a font of styles.xml.
+func fontMarks(font *ooxml.Node) pytext.Marks {
+	var m pytext.Marks
+	if strike := font.Child("strike"); strike != nil {
+		v := strike.AttrOr("val", "1")
+		m.Struck = v != "0" && v != "false"
+	}
+	switch font.Child("vertAlign").AttrOr("val", "") {
+	case "superscript":
+		m.Raised = true
+	case "subscript":
+		m.Lowered = true
+	}
+	return m
+}
+
+// written returns a cell's text with its marks: a run without properties of its own takes the cell's font.
+func written(rs []run, font pytext.Marks) string {
+	out := make([]pytext.Run, len(rs))
+	for i, r := range rs {
+		out[i] = pytext.Run{Text: r.text, Marks: font}
+		if r.rPr != nil {
+			out[i].Marks = fontMarks(r.rPr)
+		}
+	}
+	return pytext.Marked(out)
 }
 
 func (x *xlsx) cells(s sheet) *model.Cells {
@@ -187,28 +232,32 @@ func (b *book) cell(c *model.Cells, el *ooxml.Node, row int) (col int, used bool
 	return col, val != "" || sides != (model.Sides{})
 }
 
-// value returns a cell's value as the sheet shows it.
+// value returns a cell's value as the sheet shows it, with the marks of its font and its runs.
 func (b *book) value(el, xf *ooxml.Node) string {
 	v := el.Find(ooxml.X, "v")
 	t, typed := el.Attr("t")
+	f := ooxml.Int(xf.AttrOr("fontId", "0"))
+	if f < 0 || f >= len(b.fonts) {
+		ooxml.Fail("the workbook's styles have no font %d", f)
+	}
+	font := b.fonts[f]
 	switch {
-	case t == "s" && v != nil:
+	case t == "s":
+		if v == nil {
+			return ""
+		}
 		i := ooxml.Int(v.Text)
 		if i < 0 || i >= len(b.shared) {
 			ooxml.Fail("the workbook has no shared string %d", i)
 		}
-		return b.shared[i]
+		return written(b.shared[i], font)
 	case t == "inlineStr":
-		val := ""
-		for _, tt := range el.All(ooxml.X, "t") {
-			val += tt.Text
-		}
-		return val
+		return written(runs(el.Find(ooxml.X, "is")), font)
 	case v != nil && v.Text != "":
 		if typed && t != "n" {
-			return v.Text
+			return written([]run{{text: v.Text}}, font)
 		}
-		return b.number(v.Text, xf)
+		return written([]run{{text: b.number(v.Text, xf)}}, font)
 	}
 	return ""
 }

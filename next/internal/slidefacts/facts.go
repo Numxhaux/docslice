@@ -226,8 +226,10 @@ func Look(page *model.Page, where string, cols int) (string, error) {
 
 // Find writes where a text is: the parts that hold it, and the lines tied to them.
 func Find(page *model.Page, word string, cols int) string {
-	word = pytext.Bare(word)
-	holds := func(text string) bool { return text != "" && strings.Contains(pytext.Bare(text), word) }
+	word = pytext.Bare(pytext.Unmarked(word))
+	holds := func(text string) bool {
+		return text != "" && strings.Contains(pytext.Bare(pytext.Unmarked(text)), word)
+	}
 	out := listing(page, cols, func(_ model.Box, text string) bool { return holds(text) })
 	holders, groups := map[string]bool{}, map[string]bool{}
 	for _, s := range page.Shapes {

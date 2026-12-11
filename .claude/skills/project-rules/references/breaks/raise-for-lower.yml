@@ -1,0 +1,5 @@
+id: raise-for-lower
+language: Go
+rule:
+  pattern: $A, $B = $X > 0, $X < 0
+fix: $A, $B = $X < 0, $X > 0
