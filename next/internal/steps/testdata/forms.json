@@ -1,0 +1,165 @@
+[
+ [
+  {
+   "said": [
+    [
+     "flow",
+     "steps,picture"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"flow\": [\n  \"steps\",\n  \"picture\"\n ]\n}"
+   }
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "flow",
+     "steps,picture"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"flow\": [\n  \"steps\",\n  \"picture\"\n ]\n}"
+   }
+  },
+  {
+   "said": [
+    [
+     "flow",
+     ""
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{}"
+   }
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "figure",
+     "picture"
+    ],
+    [
+     "flow",
+     "mermaid"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"figure\": [\n  \"picture\"\n ],\n \"flow\": [\n  \"mermaid\"\n ]\n}"
+   }
+  },
+  {
+   "said": [
+    [
+     "figure",
+     "words,redraw"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"figure\": [\n  \"words\",\n  \"redraw\"\n ],\n \"flow\": [\n  \"mermaid\"\n ]\n}"
+   }
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "flow",
+     "pictures"
+    ]
+   ],
+   "printed": "",
+   "refused": "--flow pictures: the parts are picture words steps mermaid redraw, joined by commas",
+   "written": {}
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "flow",
+     "steps,,picture"
+    ]
+   ],
+   "printed": "",
+   "refused": "--flow steps,,picture: the parts are picture words steps mermaid redraw, joined by commas",
+   "written": {}
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "table",
+     ""
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{}"
+   }
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "flow",
+     "picture"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"flow\": [\n  \"picture\"\n ]\n}"
+   }
+  },
+  {
+   "said": [
+    [
+     "text",
+     ""
+    ],
+    [
+     "flow",
+     "steps"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"flow\": [\n  \"steps\"\n ]\n}"
+   }
+  }
+ ],
+ [
+  {
+   "said": [
+    [
+     "image",
+     "redraw,picture,words"
+    ]
+   ],
+   "printed": "p1 no areas.json\n",
+   "refused": null,
+   "written": {
+    "forms.json": "{\n \"image\": [\n  \"redraw\",\n  \"picture\",\n  \"words\"\n ]\n}"
+   }
+  }
+ ]
+]

@@ -1,0 +1,632 @@
+[
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": " omit ",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "kind=figure",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"kind\",\n   \"kind\": \"figure\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "種類=table",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"kind\",\n   \"kind\": \"table\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "kind=図",
+  "printed": "",
+  "refused": "p1 kind-2: 'kind=図' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "kind = text",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"kind\",\n   \"kind\": \"text\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "merge",
+  "printed": "",
+  "refused": "p1 kind-2: 'merge' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "into=2",
+  "printed": "",
+  "refused": "p1 kind-2: 'into=2' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "2",
+  "printed": "",
+  "refused": "p1 kind-2: '2' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "x",
+  "printed": "",
+  "refused": "p1 kind-2: 'x' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "1",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "2",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"set\",\n   \"value\": \"A=B\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "3",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"set\",\n   \"value\": \"A=C\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "4",
+  "printed": "",
+  "refused": "flow-3-q1 lists options 1 to 3",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "0",
+  "printed": "",
+  "refused": "flow-3-q1 lists options 1 to 3",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "01",
+  "printed": "",
+  "refused": "p1 flow-3-q1: '01' is not an answer it takes. It takes: accept, all, the number of an option, an answer written like the options",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "１",
+  "printed": "",
+  "refused": "p1 flow-3-q1: '１' is not an answer it takes. It takes: accept, all, the number of an option, an answer written like the options",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "２",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"set\",\n   \"value\": \"A=B\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "A=Z",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"set\",\n   \"value\": \"A=Z\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "all",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"all\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "set",
+  "printed": "",
+  "refused": "p1 flow-3-q1: 'set' is not an answer it takes. It takes: accept, all, the number of an option, an answer written like the options",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "",
+  "printed": "",
+  "refused": "p1 flow-3-q1: '' is not an answer it takes. It takes: accept, all, the number of an option, an answer written like the options",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "٣",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"flow-3-q1\": {\n   \"choice\": \"set\",\n   \"value\": \"A=C\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "flow-3-q1",
+  "choice": "1.0",
+  "printed": "",
+  "refused": "p1 flow-3-q1: '1.0' is not an answer it takes. It takes: accept, all, the number of an option, an answer written like the options",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "into=3",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"into\",\n   \"area\": 3\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "area=１",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"into\",\n   \"area\": 1\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "領域= 2",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"into\",\n   \"area\": 2\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "into=x",
+  "printed": "",
+  "refused": "p1 loose-4: 'into=x' is not an answer it takes. It takes: accept, into, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "into=0",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"into\",\n   \"area\": 0\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "into",
+  "printed": "",
+  "refused": "p1 loose-4: 'into' is not an answer it takes. It takes: accept, into, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "omit",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"loose-4\": {\n   \"choice\": \"accept\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "drop",
+  "printed": "",
+  "refused": "p1 loose-4: 'drop' is not an answer it takes. It takes: accept, into, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "loose-4",
+  "choice": "kind=text",
+  "printed": "",
+  "refused": "p1 loose-4: 'kind=text' is not an answer it takes. It takes: accept, into, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "grid-1",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 grid-1: 'accept' is not an answer it takes. It takes: no answer; rewrite areas.json",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "grid-1",
+  "choice": "1",
+  "printed": "",
+  "refused": "p1 grid-1: '1' is not an answer it takes. It takes: no answer; rewrite areas.json",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "overlap-5",
+  "choice": "merge",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"overlap-5\": {\n   \"choice\": \"merge\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "overlap-5",
+  "choice": "into=1",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"overlap-5\": {\n   \"choice\": \"into\",\n   \"area\": 1\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "nothing-1",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 has no open doubt 'nothing-1'; open: kind-2, flow-3-q1, loose-4, grid-1, overlap-5",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"para-9\": {\n   \"choice\": \"accept\"\n  },\n  \"kind-2\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "para-9",
+  "choice": "accept",
+  "printed": "",
+  "refused": "p1 areas.json: kind bogus is not one of title text table form figure flow image note other",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {\n  \"kind-2\": {\n   \"choice\": \"omit\"\n  }\n },\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ },
+ {
+  "file": "book.xlsx",
+  "files": {
+   "p1/areas.json": "{\n \"areas\": [\n  {\n   \"range\": \"A1:A2\",\n   \"kind\": \"bogus\"\n  }\n ]\n}",
+   "p1/doubts.json": "{\n \"areas\": [\n  {\n   \"n\": 1,\n   \"kind\": \"title\",\n   \"label\": \"見出し\",\n   \"box\": [\n    10,\n    10,\n    300,\n    40\n   ]\n  },\n  {\n   \"n\": 2,\n   \"kind\": \"table\",\n   \"label\": \"表 <1>\",\n   \"box\": [\n    10,\n    60,\n    300,\n    200\n   ]\n  },\n  {\n   \"n\": 3,\n   \"kind\": \"flow\",\n   \"label\": \"流れ\",\n   \"box\": [\n    320,\n    60,\n    200,\n    300\n   ]\n  },\n  {\n   \"n\": 4,\n   \"kind\": \"text\",\n   \"label\": \"\",\n   \"box\": null\n  }\n ],\n \"doubts\": [\n  {\n   \"id\": \"kind-2\",\n   \"what\": \"種類が怪しい\",\n   \"areas\": [\n    2\n   ],\n   \"kind\": \"table\",\n   \"choices\": [\n    \"accept\",\n    \"kind\",\n    \"omit\"\n   ]\n  },\n  {\n   \"id\": \"flow-3-q1\",\n   \"what\": \"線の先が分からない\",\n   \"areas\": [\n    3\n   ],\n   \"options\": [\n    {\n     \"says\": \"そのまま\",\n     \"value\": \"\"\n    },\n    {\n     \"says\": \"A は B へ\",\n     \"value\": \"A=B\"\n    },\n    {\n     \"says\": \"A <は> C へ\",\n     \"value\": \"A=C\"\n    }\n   ],\n   \"texts\": {\n    \"1\": \"申請\",\n    \"2\": \"承認\"\n   },\n   \"lines\": {\n    \"A\": \"1 → ?\"\n   },\n   \"count\": 2,\n   \"shows\": \"線\"\n  },\n  {\n   \"id\": \"loose-4\",\n   \"what\": \"どの領域にも入らない文字\",\n   \"areas\": [],\n   \"choices\": [\n    \"accept\",\n    \"into\",\n    \"omit\"\n   ],\n   \"note\": \"前のメモ\"\n  },\n  {\n   \"id\": \"grid-1\",\n   \"what\": \"範囲が重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  },\n  {\n   \"id\": \"overlap-5\",\n   \"what\": \"重なる\",\n   \"areas\": [\n    1,\n    2\n   ]\n  }\n ]\n}",
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  },
+  "doubt": "kind-2",
+  "choice": "merge",
+  "printed": "",
+  "refused": "p1 kind-2: 'merge' is not an answer it takes. It takes: accept, kind, omit",
+  "written": {
+   "p1/answers.json": "{\n \"areas\": \"c131e6b58f9d53f715d7b2908ec9e0ac4cb44a71c28e6f642b913ca5740af91c\",\n \"answers\": {},\n \"notes\": {\n  \"loose-4\": \"メモ\"\n }\n}"
+  }
+ }
+]

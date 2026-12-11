@@ -1,0 +1,22 @@
+[
+ {
+  "path": "/w/questions.html",
+  "uri": "file:///w/questions.html"
+ },
+ {
+  "path": "/a b/c%d/日本語/x.html",
+  "uri": "file:///a%20b/c%25d/%E6%97%A5%E6%9C%AC%E8%AA%9E/x.html"
+ },
+ {
+  "path": "/x/#?;=&+$,@!'()*[]~_.-/y",
+  "uri": "file:///x/%23%3F%3B%3D%26%2B%24%2C%40%21%27%28%29%2A%5B%5D~_.-/y"
+ },
+ {
+  "path": "/tab\tand\nline",
+  "uri": "file:///tab%09and%0Aline"
+ },
+ {
+  "path": "/ü/ﾃｽﾄ/😀",
+  "uri": "file:///%C3%BC/%EF%BE%83%EF%BD%BD%EF%BE%84/%F0%9F%98%80"
+ }
+]
