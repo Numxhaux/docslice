@@ -1,7 +1,7 @@
 {
   "name": "docslice",
   "description": "Excel・PowerPoint の資料を、エージェントが読める Markdown と構造のデータに変える",
-  "version": "0.0.8-rc.3",
+  "version": "0.0.8",
   "author": {
     "name": "marromugi"
   },
