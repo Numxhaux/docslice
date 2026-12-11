@@ -18,7 +18,7 @@ import (
 	"github.com/marromugi/docslice/internal/work"
 )
 
-// The cases are made by make_testdata.py, which runs the first implementation over the same files and work folders.
+// The cases are made by make_testdata.py on the python branch, which runs the first implementation over the same files and work folders.
 
 func load(t *testing.T, name string, v any) {
 	t.Helper()

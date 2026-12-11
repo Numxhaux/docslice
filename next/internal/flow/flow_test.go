@@ -13,7 +13,7 @@ import (
 	"github.com/marromugi/docslice/internal/pyjson"
 )
 
-// fileCase is one case of testdata/flows.json, made by make_testdata.py.
+// fileCase is one case of testdata/flows.json, made by make_testdata.py on the python branch.
 type fileCase struct {
 	Name    string            `json:"name"`
 	Page    pageJSON          `json:"page"`

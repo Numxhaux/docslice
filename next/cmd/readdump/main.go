@@ -1,5 +1,4 @@
-// Command readdump prints what the readers hand over for a file, as JSON, for checks/read_same.py to hold against
-// the first implementation's.
+// Command readdump prints what the readers hand over for a file, as JSON.
 package main
 
 import (

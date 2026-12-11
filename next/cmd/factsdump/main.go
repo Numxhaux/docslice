@@ -1,5 +1,4 @@
-// Command factsdump answers many look and find questions about a file in one run, as JSON, for checks/cli_same.py
-// to hold against the first implementation's answers.
+// Command factsdump answers many look and find questions about a file in one run, as JSON.
 package main
 
 import (

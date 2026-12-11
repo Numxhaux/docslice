@@ -1,5 +1,5 @@
 // Command placedump places pages of a file in the areas given for them, many in one run, and writes each placement
-// as JSON for checks/place_same.py to hold against the first implementation's.
+// as JSON.
 package main
 
 import (

@@ -18,7 +18,7 @@ import (
 	"github.com/marromugi/docslice/internal/write"
 )
 
-// fileCase is one case of testdata/placements.json, made by make_testdata.py.
+// fileCase is one case of testdata/placements.json, made by make_testdata.py on the python branch.
 type fileCase struct {
 	Name    string              `json:"name"`
 	Page    pageJSON            `json:"page"`
@@ -170,7 +170,7 @@ func (c *fileCase) put() *place.Placement {
 	return p
 }
 
-// The dump is the shape checks/place_same.py compares, as cmd/placedump writes it.
+// The dump is the shape cmd/placedump writes.
 
 func b4(m model.Box) [4]float64 { return [4]float64{m.X, m.Y, m.W, m.H} }
 

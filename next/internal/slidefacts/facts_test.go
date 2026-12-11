@@ -77,7 +77,7 @@ func (d pageJSON) model() *model.Page {
 	return pg
 }
 
-// factsCase is one case of testdata/facts.json, made by make_testdata.py. A look with no text is one the first
+// factsCase is one case of testdata/facts.json, made by make_testdata.py on the python branch. A look with no text is one the first
 // implementation refuses.
 type factsCase struct {
 	Page  pageJSON           `json:"page"`

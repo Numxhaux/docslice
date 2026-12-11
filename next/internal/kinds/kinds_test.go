@@ -9,7 +9,7 @@ import (
 	"github.com/marromugi/docslice/internal/kinds"
 )
 
-// file is testdata/kinds.json, made by make_testdata.py from the first implementation.
+// file is testdata/kinds.json, made by make_testdata.py on the python branch from the first implementation.
 type file struct {
 	Kinds   [][2]string         `json:"kinds"`
 	Parts   []string            `json:"parts"`
