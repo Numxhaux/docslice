@@ -175,6 +175,9 @@ func (c *Canvas) Line(a, b model.Point, color Color, width float64, dashed bool)
 			hi = math.Min(hi, (edge-p)/d)
 		}
 	}
+	if lo > hi {
+		return
+	}
 	fn := float64(n)
 	for k := int(math.Floor(lo * fn)); k <= int(math.Ceil(hi*fn)); k++ {
 		if dashed && ((k%16)+16)%16 >= 10 {
