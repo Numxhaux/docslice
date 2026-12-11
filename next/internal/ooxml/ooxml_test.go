@@ -363,3 +363,17 @@ func TestLineOfEndsAndLook(t *testing.T) {
 		t.Error("an adjustment without a value did not fail")
 	}
 }
+
+func TestAnAlternateContentGivesItsChoiceElseItsFallback(t *testing.T) {
+	root := tree(t, `<wsDr xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><a/>`+
+		`<mc:AlternateContent><mc:Choice><b/></mc:Choice><mc:Fallback><c/></mc:Fallback></mc:AlternateContent>`+
+		`<mc:AlternateContent><mc:Choice/><mc:Fallback><d/></mc:Fallback></mc:AlternateContent><mc:AlternateContent><mc:Choice/></mc:AlternateContent>`+
+		`<mc:AlternateContent><mc:Choice><mc:AlternateContent><mc:Choice><e/></mc:Choice></mc:AlternateContent></mc:Choice></mc:AlternateContent></wsDr>`)
+	var got []string
+	for _, an := range ooxml.Anchors(root) {
+		got = append(got, an.Local)
+	}
+	if !reflect.DeepEqual(got, []string{"a", "b", "d", "e"}) {
+		t.Errorf("anchors %v", got)
+	}
+}

@@ -2,6 +2,8 @@ package read
 
 import (
 	"math"
+	"strconv"
+	"strings"
 
 	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/ooxml"
@@ -17,8 +19,8 @@ func (x *xlsx) over(part string, pg *model.Page, place func(anchor *ooxml.Node) 
 	if dr == "" {
 		return
 	}
-	d := &sheetDrawing{pg: pg, images: imageNames(x.z.RelsOf(dr))}
-	for _, an := range x.z.Tree(dr).Children {
+	d := &sheetDrawing{pg: pg, images: imageNames(x.z.RelsOf(dr)), sheets: x.sheets()}
+	for _, an := range ooxml.Anchors(x.z.Tree(dr)) {
 		if box, ok := place(an); ok {
 			for _, el := range an.Children {
 				d.walk(el, ooxml.Page(), "", &box)
@@ -31,11 +33,17 @@ func (x *xlsx) over(part string, pg *model.Page, place func(anchor *ooxml.Node) 
 type sheetDrawing struct {
 	pg     *model.Page
 	images map[string]string
+	sheets []sheet
 }
 
 // walk adds what an element draws. anchor is the anchor's box for what the anchor holds itself, and nil for what
 // lies in a group.
 func (d *sheetDrawing) walk(el *ooxml.Node, m ooxml.Map, top string, anchor *model.Box) {
+	if len(el.Children) > 0 {
+		if hidden, _ := el.Children[0].Child("cNvPr").Attr("hidden"); hidden == "1" { // not drawn either
+			return
+		}
+	}
 	switch el.Local {
 	case "grpSp":
 		d.group(el, m, top, anchor)
@@ -99,7 +107,8 @@ func (d *sheetDrawing) thing(el *ooxml.Node, m ooxml.Map, top string, anchor *mo
 		d.pg.Shapes = append(d.pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Geometry: geometry})
 		return
 	case "pic":
-		d.pg.Shapes = append(d.pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Image: imageOf(el, d.images)})
+		d.pg.Shapes = append(d.pg.Shapes, model.Shape{ID: id, Box: box, Kind: model.KindPicture, Group: top, Image: imageOf(el, d.images),
+			Shows: d.linkedLabel(ooxml.LinkedRange(el))})
 		return
 	}
 	geometry, geom := ooxml.Geometry(sp)
@@ -112,6 +121,38 @@ func (d *sheetDrawing) thing(el *ooxml.Node, m ooxml.Map, top string, anchor *mo
 	filled, outlined := ooxml.Drawn(el, sp)
 	addTextShape(d.pg, model.Shape{ID: id, Box: box, Kind: model.KindShape, Text: text, Geometry: geometry, Group: top,
 		FrameOnly: text != "" && !filled && !outlined}, paras)
+}
+
+// linkedLabel returns a linked picture's range with its sheet's page number: p2「素材」の $5:$5, or このシートの $A$1
+// for the sheet the picture is on. A sheet not in the workbook is left as the file writes it; "" stays "".
+func (d *sheetDrawing) linkedLabel(ref string) string {
+	if ref == "" {
+		return ""
+	}
+	name, cells, ok := SplitRange(ref)
+	if !ok {
+		return "このシートの " + cells
+	}
+	for i, s := range d.sheets {
+		if s.name == name {
+			return "p" + strconv.Itoa(i+1) + "「" + name + "」の " + cells
+		}
+	}
+	return ref
+}
+
+// SplitRange splits a range as a formula writes it into its sheet's name, unquoted, and its cells; ok is false
+// when it names no sheet.
+func SplitRange(ref string) (name, cells string, ok bool) {
+	i := strings.LastIndex(ref, "!")
+	if i <= 0 {
+		return "", ref[i+1:], false
+	}
+	name, cells = ref[:i], ref[i+1:]
+	if strings.HasPrefix(name, "'") {
+		name = strings.ReplaceAll(name[1:max(1, len(name)-1)], "''", "'")
+	}
+	return name, cells, true
 }
 
 // quarterTurned reports whether an xfrm turns its shape onto its side: the anchor then holds the turned outline.

@@ -199,7 +199,7 @@ func readSheet(z *ooxml.Zip, part, drawingPart string, maxRows, maxCols int) *sh
 		}
 	}
 	if drawingPart != "" {
-		for _, an := range z.Tree(drawingPart).Children {
+		for _, an := range ooxml.Anchors(z.Tree(drawingPart)) {
 			s.anchors = append(s.anchors, an)
 			for _, tag := range []string{"from", "to"} {
 				if e := an.Child(tag); e != nil {
@@ -408,4 +408,12 @@ func (s *sheet) anchored(an *ooxml.Node) *rect {
 		return &rect{ax, ay, float64(ooxml.Int(ext.Must("cx"))) / ooxml.EMU, float64(ooxml.Int(ext.Must("cy"))) / ooxml.EMU}
 	}
 	return nil
+}
+
+// BorderWidth returns the stroke width a border style is drawn with.
+func BorderWidth(style string) float64 {
+	if w, ok := borderWidths[style]; ok {
+		return ooxml.Float(w)
+	}
+	return 1
 }

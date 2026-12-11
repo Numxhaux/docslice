@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/marromugi/docslice/internal/model"
 	"github.com/marromugi/docslice/internal/ooxml"
 	"github.com/marromugi/docslice/internal/pynum"
 )
@@ -346,7 +347,11 @@ func (c *context) drawPicture(el *ooxml.Node, w, h float64) {
 		uri, name = c.imageURI(rid)
 	}
 	if uri == "" {
-		c.hole(rect{0, 0, w, h}, "[画像: "+name+"]")
+		if shows := ooxml.LinkedRange(el); shows != "" {
+			c.hole(rect{0, 0, w, h}, "["+model.Linked+": "+shows+"]")
+		} else {
+			c.hole(rect{0, 0, w, h}, "[画像: "+name+"]")
+		}
 		return
 	}
 	c.add(`<image width="` + f1(w) + `" height="` + f1(h) + `" preserveAspectRatio="none" href="` + uri + `"/>`)
