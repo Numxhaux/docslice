@@ -111,3 +111,26 @@ func stretch(c *model.Cells, pg *model.Page) {
 		c.Ys = append(c.Ys, c.Ys[len(c.Ys)-1]+or1(c.HeightOf(len(c.Ys)-1)))
 	}
 }
+
+// SheetNumber returns the number of the workbook's sheet called name, or 0 when it has none.
+func SheetNumber(file, name string) (n int, err error) {
+	defer ooxml.Caught(&err)
+	z, err := ooxml.Open(file)
+	if err != nil {
+		return 0, err
+	}
+	defer z.Close()
+	for i, s := range (&xlsx{z}).sheets() {
+		if s.name == name {
+			return i + 1, nil
+		}
+	}
+	return 0, nil
+}
+
+// RangeBox returns the place of the cells r1..r2, c1..c2, also beyond the cells in use.
+func RangeBox(c *model.Cells, r1, c1, r2, c2 int) model.Box {
+	x0, y0 := edge(c, c1, r1)
+	x1, y1 := edge(c, c2+1, r2+1)
+	return model.Box{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
+}

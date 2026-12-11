@@ -25,7 +25,8 @@ import (
 
 // Own is the program's own drawing of a sheet: SVG from the file's XML, turned into a PDF by a browser, read with
 // poppler. Charts and EMF images are not drawn by it. Where LibreOffice is present it draws them: a chart takes
-// the place of its hole, an EMF image is placed as a PNG.
+// the place of its hole, an EMF image is placed as a PNG. A linked picture whose saved image is not drawn is drawn
+// as the range of cells it shows.
 type Own struct{ browser string }
 
 var browsers = []string{"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -77,14 +78,19 @@ func NewOwn() (*Own, error) {
 }
 
 // SheetSVG draws a sheet in the page's own size, so the row and column names laid over the picture fall on the
-// rows and columns drawn. metafile gives the PNG of an EMF image by its part, or nil.
+// rows and columns drawn. A linked picture whose saved image is not drawn shows the range it is linked to, drawn
+// here. metafile gives the PNG of an EMF image by its part, or nil.
 func SheetSVG(path string, page *model.Page, metafile func(part string) []byte) (string, error) {
 	z, err := ooxml.Open(path)
 	if err != nil {
 		return "", err
 	}
-	defer z.Close()
-	return sheetsvg.Render(z, page.Number, page.Width, page.Height, len(page.Cells.Ys), len(page.Cells.Xs), metafile)
+	drawing, err := sheetsvg.Render(z, page.Number, page.Width, page.Height, len(page.Cells.Ys), len(page.Cells.Xs), metafile)
+	z.Close()
+	if err != nil {
+		return "", err
+	}
+	return withLinked(drawing, path, page, metafile)
 }
 
 // chart is LibreOffice's picture of a chart, and the cell of the sheet it is anchored at.

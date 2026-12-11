@@ -71,6 +71,7 @@ type Cells struct {
 	Xs     []float64      // left edge of each column, then the right edge of the last
 	Ys     []float64      // top edge of each row, then the bottom edge of the last
 	Hidden bool
+	Used   Cell // how many rows and columns run up to the last that holds a cell with text or a border
 
 	ColWidths  []ColWidth      // as the file lists them; the first that covers a column gives its width
 	RowHeights map[int]float64 // rows the file gives a height

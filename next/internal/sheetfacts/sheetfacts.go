@@ -232,6 +232,9 @@ func over(page *model.Page) []thing {
 		} else if s.Kind == model.KindPicture {
 			what = pictured
 		}
+		if s.Shows != "" {
+			what += "（" + model.Linked + ": " + s.Shows + " を映した絵。この番地はそのシートのもの）"
+		}
 		out = append(out, thing{what, span(s.Box), s.Text})
 	}
 	for _, ln := range page.Lines {

@@ -259,3 +259,36 @@ func Geometry(sp *Node) (string, *Node) {
 	}
 	return "", nil
 }
+
+// a14 is the namespace of Office 2010's drawing additions, among them the cameraTool that marks a linked picture.
+const a14 = "http://schemas.microsoft.com/office/drawing/2010/main"
+
+// Anchors returns the anchors of a sheet's drawing, also those an mc:AlternateContent holds: its first Choice that
+// holds any element, else its Fallback.
+func Anchors(drawing *Node) []*Node {
+	var out []*Node
+	for _, an := range drawing.Kids() {
+		if an.Local != "AlternateContent" {
+			out = append(out, an)
+			continue
+		}
+		var pick *Node
+		for _, c := range an.Children {
+			if c.Local == "Choice" && len(c.Children) > 0 {
+				pick = c
+				break
+			}
+		}
+		if pick == nil {
+			pick = an.Child("Fallback")
+		}
+		out = append(out, Anchors(pick)...)
+	}
+	return out
+}
+
+// LinkedRange returns the range of cells a linked picture shows, as the file writes it; "" for any other picture.
+func LinkedRange(pic *Node) string {
+	ref, _ := pic.Within(a14, "cameraTool").Attr("cellRange")
+	return ref
+}
