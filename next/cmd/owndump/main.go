@@ -1,5 +1,4 @@
-// Command owndump has the own drawer draw every sheet of a workbook and prints what it hands over, as JSON, for
-// checks/own_same.py to hold against the first implementation's.
+// Command owndump has the own drawer draw every sheet of a workbook and prints what it hands over, as JSON.
 package main
 
 import (

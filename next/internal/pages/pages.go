@@ -3,7 +3,7 @@
 //
 // A page writes nothing itself. Its button copies what the person picked, wrote or drew as JSON, to hand to the
 // agent, which gives it to `docslice answer --from -`. The fixed text of each page is a template made by
-// checks/make_pages.py.
+// next/checks/make_pages.py on the python branch.
 package pages
 
 import (

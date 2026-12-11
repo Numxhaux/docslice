@@ -11,7 +11,8 @@ import (
 	"github.com/marromugi/docslice/internal/redraw"
 )
 
-// Each structure is drawn to the byte as the first implementation's redraw.svg draws it.
+// Each structure is drawn to the byte as the first implementation's redraw.svg draws it. testdata/svg.json was made by make_testdata.py
+// on the python branch.
 func TestSVGIsTheFirstImplementations(t *testing.T) {
 	data, err := os.ReadFile("testdata/svg.json")
 	if err != nil {

@@ -63,7 +63,7 @@ func (d pageJSON) model() *model.Page {
 	return pg
 }
 
-// flowCase is one case of testdata/flows.json, made by make_testdata.py: a flow read as area 3.
+// flowCase is one case of testdata/flows.json, made by make_testdata.py on the python branch: a flow read as area 3.
 type flowCase struct {
 	Page    pageJSON        `json:"page"`
 	Box     [4]float64      `json:"box"`
