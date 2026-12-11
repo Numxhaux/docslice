@@ -58,10 +58,10 @@
 <g transform="translate(350.00 140.00)">
 <path transform=" " d="M0.00,0.00L64.00,0.00C64.00,20.00 32.00,40.00 0.00,40.00A32.00,20.00 0 0 1 -0.00,0.00Z" fill="#33FF33" stroke="none" fill-rule="evenodd"/>
 </g>
-<g transform="translate(0.00 200.00) rotate(90.00 35.00 30.00)">
-<path transform=" " d="M0,0H70.0V60.0H0Z" fill="none" stroke="none" fill-rule="evenodd"/>
-<g transform="rotate(-90 35.0 30.0)">
-<text x="35.0" y="18.1" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">Sideways text</text>
+<g transform="translate(5.00 195.00) rotate(90.00 30.00 35.00)">
+<path transform=" " d="M0,0H60.0V70.0H0Z" fill="none" stroke="none" fill-rule="evenodd"/>
+<g transform="rotate(-90 30.0 35.0)">
+<text x="30.0" y="28.1" font-size="18.67" fill="#335693" text-anchor="middle" font-weight="bold" xml:space="preserve">Sideways text</text>
 </g>
 </g>
 <g transform="translate(70.00 200.00)">
