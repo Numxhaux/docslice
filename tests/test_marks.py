@@ -34,9 +34,14 @@ class Marked(unittest.TestCase):
     def test_a_mark_closes_at_a_line_break(self):
         self.assertEqual(marked([("a", {STRUCK}), ("\n", ()), ("b", {STRUCK})]), "~~a~~\n~~b~~")
 
+    def test_an_empty_run_does_not_split_a_mark_and_marked_spaces_get_none(self):
+        self.assertEqual(marked([("a", {STRUCK}), ("", ()), ("b", {STRUCK})]), "~~ab~~")
+        self.assertEqual(marked([("a", ()), ("  ", {STRUCK}), ("b", ())]), "a  b")
+
     def test_unmarked_text_is_what_the_file_spells(self):
         self.assertEqual(unmarked("締切は ~~3月1日~~ x<sup>2</sup> H<sub>2</sub>O"), "締切は 3月1日 x2 H2O")
         self.assertEqual(squash("~~3月 1日~~"), "3月1日")
+        self.assertEqual((unmarked(None), squash(None)), ("", ""))
 
 
 class Shapes(unittest.TestCase):
@@ -50,19 +55,32 @@ class Shapes(unittest.TestCase):
         tx = body("<a:p>" + run("消す") + run("残す", strike="noStrike") + "</a:p><a:p><a:pPr lvl=\"1\"/>" + run("二段目") + "</a:p>", styles)
         self.assertEqual([t for t, _, _ in pptx._paragraphs(tx)], ["~~消す~~残す", "二段目"])
 
+    def test_a_run_without_properties_takes_the_list_style(self):
+        tx = body('<a:p><a:r><a:t>素の run</a:t></a:r></a:p>', '<a:lvl1pPr><a:defRPr strike="sngStrike"/></a:lvl1pPr>')
+        self.assertEqual([t for t, _, _ in pptx._paragraphs(tx)], ["~~素の run~~"])
+
+    def test_a_baseline_of_naught_clears_an_inherited_raise(self):
+        tx = body("<a:p>" + run("上") + run("並", baseline="0") + "</a:p>", '<a:lvl1pPr><a:defRPr baseline="30000"/></a:lvl1pPr>')
+        self.assertEqual([t for t, _, _ in pptx._paragraphs(tx)], ["<sup>上</sup>並"])
+
+    def test_a_paragraph_loses_the_spaces_around_it(self):
+        tx = body("<a:p>" + run("  前後に空白 ", strike="sngStrike") + "</a:p>")
+        self.assertEqual([t for t, _, _ in pptx._paragraphs(tx)], ["~~前後に空白~~"])
+
 
 class Cells_(unittest.TestCase):
     def read(self):
         parts = {
             "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="s" sheetId="1" r:id="rId1"/></sheets></workbook>',
             "xl/_rels/workbook.xml.rels": f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
-            "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="Calibri"/></font><font><strike/></font><font><strike val="0"/></font></fonts><borders><border/></borders>'
-                             '<cellXfs><xf fontId="0"/><xf fontId="1"/><xf fontId="2"/></cellXfs></styleSheet>',
+            "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="Calibri"/></font><font><strike/></font><font><strike val="0"/></font><font><strike val="false"/><vertAlign val="subscript"/></font></fonts><borders><border/></borders>'
+                             '<cellXfs><xf fontId="0"/><xf fontId="1"/><xf fontId="2"/><xf fontId="3"/></cellXfs></styleSheet>',
             "xl/sharedStrings.xml": f'<sst {NS}><si><t>全体</t></si>'
                                     '<si><r><t xml:space="preserve">一部: </t></r><r><rPr><strike/></rPr><t>消した語</t></r><r><rPr><sz val="11"/></rPr><t xml:space="preserve"> 残る</t></r></si></sst>',
             "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetData><row r="1"><c r="A1" t="s" s="1"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s" s="1"><v>1</v></c></row>'
                                         '<row r="2"><c r="A2" s="1"><v>12</v></c><c r="B2" s="2"><v>13</v></c>'
-                                        '<c r="C2" t="inlineStr"><is><r><t>m</t></r><r><rPr><vertAlign val="superscript"/></rPr><t>2</t></r></is></c></row></sheetData></worksheet>',
+                                        '<c r="C2" t="inlineStr"><is><r><t>m</t></r><r><rPr><vertAlign val="superscript"/></rPr><t>2</t></r></is></c>'
+                                        '<c r="D2" t="inlineStr" s="1"><is><t>行内</t></is></c><c r="E2" s="3"><v>2</v></c></row></sheetData></worksheet>',
         }
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "t.xlsx")
@@ -77,7 +95,7 @@ class Cells_(unittest.TestCase):
             (0, 1): "一部: ~~消した語~~ 残る",
             (0, 2): "~~一部: 消した語~~ 残る",  # a run without properties takes the cell's font; one with them, its own
             (1, 0): "~~12~~", (1, 1): "13",
-            (1, 2): "m<sup>2</sup>",
+            (1, 2): "m<sup>2</sup>", (1, 3): "~~行内~~", (1, 4): "<sub>2</sub>",
         })
 
 
@@ -92,6 +110,15 @@ class Writing(unittest.TestCase):
         c = Cells(name="s", text={(0, 0): "x<sup>2</sup> < 4", (1, 0): "a", (1, 1): "b"}, border={}, merged={(0, 0): (0, 1)},
                   xs=[0, 60, 120], ys=[0, 20, 40])
         self.assertIn("<td colspan=\"2\">x<sup>2</sup> &lt; 4", "".join(sheet._table(c, c.text)))
+        c.text[(1, 0)] = "H<sub>2</sub>O <b>"
+        self.assertIn("<td>H<sub>2</sub>O &lt;b&gt;", "".join(sheet._table(c, c.text)))
+
+    def test_find_on_a_slide_reads_through_the_marks(self):
+        from docslice import facts
+        from docslice.materials import Paragraph
+        pg = Page(number=1, width=960, height=540, shapes=[Shape(id="1", box=[100, 100, 200, 40], kind="shape", text="締切は ~~3月1日~~", geometry="rect")],
+                  paragraphs=[Paragraph(frame=[100, 100, 200, 40], text="締切は ~~3月1日~~", owner="1")])
+        self.assertIn("締切は ~~3月1日~~", facts.find(pg, "は3月", 10))
 
 
 if __name__ == "__main__":
