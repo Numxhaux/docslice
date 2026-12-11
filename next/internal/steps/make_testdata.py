@@ -65,7 +65,7 @@ def where_cases(rnd):
         page = reader(FILES[file]).page(FILES[file], number)
         w, h = page.width, page.height
         areas = [dict(n=k + 1, box=[round(rnd.uniform(-10, w), 1), round(rnd.uniform(-10, h), 1), round(rnd.uniform(0, w / 2), 1), round(rnd.uniform(0, h / 2), 1)])
-                 for k in range(4)] + [dict(n=9, box=None)]
+                 for k in range(4)] + [dict(n=9, box=None), dict(n=5, box=[100, 50, 40, 30])]
         for _ in range(40):
             box = [round(rnd.uniform(-20, w + 20), 1), round(rnd.uniform(-20, h + 20), 1), round(rnd.uniform(0, w), 1), round(rnd.uniform(0, h), 1)]
             if rnd.random() < 0.2:  # on the edges of cells
@@ -73,6 +73,9 @@ def where_cases(rnd):
             cols = rnd.choice([12, 24, 5, 1])
             rng, named, over = boxes.where(page, box, cols, areas)
             out.append(dict(file=file, page=number, box=box, cols=cols, areas=areas, range=rng, parts=named, over=over))
+        for box in ([140, 50, 10, 10], [90, 50, 10, 10], [100, 80, 5, 5], [100, 40, 5, 10], [139.9, 79.9, 5, 5]):  # on the edges of area 5
+            rng, named, over = boxes.where(page, box, 12, areas)
+            out.append(dict(file=file, page=number, box=box, cols=12, areas=areas, range=rng, parts=named, over=over))
     return out
 
 
