@@ -253,6 +253,19 @@ func adjustments(geom *ooxml.Node) map[string]int {
 	return adj
 }
 
+// unturned returns the box an anchor gives as the outline before turning: for a turn that rounds to 90 or 270
+// degrees the anchor holds the turned outline, so width and height swap about the same center.
+func unturned(xfrm *ooxml.Node, box rect) rect {
+	if xfrm == nil {
+		return box
+	}
+	deg := int(math.RoundToEven(float64(ooxml.Int(xfrm.AttrOr("rot", "0"))) / 60000))
+	if ((deg%180)+180)%180 != 90 {
+		return box
+	}
+	return rect{box.x + box.w/2 - box.h/2, box.y + box.h/2 - box.w/2, box.h, box.w}
+}
+
 // drawNode draws one element of a drawing and what it holds. box is where an anchor puts it; nil for where it says itself.
 func (c *context) drawNode(el *ooxml.Node, s scaling, box *rect) {
 	if el.Local == "AlternateContent" {
@@ -318,6 +331,9 @@ func (c *context) drawNode(el *ooxml.Node, s scaling, box *rect) {
 			return
 		}
 		r := s.rect(xf)
+		box = &r
+	} else {
+		r := unturned(xf, *box)
 		box = &r
 	}
 	w, h := box.w, box.h

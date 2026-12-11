@@ -1,0 +1,5 @@
+id: round-to-int
+language: Python
+rule:
+  pattern: round($X)
+fix: int($X)
