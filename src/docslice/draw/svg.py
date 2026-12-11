@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from xml.sax.saxutils import escape
 
-from ..formats.xlsx import LINKED, linked_range
+from ..formats.xlsx import LINKED, anchors as drawing_anchors, linked_range
 
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 P = "http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -779,7 +779,7 @@ def render_xlsx(z, index, area, max_rows=400, max_cols=400, metafile=None):
     drawing = next((t for ty, t in ctx.rels.values() if ty == "drawing"), None)
     anchors = []
     if drawing:
-        for an in ET.fromstring(z.read(drawing)):
+        for an in drawing_anchors(ET.fromstring(z.read(drawing))):
             anchors.append(an)
             for tag in ("from", "to"):
                 e = child(an, tag)
