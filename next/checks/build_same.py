@@ -20,7 +20,7 @@ sys.path.insert(0, HERE)
 from cli_same import pixels, ran  # noqa: E402
 from place_same import ROOT, same  # noqa: E402
 
-OLD = [sys.executable, "-I", os.path.join(ROOT, "bin", "docslice")]
+OLD = [sys.executable, "-I", os.path.join(ROOT, "bin", "docslice-py")]
 
 
 # the commands after build: (name, the files of the work folder it needs, its arguments)

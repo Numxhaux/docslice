@@ -20,7 +20,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLI = [sys.executable, "-I", os.path.join(HERE, "bin", "docslice")]
+CLI = [sys.executable, "-I", os.path.join(HERE, "bin", "docslice-py")]
 PAGE_INPUTS = ("areas.json", "answers.json")
 INPUTS = ("forms.json", "hidden.json", "outline.json", "replies.json")
 KEPT = (".md", ".json", ".svg", ".html", ".txt")
