@@ -112,8 +112,7 @@ func TestEveryAcceptedAnswerIsSettledOrNotApplied(t *testing.T) {
 			if settled && open[id] {
 				t.Errorf("%s: %s is settled and still open", c.Name, id)
 			}
-			// A grid doubt takes no answer, yet one that accepts it settles it: the first implementation lists it in both.
-			if settled && stale && !strings.HasPrefix(id, "grid-") {
+			if settled && stale {
 				t.Errorf("%s: %s is settled and not applied", c.Name, id)
 			}
 		}

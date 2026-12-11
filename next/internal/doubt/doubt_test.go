@@ -38,3 +38,17 @@ func TestSettleTakesAcceptedDoubtsThenUsedFlowsByKey(t *testing.T) {
 		t.Errorf("isSettled = %v", isSettled)
 	}
 }
+
+func TestSettleLeavesGridDoubtsOpen(t *testing.T) {
+	answers, err := doubt.ParseAnswers([]byte(`{"grid-1": {"choice": "accept"}, "kind-2": {"choice": "accept"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	open, settled, isSettled := doubt.Settle([]doubt.Doubt{{ID: "grid-1"}, {ID: "kind-2"}}, answers, nil)
+	if len(open) != 1 || open[0].ID != "grid-1" {
+		t.Errorf("open = %v, want grid-1", open)
+	}
+	if !reflect.DeepEqual(settled, []string{"kind-2"}) || isSettled["grid-1"] {
+		t.Errorf("settled = %v, want only kind-2", settled)
+	}
+}

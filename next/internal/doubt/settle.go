@@ -24,7 +24,8 @@ func Missing(texts []string, boxes []model.Box) Doubt {
 func Settle(doubts []Doubt, answers Answers, applied map[string]bool) (open []Doubt, settled []string, isSettled map[string]bool) {
 	isSettled = map[string]bool{}
 	for _, d := range doubts {
-		if answers.Accepted(d.ID) {
+		// A malformed grid area must be rewritten; it has no accept choice.
+		if d.Kind() != "grid" && answers.Accepted(d.ID) {
 			settled, isSettled[d.ID] = append(settled, d.ID), true
 		} else {
 			open = append(open, d)

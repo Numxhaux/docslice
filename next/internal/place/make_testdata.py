@@ -205,6 +205,13 @@ def main():
         except KeyError:  # docslice#8: an answer sends what is loose into an area another answer took away
             return None
         d = dump(placed)
+        # In Go, invalid grid areas stay open until rewritten (docslice#11).
+        grid_accepts = {key for key in d["settled"] if key.startswith("grid-")}
+        if grid_accepts:
+            without_grid = {key: value for key, value in answers.items() if key not in grid_accepts}
+            d = dump(place(page_of(page), drawn, json.loads(json.dumps(hint)), without_grid, forms))
+            stale = set(d["answers_not_applied"]) | grid_accepts
+            d["answers_not_applied"] = [key for key in answers if key in stale]
         cases.append(dict(name=name, page=page, drawn=drawn, hint=hint, answers=answers, forms=forms, want=json.loads(json.dumps(d))))
         for k in [x["id"].split("-")[0] for x in d["doubts"]] + ["settled"] * len(d["settled"]) + ["refused"] * len(d["refusals"]) + ["flows"] * sum(bool(a["flow"]) for a in d["areas"]):
             seen[k] = seen.get(k, 0) + 1
