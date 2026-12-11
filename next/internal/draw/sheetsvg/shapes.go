@@ -420,8 +420,8 @@ const defs = `<defs>` +
 const fontFamily = `'MS PGothic','Hiragino Kaku Gothic ProN','Hiragino Sans','Noto Sans CJK JP',sans-serif`
 
 // document wraps what was drawn as an SVG that shows width by height px from the drawing's corner.
-func document(out []string, width, height float64) string {
+func document(out []string, x, y string, width, height float64) string {
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="` + pynum.Fixed(width, 0) + `" height="` + pynum.Fixed(height, 0) + `" ` +
-		cat(`viewBox="0 0 `, width, " ", height, `" font-family="`, fontFamily, `">`, defs,
-			`<rect x="0" y="0" width="`, width, `" height="`, height, `" fill="#FFFFFF"/>`) + strings.Join(out, "\n") + "</svg>"
+		cat(`viewBox="`, x, " ", y, " ", width, " ", height, `" font-family="`, fontFamily, `">`, defs,
+			`<rect x="`, x, `" y="`, y, `" width="`, width, `" height="`, height, `" fill="#FFFFFF"/>`) + strings.Join(out, "\n") + "</svg>"
 }
