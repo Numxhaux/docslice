@@ -11,6 +11,8 @@ import re
 import types
 from dataclasses import dataclass, field
 
+from .materials import cut
+
 UNSETTLED, BY_POSITION = "\ue000", "\ue001"  # ride behind a name or a label while the flow is built, to be counted; never written
 NAMELESS = "\ue002", "\ue003"  # round the words that stand for a box with no name: a question shows them, the text does not
 NEAR = 8.0    # px: a loose line end this close to a shape is taken to touch it
@@ -770,7 +772,7 @@ def build(page, box, form=None, answers=None, others=frozenset(), hidden=frozens
                     other_boxes=[b for b in spots if not any(b is a for a in asked_spots)])
 
     md, aside, unseen = [], [], []  # aside: labels of the lines not written; unseen: what those lines would have said, for the count
-    loose = lambda: ["", "  \n".join(aside + [_text(f.text)[:40] for f in free])] if aside or free else []  # the file's texts that no box or line holds
+    loose = lambda: ["", "  \n".join(aside + [cut(_text(f.text), 40) for f in free])] if aside or free else []  # the file's texts that no box or line holds
     if (form or "mermaid") == "mermaid":
         drawn = order + [n for n in nodes if not on_step(n) and any(n is r for r in reached)] + unlinked
         chart, aside, unseen = _mermaid(drawn, edges, run, has_arrow, name, lanes_of)

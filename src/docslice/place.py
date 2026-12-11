@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 
 from . import flow as flows
 from .grid import square_box
+from .materials import unmarked
 from .parts import parts as numbered_parts
 
 KINDS = dict(title="タイトル", text="文章", table="表", form="帳票", figure="図", flow="フロー", image="画像", note="注記", other="その他")  # kind: what a person is shown
@@ -116,7 +117,7 @@ def flow_of(page, n, box, form, answers, others, hidden=frozenset()):
 
 def squash(text):
     """Text for comparing what is drawn with what the file says: no spaces, no private-use glyphs, compatibility forms folded."""
-    return "".join(c for c in unicodedata.normalize("NFKC", text or "") if not c.isspace() and not "" <= c <= "")
+    return "".join(c for c in unicodedata.normalize("NFKC", unmarked(text)) if not c.isspace() and not "" <= c <= "")
 
 
 def reading_order(boxes, key=lambda b: b):

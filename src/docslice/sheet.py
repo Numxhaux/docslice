@@ -75,7 +75,7 @@ def _table(s, cells):
     if not any(covered(r, c) for r in rs for c in cs):
         lines = ["| " + " | ".join(clean(cells.get((r, c), "")) for c in cs) + " |" for r in rs]
         return [lines[0], "|" + "---|" * len(cs)] + lines[1:]  # Markdown wants a heading row: the table's first row stands there
-    esc = lambda v: re.sub(r"\s*\n\s*", "<br>", html.escape(str(v).strip(), quote=False))
+    esc = lambda v: re.sub(r"\s*\n\s*", "<br>", re.sub(r"&lt;(/?su[pb])&gt;", r"<\1>", html.escape(str(v).strip(), quote=False)))
     out = ["<table>"]
     for r in rs:
         row = "<tr>"

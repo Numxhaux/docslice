@@ -4,6 +4,7 @@ import bisect
 import re
 
 from .formats.xlsx import LINKED, col_index, col_name
+from .materials import cut, unmarked
 
 LEFT, TOP = 44, 22  # room for the row numbers and the column letters
 COL_GAP, ROW_GAP = 30, 15  # a name is written only this far from the one before it
@@ -89,7 +90,7 @@ def _over(page):
     return out + [(THINGS["line"], span(ln.box), "") for ln in page.lines]
 
 
-_flat = lambda v, n: re.sub(r"\s+", " ", str(v)).strip()[:n]
+_flat = lambda v, n: cut(re.sub(r"\s+", " ", str(v)).strip(), n)
 
 
 def facts(page):
@@ -166,7 +167,7 @@ def look(page, where):
 
 def find(page, word):
     """Where a text is: the cells and the things over the cells that hold it."""
-    s, bare = page.cells, lambda v: re.sub(r"\s+", "", str(v))
+    s, bare = page.cells, lambda v: re.sub(r"\s+", "", unmarked(str(v)))
     hits = [f"- セル {range_name(*s.extent(*k))} 「{_flat(v, 40)}」" for k, v in sorted(s.text.items()) if bare(word) in bare(v)]
     hits += [f"- {what} {range_name(*o)} 「{_flat(text, 40)}」" for what, o, text in _over(page) if text.strip() and bare(word) in bare(text)]
     return "\n".join(hits[:80] or ["- 見つからない"]) + "\n"

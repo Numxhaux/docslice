@@ -21,6 +21,7 @@ from . import sheet
 from .cli import _folder, _saved, forms_of, wanted
 from .draw import drawer
 from .formats import reader
+from .materials import cut
 from .place import place
 from .write import blocks as slide_blocks
 
@@ -61,7 +62,7 @@ def listing(file, work):
             page = b["page"]
             md += ["", f"## ページ {page}" + (f"（シートの名前: {titles[page - 1]}）" if titles else "")]
         lines = b["text"].split("\n")
-        first = re.sub(r"\s+", " ", next((ln for ln in lines if ln.strip() and not ln.startswith("![")), lines[0]))[:40]
+        first = cut(re.sub(r"\s+", " ", next((ln for ln in lines if ln.strip() and not ln.startswith("![")), lines[0])), 40)
         md.append(f"- {b['id']} | {b['kind']} | {len(lines)} 行 | {b['label']} | 「{first}」")
     with open(os.path.join(work, "blocks.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")

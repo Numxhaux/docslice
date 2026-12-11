@@ -1,8 +1,86 @@
 """What a format reader hands over: one page's contents, each with its place on the page and what the file records of it.
 
 Boxes are [x, y, width, height] in CSS pixels (96 per inch) from the page's top left.
+Text carries the marks `marked` writes: ~~struck through~~, <sup>raised</sup>, <sub>lowered</sub>.
 """
+import re
 from dataclasses import dataclass, field
+
+STRUCK, RAISED, LOWERED = "strike", "sup", "sub"
+_MARK = re.compile(r"~~|</?su[pb]>")
+
+
+def marked(runs):
+    """The text of runs [(text, {STRUCK, RAISED, LOWERED})], each mark written around the runs it covers. Spaces stay outside a mark."""
+    out = []
+    for line in _lines(runs):
+        text = ""
+        for struck, group in _spans(line, lambda m: STRUCK in m):
+            inner = ""
+            for place, part in _spans(group, lambda m: RAISED if RAISED in m else LOWERED if LOWERED in m else None):
+                inner += _wrap("".join(t for t, _ in part), f"<{place}>", f"</{place}>") if place else "".join(t for t, _ in part)
+            text += _wrap(inner, "~~", "~~") if struck else inner
+        out.append(text)
+    return "\n".join(out)
+
+
+def unmarked(text):
+    """The text without the marks `marked` writes."""
+    return _MARK.sub("", text or "")
+
+
+def cut(text, n):
+    """The first n characters of the text, the marks not counted, each mark left open closed at the end.
+    A closing mark with nothing open for it is kept as it is; a text that fits is returned as it is."""
+    if len(unmarked(text)) <= n:
+        return text
+    out, kept, open_ = [], 0, []
+    for piece in re.split(f"({_MARK.pattern})", text):
+        if kept >= n:
+            break
+        if _MARK.fullmatch(piece):
+            closes = piece == "~~" or piece.startswith("</")
+            if closes and open_ and open_[-1] == piece.replace("</", "<"):
+                open_.pop()
+            elif not piece.startswith("</"):
+                open_.append(piece)
+        else:
+            piece = piece[:n - kept]
+            kept += len(piece)
+        out.append(piece)
+    return "".join(out) + "".join("~~" if m == "~~" else m.replace("<", "</") for m in reversed(open_))
+
+
+def _lines(runs):
+    line, out = [], []
+    for t, m in runs:
+        parts = t.split("\n")
+        for k, piece in enumerate(parts):
+            if k:
+                out.append(line)
+                line = []
+            if piece:
+                line.append((piece, frozenset(m)))
+    return out + [line]
+
+
+def _spans(runs, key):
+    out = []
+    for t, m in runs:
+        k = key(m)
+        if out and out[-1][0] == k:
+            out[-1][1].append((t, m))
+        else:
+            out.append((k, [(t, m)]))
+    return out
+
+
+def _wrap(text, start, end):
+    core = text.strip()
+    if not core:
+        return text
+    lead, trail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
+    return f"{lead}{start}{core}{end}{trail}"
 
 
 @dataclass
