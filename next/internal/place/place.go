@@ -193,6 +193,7 @@ type answered struct {
 
 func (p *placing) answer(answers doubt.Answers) answered {
 	out := answered{applied: map[string]bool{}, paraTo: map[string]int{}}
+	var looseInto string
 	for _, key := range answers.Keys {
 		v, _ := answers.Get(key)
 		words := strings.Split(key, "-")
@@ -257,12 +258,17 @@ func (p *placing) answer(answers doubt.Answers) answered {
 			case "para":
 				out.paraTo[name(ns)] = v.Area
 			default:
-				out.looseTo = v.Area
+				out.looseTo, looseInto = v.Area, key
+				continue
 			}
 		case v.Choice != kinds.Accept:
 			continue
 		}
 		out.applied[key] = true
+	}
+	// A later drop or merge may have removed the destination.
+	if looseInto != "" && p.byN[out.looseTo] != nil {
+		out.applied[looseInto] = true
 	}
 	return out
 }
