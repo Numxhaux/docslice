@@ -16,7 +16,7 @@ import (
 	"github.com/marromugi/docslice/internal/sheetplace"
 )
 
-// fileCase is one case of testdata/placements.json, made by make_testdata.py.
+// fileCase is one case of testdata/placements.json, made by make_testdata.py on the python branch.
 type fileCase struct {
 	Name    string          `json:"name"`
 	Page    pageJSON        `json:"page"`
@@ -153,7 +153,7 @@ func (c *fileCase) place(t *testing.T) (*model.Page, doubt.Answers, *sheetplace.
 	return pg, answers, sheetplace.Place(pg, hint, answers, c.Charts, formsOf(c.Forms))
 }
 
-// The dump is the shape checks/sheetplace_same.py compares, as cmd/placedump writes it, the cells of an area in order.
+// The dump is the shape cmd/placedump writes, the cells of an area in order.
 
 func b4(m model.Box) [4]float64 { return [4]float64{m.X, m.Y, m.W, m.H} }
 

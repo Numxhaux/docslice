@@ -3,7 +3,5 @@
 .officedoc
 samples
 spike
-tests
-src
 **/__pycache__
 next/internal/**/testdata

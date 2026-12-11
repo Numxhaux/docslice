@@ -68,7 +68,7 @@ func (d pageJSON) model() *model.Page {
 	return pg
 }
 
-// file is testdata/facts.json, made by make_testdata.py. A look with no text is one the first implementation refuses.
+// file is testdata/facts.json, made by make_testdata.py on the python branch. A look with no text is one the first implementation refuses.
 type file struct {
 	Sheets []struct {
 		Page  pageJSON           `json:"page"`

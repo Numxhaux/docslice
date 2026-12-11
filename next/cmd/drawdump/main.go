@@ -1,5 +1,5 @@
 // Command drawdump prints what the LibreOffice drawer hands over for each page of a file, and what the picture
-// becomes when marked and cut, as JSON, for checks/draw_same.py to hold against the first implementation's.
+// becomes when marked and cut, as JSON.
 package main
 
 import (

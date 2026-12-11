@@ -22,7 +22,7 @@ type itemJSON struct {
 	Drawn  *bool      `json:"drawn"`
 }
 
-// writtenCase is one case of testdata/written.json, made by make_testdata.py.
+// writtenCase is one case of testdata/written.json, made by make_testdata.py on the python branch.
 type writtenCase struct {
 	Placement struct {
 		Areas []struct {

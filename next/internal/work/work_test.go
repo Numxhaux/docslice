@@ -41,6 +41,7 @@ type kept struct {
 	None   [3][]pair
 }
 
+// testdata/kept.json was made by make_testdata.py on the python branch.
 func load(t *testing.T) kept {
 	t.Helper()
 	data, err := os.ReadFile("testdata/kept.json")
