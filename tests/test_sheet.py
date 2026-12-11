@@ -28,6 +28,35 @@ def page(c, shapes=(), lines=()):
     return Page(number=3, width=c.xs[-1], height=c.ys[-1], cells=c, shapes=list(shapes), lines=list(lines))
 
 
+def elbow(turn, x=210, y=50, w=100, h=200):
+    """An elbow line at (x,y) w by h px, its xfrm carrying the attributes in turn."""
+    return ('<xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="4" name="c"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr>'
+            f'<xdr:spPr><a:xfrm {turn}><a:off x="{x * 9525}" y="{y * 9525}"/><a:ext cx="{w * 9525}" cy="{h * 9525}"/></a:xfrm>'
+            '<a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom></xdr:spPr></xdr:cxnSp>')
+
+
+def anchored_drawing(shape):
+    """The picture own draws of a one-sheet book whose twoCellAnchor (160,100)-(360,200) px holds shape."""
+    rels = lambda body: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{body}</Relationships>'
+    xdr, a = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing", "http://schemas.openxmlformats.org/drawingml/2006/main"
+    at = lambda col, off, row: f'<xdr:col>{col}</xdr:col><xdr:colOff>{off * 9525}</xdr:colOff><xdr:row>{row}</xdr:row><xdr:rowOff>0</xdr:rowOff>'
+    parts = {
+        "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="図" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        "xl/_rels/workbook.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/>'),
+        "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetFormatPr defaultRowHeight="15"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>図</t></is></c></row></sheetData><drawing r:id="rId1"/></worksheet>',
+        "xl/worksheets/_rels/sheet1.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/drawing" Target="../drawings/drawing1.xml"/>'),
+        "xl/drawings/drawing1.xml": f'<xdr:wsDr xmlns:xdr="{xdr}" xmlns:a="{a}"><xdr:twoCellAnchor><xdr:from>{at(2, 32, 5)}</xdr:from><xdr:to>{at(5, 40, 10)}</xdr:to>'
+                                    f'{shape}<xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>',
+        "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="Calibri"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>',
+    }
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "t.xlsx")
+        with zipfile.ZipFile(path, "w") as z:
+            for name, body in parts.items():
+                z.writestr(name, body)
+        return own.sheet_svg(path, xlsx.page(path, 1))
+
+
 class Reading(unittest.TestCase):
     def test_cells_merges_borders_and_dates(self):
         parts = {
@@ -103,26 +132,7 @@ class Reading(unittest.TestCase):
     def test_a_line_turned_a_quarter_is_drawn_in_the_outline_its_anchor_holds(self):
         # Excel saves an elbow line going down as one going across, turned 270 degrees: the anchor holds the
         # turned outline (160,100)-(360,200), the line before turning is 100 wide and 200 high about the same center
-        rels = lambda body: f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{body}</Relationships>'
-        xdr, a = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing", "http://schemas.openxmlformats.org/drawingml/2006/main"
-        at = lambda col, off, row: f'<xdr:col>{col}</xdr:col><xdr:colOff>{off * 9525}</xdr:colOff><xdr:row>{row}</xdr:row><xdr:rowOff>0</xdr:rowOff>'
-        parts = {
-            "xl/workbook.xml": f'<workbook {NS}><sheets><sheet name="図" sheetId="1" r:id="rId1"/></sheets></workbook>',
-            "xl/_rels/workbook.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/worksheet" Target="worksheets/sheet1.xml"/>'),
-            "xl/worksheets/sheet1.xml": f'<worksheet {NS}><sheetFormatPr defaultRowHeight="15"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>図</t></is></c></row></sheetData><drawing r:id="rId1"/></worksheet>',
-            "xl/worksheets/_rels/sheet1.xml.rels": rels(f'<Relationship Id="rId1" Type="{REL}/drawing" Target="../drawings/drawing1.xml"/>'),
-            "xl/drawings/drawing1.xml": f'<xdr:wsDr xmlns:xdr="{xdr}" xmlns:a="{a}"><xdr:twoCellAnchor><xdr:from>{at(2, 32, 5)}</xdr:from><xdr:to>{at(5, 40, 10)}</xdr:to>'
-                                        '<xdr:cxnSp macro=""><xdr:nvCxnSpPr><xdr:cNvPr id="4" name="c"/><xdr:cNvCxnSpPr/></xdr:nvCxnSpPr>'
-                                        f'<xdr:spPr><a:xfrm rot="16200000" flipH="1"><a:off x="{210 * 9525}" y="{50 * 9525}"/><a:ext cx="{100 * 9525}" cy="{200 * 9525}"/></a:xfrm>'
-                                        '<a:prstGeom prst="bentConnector3"><a:avLst/></a:prstGeom></xdr:spPr></xdr:cxnSp><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>',
-            "xl/styles.xml": f'<styleSheet {NS}><fonts><font><name val="Calibri"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf numFmtId="0" borderId="0"/></cellXfs></styleSheet>',
-        }
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "t.xlsx")
-            with zipfile.ZipFile(path, "w") as z:
-                for name, body in parts.items():
-                    z.writestr(name, body)
-            drawing = own.sheet_svg(path, xlsx.page(path, 1))
+        drawing = anchored_drawing(elbow('rot="16200000" flipH="1"'))
         self.assertIn('<g transform="translate(210.00 50.00) rotate(270.00 50.00 100.00)">', drawing)
         self.assertIn('d="M0,0H50.0V200.0H100.0"', drawing)
 
