@@ -5,7 +5,7 @@ These are facts, not areas. A text frame's box is where the file puts the frame;
 import re
 
 from .grid import col_name, square_box
-from .materials import unmarked
+from .materials import cut, unmarked
 from .parts import parts
 
 
@@ -46,7 +46,7 @@ def _listing(page, cols, keep):
     cell = page.width / cols
     rows = int(-(-page.height // cell))
     sq = lambda box: squares(box, cell, cols, rows)
-    flat = lambda t, n=40: re.sub(r"\s+", " ", t).strip()[:n]
+    flat = lambda t, n=40: cut(re.sub(r"\s+", " ", t).strip(), n)
     numbered = parts(page)
     number = {i: p.n for p in numbered for i in p.ids}
     shapes = {s.id: s for s in page.shapes}

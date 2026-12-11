@@ -29,6 +29,24 @@ def unmarked(text):
     return _MARK.sub("", text or "")
 
 
+def cut(text, n):
+    """The first n characters of the text, the marks not counted, each mark left open closed at the end."""
+    out, kept, open_ = [], 0, []
+    for piece in re.split(f"({_MARK.pattern})", text):
+        if kept >= n:
+            break
+        if _MARK.fullmatch(piece):
+            if piece == "~~" and "~~" in open_ or piece.startswith("</"):
+                open_.pop()
+            else:
+                open_.append(piece)
+        else:
+            piece = piece[:n - kept]
+            kept += len(piece)
+        out.append(piece)
+    return "".join(out) + "".join("~~" if m == "~~" else m.replace("<", "</") for m in reversed(open_))
+
+
 def _lines(runs):
     line, out = [], []
     for t, m in runs:

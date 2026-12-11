@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from docslice import sheet, sheetfacts
 from docslice.formats import pptx, xlsx
-from docslice.materials import LOWERED, RAISED, STRUCK, Cells, Page, Shape, marked, unmarked
+from docslice.materials import LOWERED, RAISED, STRUCK, Cells, Page, Shape, cut, marked, unmarked
 from docslice.place import squash
 
 A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
@@ -37,6 +37,11 @@ class Marked(unittest.TestCase):
     def test_an_empty_run_does_not_split_a_mark_and_marked_spaces_get_none(self):
         self.assertEqual(marked([("a", {STRUCK}), ("", ()), ("b", {STRUCK})]), "~~ab~~")
         self.assertEqual(marked([("a", ()), ("  ", {STRUCK}), ("b", ())]), "a  b")
+
+    def test_a_cut_counts_no_mark_and_closes_the_marks_it_leaves_open(self):
+        self.assertEqual(cut("H<sub>2</sub>O ~~消す~~", 5), "H<sub>2</sub>O ~~消~~")
+        self.assertEqual(cut("~~a<sup>bc</sup>d~~", 2), "~~a<sup>b</sup>~~")
+        self.assertEqual((cut("ab~~cd~~", 2), cut("plain", 3)), ("ab", "pla"))
 
     def test_unmarked_text_is_what_the_file_spells(self):
         self.assertEqual(unmarked("締切は ~~3月1日~~ x<sup>2</sup> H<sub>2</sub>O"), "締切は 3月1日 x2 H2O")
@@ -105,6 +110,8 @@ class Writing(unittest.TestCase):
         pg = Page(number=1, width=120, height=40, cells=c, shapes=[Shape(id="2", box=[0, 20, 60, 20], kind="shape", text="H<sub>2</sub>O")])
         self.assertEqual(sheetfacts.find(pg, "は3月"), "- セル A1 「締切は ~~3月1日~~」\n")
         self.assertIn("H<sub>2</sub>O", sheetfacts.find(pg, "H2O"))
+        pg.shapes[0].text = "x" * 38 + "H<sub>2</sub>O ~~消す~~"
+        self.assertIn("「" + "x" * 38 + "H<sub>2</sub>」", sheetfacts.look(pg, "A1:B2"))
 
     def test_a_merged_table_keeps_the_raise_and_lower_as_tags(self):
         c = Cells(name="s", text={(0, 0): "x<sup>2</sup> < 4", (1, 0): "a", (1, 1): "b"}, border={}, merged={(0, 0): (0, 1)},

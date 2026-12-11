@@ -4,7 +4,7 @@ import bisect
 import re
 
 from .formats.xlsx import col_index, col_name
-from .materials import unmarked
+from .materials import cut, unmarked
 
 LEFT, TOP = 44, 22  # room for the row numbers and the column letters
 COL_GAP, ROW_GAP = 30, 15  # a name is written only this far from the one before it
@@ -90,7 +90,7 @@ def _over(page):
     return out + [(THINGS["line"], span(ln.box), "") for ln in page.lines]
 
 
-_flat = lambda v, n: re.sub(r"\s+", " ", str(v)).strip()[:n]
+_flat = lambda v, n: cut(re.sub(r"\s+", " ", str(v)).strip(), n)
 
 
 def facts(page):
