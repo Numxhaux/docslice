@@ -114,10 +114,10 @@ func named(a *Area) string {
 	return "領域 " + strconv.Itoa(a.N)
 }
 
-var marks = regexp.MustCompile(`<br>|\\|\[\^[0-9-]+\]:?`)
+var notLookedFor = regexp.MustCompile(`<br>|\\|\[\^[0-9-]+\]:?`)
 
 // bare is a text as it is looked for in the document: no white space, line breaks, escapes or footnote marks.
-func bare(t string) string { return pytext.Bare(marks.ReplaceAllString(t, "")) }
+func bare(t string) string { return pytext.Bare(notLookedFor.ReplaceAllString(t, "")) }
 
 // asLines writes an area's cells a row to a line; a title's first row is a heading.
 func asLines(a *Area, cells []model.Cell) []string {
