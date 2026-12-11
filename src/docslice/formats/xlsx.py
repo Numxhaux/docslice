@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 
-from ..materials import Cells, Line, Page, Paragraph, Shape
+from ..materials import LOWERED, RAISED, STRUCK, Cells, Line, Page, Paragraph, Shape, marked
 from .pptx import A, EMU, LINE_GEOMETRIES, R, _child, _ident, _local, _Map, _paragraphs, _path, _rels
 
 X = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -71,6 +71,29 @@ def _date(serial, fmt, code, base):
     return d.isoformat()
 
 
+def _runs(si):
+    """[(text, its run properties or None)] of a string item: its own text, or its runs."""
+    return [(r.text or "", None) if _local(r) == "t" else ("".join(t.text or "" for t in r.findall(X + "t")), _child(r, "rPr"))
+            for r in si if _local(r) in ("t", "r")]
+
+
+def _font_marks(font):
+    """The marks of `marked` a font sets: a run's rPr, or a font of styles.xml."""
+    out = set()
+    strike = _child(font, "strike") if font is not None else None
+    if strike is not None and strike.get("val", "1") not in ("0", "false"):
+        out.add(STRUCK)
+    shift = _child(font, "vertAlign") if font is not None else None
+    if shift is not None:
+        out |= {"superscript": {RAISED}, "subscript": {LOWERED}}.get(shift.get("val"), set())
+    return frozenset(out)
+
+
+def _written(runs, font):
+    """A cell's text with its marks: a run without properties of its own takes the cell's font."""
+    return marked([(t, _font_marks(rpr) if rpr is not None else font) for t, rpr in runs])
+
+
 def _cells(z, name, part, hidden):
     st = ET.fromstring(z.read("xl/styles.xml"))
     fonts, borders, xfs = list(st.find(X + "fonts")), list(st.find(X + "borders")), list(st.find(X + "cellXfs"))
@@ -83,7 +106,7 @@ def _cells(z, name, part, hidden):
     shared = []
     if "xl/sharedStrings.xml" in z.namelist():
         for si in ET.fromstring(z.read("xl/sharedStrings.xml")):
-            shared.append("".join(t.text or "" for r in si if _local(r) in ("t", "r") for t in ([r] if _local(r) == "t" else r.findall(X + "t"))))
+            shared.append(_runs(si))
     ws = ET.fromstring(z.read(part))
     fp = ws.find(X + "sheetFormatPr")
     row_h = float(fp.get("defaultRowHeight", 13.5)) * PT if fp is not None else 18
@@ -103,16 +126,19 @@ def _cells(z, name, part, hidden):
             v, t = c.find(X + "v"), c.get("t")
             xf = xfs[int(c.get("s", 0))]
             val = ""
+            font = _font_marks(fonts[int(xf.get("fontId", 0))])
             if t == "s" and v is not None:
-                val = shared[int(v.text)]
+                val = _written(shared[int(v.text)], font)
             elif t == "inlineStr":
-                val = "".join(tt.text or "" for tt in c.iter(X + "t"))
+                val = _written(_runs(c.find(X + "is")) if c.find(X + "is") is not None else [], font)
             elif v is not None and v.text is not None:
                 val = v.text
                 if t in (None, "n"):
                     fmt = int(xf.get("numFmtId", 0))
                     # 2.2799999999999998 in the file is 2.28 in the sheet
                     val = _date(val, fmt, custom.get(fmt), base) or re.sub(r"^-?\d+\.\d{12,}$", lambda m: format(float(m.group(0)), ".15g"), val)
+            if t not in ("s", "inlineStr"):
+                val = _written([(val, None)], font)
             b = borders[int(xf.get("borderId", 0))]
             sides = {s: b.find(X + s).get("style") for s in SIDES if b.find(X + s) is not None and b.find(X + s).get("style")}
             if sides:

@@ -5,6 +5,7 @@ These are facts, not areas. A text frame's box is where the file puts the frame;
 import re
 
 from .grid import col_name, square_box
+from .materials import unmarked
 from .parts import parts
 
 
@@ -97,7 +98,7 @@ def look(page, where, cols):
 
 def find(page, word, cols):
     """Where a text is: the parts that hold it, and the lines tied to them."""
-    bare = lambda t: re.sub(r"\s+", "", t)
+    bare = lambda t: re.sub(r"\s+", "", unmarked(t))
     out = _listing(page, cols, lambda o, text: bool(text) and bare(word) in bare(text))
     holders = {s.id for s in page.shapes if s.text and bare(word) in bare(s.text)}
     groups = {s.group for s in page.shapes if s.id in holders and s.group}

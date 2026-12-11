@@ -4,7 +4,7 @@ import posixpath
 import xml.etree.ElementTree as ET
 import zipfile
 
-from ..materials import Line, Page, Paragraph, Shape, Table
+from ..materials import LOWERED, RAISED, STRUCK, Line, Page, Paragraph, Shape, Table, marked
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
@@ -75,22 +75,47 @@ def count(path):
 
 
 def _paragraphs(tx):
-    """[(text, level, is the page-number field)] for the paragraphs that have text."""
+    """[(text, level, is the page-number field)] for the paragraphs that have text. The text carries the marks of `marked`."""
     out = []
+    styles = _child(tx, "lstStyle")
     for p in tx.findall(A + "p"):
-        text, number = "", False
+        runs, number = [], False
+        ppr = _child(p, "pPr")
+        level = int(ppr.get("lvl", 0)) if ppr is not None else 0
+        lvl = _child(styles, f"lvl{level + 1}pPr") if styles is not None else None
+        base = _marks(_child(lvl, "defRPr") if lvl is not None else None, frozenset())
         for r in p:
             n = _local(r)
             if n in ("r", "fld"):
                 t = _child(r, "t")
-                text += (t.text or "") if t is not None else ""
+                runs.append(((t.text or "") if t is not None else "", _marks(_child(r, "rPr"), base)))
                 number = number or (n == "fld" and r.get("type") == "slidenum")
             elif n == "br":
-                text += "\n"
+                runs.append(("\n", frozenset()))
+        text = marked(runs)
         if text.strip():
-            ppr = _child(p, "pPr")
-            out.append((text.strip(), int(ppr.get("lvl", 0)) if ppr is not None else 0, number))
+            out.append((text.strip(), level, number))
     return out
+
+
+def _marks(rpr, base):
+    """The marks a run's properties set, over those it inherits."""
+    if rpr is None:
+        return base
+    out = set(base)
+    strike = rpr.get("strike")
+    if strike is not None:
+        out.discard(STRUCK)
+        if strike != "noStrike":
+            out.add(STRUCK)
+    shift = rpr.get("baseline")
+    if shift is not None:
+        out -= {RAISED, LOWERED}
+        if int(shift) > 0:
+            out.add(RAISED)
+        elif int(shift) < 0:
+            out.add(LOWERED)
+    return frozenset(out)
 
 
 def _placeholder(el):
